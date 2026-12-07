@@ -445,7 +445,7 @@ export default function Technicians({ user }: { user?: User }) {
           {/* ADD TECHNICIAN BUTTON */}
           <button 
             onClick={() => setIsFormOpen(true)}
-            className="px-4 py-2.5 bg-gradient-to-r from-purple-600 via-fuchsia-600 to-indigo-650 hover:from-purple-500 hover:via-fuchsia-500 hover:to-indigo-505 text-white font-black text-xs rounded-xl transition-all shadow-md hover:scale-[1.02] flex items-center justify-center gap-2 cursor-pointer shadow-purple-500/10 whitespace-nowrap"
+            className="px-4 py-2.5 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 text-white font-black text-xs rounded-xl transition-all shadow-md hover:scale-[1.02] flex items-center justify-center gap-2 cursor-pointer shadow-purple-950/35 border border-purple-700/35 whitespace-nowrap"
           >
             <UserPlus size={15} />
             <span>إضافة فني جديد</span>
@@ -462,7 +462,7 @@ export default function Technicians({ user }: { user?: User }) {
               onClick={() => setActiveSpec(spec)}
               className={`px-4 py-2 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 border whitespace-nowrap cursor-pointer ${
                 activeSpec === spec 
-                  ? 'bg-gradient-to-r from-purple-600 to-indigo-650 text-white border-transparent shadow-md shadow-purple-500/10' 
+                  ? 'bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 text-white border border-purple-700/35 shadow-md shadow-purple-950/30' 
                   : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200/60 dark:border-slate-705 hover:border-purple-300 dark:hover:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-750/50'
               }`}
             >

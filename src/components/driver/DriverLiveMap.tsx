@@ -425,7 +425,7 @@ export default function DriverLiveMap({
         <span style="position:absolute; width:52px; height:52px; border-radius:50%; background:#6366f1; opacity:0.35; animation: ping 2s cubic-bezier(0,0,0.2,1) infinite;"></span>
         
         <!-- Truck capsule -->
-        <div style="width:42px; height:42px; border-radius:14px; background:linear-gradient(135deg, #4f46e5, #7c3aed); border:3px solid #fff; display:flex; align-items:center; justify-content:center; box-shadow:0 10px 22px rgba(79,70,229,0.45); color:#fff; font-size:20px;">
+        <div style="width:42px; height:42px; border-radius:14px; background:linear-gradient(135deg, #1e1b4b 0%, #581c87 55%, #2e1065 100%); border:3px solid #fff; display:flex; align-items:center; justify-content:center; box-shadow:0 10px 22px rgba(46,16,101,0.55); color:#fff; font-size:20px;">
           🚛
         </div>
 
@@ -482,7 +482,7 @@ export default function DriverLiveMap({
         ${isSimulatingDrive ? `
           <span style="position:absolute; width:52px; height:52px; border-radius:50%; background:#6366f1; opacity:0.35; animation: ping 2s cubic-bezier(0,0,0.2,1) infinite;"></span>
         ` : ''}
-        <div style="width:42px; height:42px; border-radius:14px; background:linear-gradient(135deg, #4f46e5, #7c3aed); border:3px solid #fff; display:flex; align-items:center; justify-content:center; box-shadow:0 10px 22px rgba(79,70,229,0.45); color:#fff; font-size:20px;">
+        <div style="width:42px; height:42px; border-radius:14px; background:linear-gradient(135deg, #1e1b4b 0%, #581c87 55%, #2e1065 100%); border:3px solid #fff; display:flex; align-items:center; justify-content:center; box-shadow:0 10px 22px rgba(46,16,101,0.55); color:#fff; font-size:20px;">
           🚛
         </div>
         <div style="margin-top:4px; background:#0f172a; color:#10b981; font-size:10px; font-weight:900; font-family:monospace; padding:1px 8px; border-radius:8px; border:1px solid #10b981; white-space:nowrap; box-shadow:0 4px 10px rgba(0,0,0,0.4);">
@@ -565,7 +565,7 @@ export default function DriverLiveMap({
               onClick={() => setSelectedMapEngine('osm')}
               className={`flex items-center justify-center gap-1.5 py-2 px-3 sm:px-3.5 rounded-xl text-xs font-black transition-all cursor-pointer ${
                 selectedMapEngine === 'osm'
-                  ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-md shadow-purple-600/30 ring-1 ring-purple-400/30'
+                  ? 'bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 text-white shadow-md shadow-purple-950/35 ring-1 ring-purple-700/40'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-800/60'
               }`}
             >
@@ -867,7 +867,7 @@ export default function DriverLiveMap({
             <button
               type="button"
               onClick={handleArrivedAtDestination}
-              className="px-4 py-2.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 active:scale-95 text-white font-black text-xs rounded-2xl transition-all shadow-md shadow-purple-600/20 flex items-center gap-2 cursor-pointer"
+              className="px-4 py-2.5 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 active:scale-95 text-white font-black text-xs rounded-2xl transition-all shadow-md shadow-purple-950/35 border border-purple-700/35 flex items-center gap-2 cursor-pointer"
             >
               <CheckCircle2 size={14} />
               <span>{language === 'ar' ? 'تأكيد الوصول والتسليم' : 'Arrived & Deliver'}</span>
@@ -1027,7 +1027,7 @@ export default function DriverLiveMap({
                   <div className="flex gap-2 pt-2">
                     <button
                       type="submit"
-                      className="flex-1 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 active:scale-95 text-white font-black text-xs rounded-2xl transition-all shadow-md shadow-purple-600/25 cursor-pointer"
+                      className="flex-1 py-3 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 active:scale-95 text-white font-black text-xs rounded-2xl transition-all shadow-md shadow-purple-950/35 border border-purple-700/35 cursor-pointer"
                     >
                       {language === 'ar' ? 'تأكيد التسليم وإنهاء الرحلة ✅' : 'Confirm Delivery & Complete ✅'}
                     </button>

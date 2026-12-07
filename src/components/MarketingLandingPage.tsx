@@ -790,7 +790,7 @@ export default function MarketingLandingPage({
                 syncLocalBranding();
                 onNavigateToSaaS(true);
               }}
-              className="h-8 sm:h-9 px-2.5 sm:px-3.5 bg-gradient-to-r from-purple-500 via-indigo-500 to-purple-600 hover:from-purple-400 hover:via-indigo-400 hover:to-purple-500 active:scale-[0.98] text-white text-[10.5px] sm:text-xs font-black rounded-lg sm:rounded-xl shadow-sm shadow-purple-950/50 border border-purple-300/40 transition-all duration-200 cursor-pointer flex items-center justify-center gap-1 sm:gap-1.5 hover:shadow-purple-500/25 shrink-0 whitespace-nowrap"
+              className="h-8 sm:h-9 px-2.5 sm:px-3.5 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 active:scale-[0.98] text-white text-[10.5px] sm:text-xs font-black rounded-lg sm:rounded-xl shadow-sm shadow-purple-950/50 border border-purple-700/40 transition-all duration-200 cursor-pointer flex items-center justify-center gap-1 sm:gap-1.5 hover:shadow-purple-900/35 shrink-0 whitespace-nowrap"
             >
               <span>{language === 'ar' ? 'دخول النظام' : 'Launch System'}</span>
             </button>

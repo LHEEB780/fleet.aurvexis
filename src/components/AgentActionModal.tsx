@@ -113,7 +113,7 @@ export default function AgentActionModal({
 
   const getAccentGradient = () => {
     switch (agentId) {
-      case 'project-manager': return 'from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white shadow-violet-500/25';
+      case 'project-manager': return 'from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 text-white shadow-purple-950/35';
       case 'mechanic': return 'from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white shadow-amber-500/25';
       case 'safety': return 'from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white shadow-emerald-500/25';
       case 'supply-chain': return 'from-sky-500 to-cyan-600 hover:from-sky-400 hover:to-cyan-500 text-white shadow-sky-500/25';

@@ -285,7 +285,7 @@ const USER_GUIDES: GuideItem[] = [
     categoryAr: 'السائقين والتسليم',
     categoryEn: 'Drivers & Handover',
     icon: <ClipboardCheck size={18} />,
-    badgeColor: 'from-purple-500 to-indigo-500',
+    badgeColor: 'from-indigo-950 via-purple-900 to-slate-950',
     titleAr: 'دليل تفويض السائقين ومحاضر التسليم والاستلام الفني',
     titleEn: 'Driver Authorization & Digital Handover Protocol',
     summaryAr: 'حوكمة تسليم المركبات، توثيق الكيلومترات ومستوى الوقود، الفحص البصري للأضرار، والتوقيع الثنائي.',
@@ -394,7 +394,7 @@ const USER_GUIDES: GuideItem[] = [
     categoryAr: 'الذكاء الاصطناعي',
     categoryEn: 'AI Fleet Hub',
     icon: <Bot size={18} />,
-    badgeColor: 'from-violet-600 to-fuchsia-600',
+    badgeColor: 'from-indigo-950 via-purple-900 to-slate-950',
     titleAr: 'دليل وكلاء الذكاء الاصطناعي والتشخيص الذكي',
     titleEn: 'AI Agents Unified Command & Smart Diagnostics Guide',
     summaryAr: 'استخدام المساعد الذكي لتشخيص الأعطال الميكانيكية، توقع تكاليف الصيانة، وتحليل كفاءة استهلاك الوقود.',
@@ -1043,7 +1043,7 @@ export default function HelpCenter({ user, onNavigateToTab, onOpenTutorials }: H
             onClick={() => switchSubTab('guides')}
             className={`px-4 py-2.5 rounded-xl text-xs font-black transition-all shrink-0 flex items-center gap-2 cursor-pointer ${
               activeSubTab === 'guides'
-                ? 'bg-gradient-to-r from-purple-700 via-indigo-700 to-purple-800 text-white shadow-md shadow-purple-800/30 border border-purple-400/40'
+                ? 'bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 text-white shadow-md shadow-purple-950/35 border border-purple-700/40'
                 : 'bg-white dark:bg-purple-900/30 text-slate-700 dark:text-purple-200 hover:bg-purple-50 dark:hover:bg-purple-900/60 border border-purple-100/80 dark:border-purple-900/50 shadow-xs'
             }`}
           >
@@ -1060,7 +1060,7 @@ export default function HelpCenter({ user, onNavigateToTab, onOpenTutorials }: H
             onClick={() => switchSubTab('faqs')}
             className={`px-4 py-2.5 rounded-xl text-xs font-black transition-all shrink-0 flex items-center gap-2 cursor-pointer ${
               activeSubTab === 'faqs'
-                ? 'bg-gradient-to-r from-purple-700 via-indigo-700 to-purple-800 text-white shadow-md shadow-purple-800/30 border border-purple-400/40'
+                ? 'bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 text-white shadow-md shadow-purple-950/35 border border-purple-700/40'
                 : 'bg-white dark:bg-purple-900/30 text-slate-700 dark:text-purple-200 hover:bg-purple-50 dark:hover:bg-purple-900/60 border border-purple-100/80 dark:border-purple-900/50 shadow-xs'
             }`}
           >
@@ -1077,7 +1077,7 @@ export default function HelpCenter({ user, onNavigateToTab, onOpenTutorials }: H
             onClick={() => switchSubTab('troubleshoot')}
             className={`px-4 py-2.5 rounded-xl text-xs font-black transition-all shrink-0 flex items-center gap-2 cursor-pointer ${
               activeSubTab === 'troubleshoot'
-                ? 'bg-gradient-to-r from-purple-700 via-indigo-700 to-purple-800 text-white shadow-md shadow-purple-800/30 border border-purple-400/40'
+                ? 'bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 text-white shadow-md shadow-purple-950/35 border border-purple-700/40'
                 : 'bg-white dark:bg-purple-900/30 text-slate-700 dark:text-purple-200 hover:bg-purple-50 dark:hover:bg-purple-900/60 border border-purple-100/80 dark:border-purple-900/50 shadow-xs'
             }`}
           >
@@ -1094,7 +1094,7 @@ export default function HelpCenter({ user, onNavigateToTab, onOpenTutorials }: H
             onClick={() => switchSubTab('quick-ref')}
             className={`px-4 py-2.5 rounded-xl text-xs font-black transition-all shrink-0 flex items-center gap-2 cursor-pointer ${
               activeSubTab === 'quick-ref'
-                ? 'bg-gradient-to-r from-purple-700 via-indigo-700 to-purple-800 text-white shadow-md shadow-purple-800/30 border border-purple-400/40'
+                ? 'bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 text-white shadow-md shadow-purple-950/35 border border-purple-700/40'
                 : 'bg-white dark:bg-purple-900/30 text-slate-700 dark:text-purple-200 hover:bg-purple-50 dark:hover:bg-purple-900/60 border border-purple-100/80 dark:border-purple-900/50 shadow-xs'
             }`}
           >
@@ -1108,7 +1108,7 @@ export default function HelpCenter({ user, onNavigateToTab, onOpenTutorials }: H
             onClick={() => switchSubTab('support')}
             className={`px-4 py-2.5 rounded-xl text-xs font-black transition-all shrink-0 flex items-center gap-2 cursor-pointer ${
               activeSubTab === 'support'
-                ? 'bg-gradient-to-r from-purple-700 via-indigo-700 to-purple-800 text-white shadow-md shadow-purple-800/30 border border-purple-400/40'
+                ? 'bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 text-white shadow-md shadow-purple-950/35 border border-purple-700/40'
                 : 'bg-white dark:bg-purple-900/30 text-slate-700 dark:text-purple-200 hover:bg-purple-50 dark:hover:bg-purple-900/60 border border-purple-100/80 dark:border-purple-900/50 shadow-xs'
             }`}
           >
@@ -1126,7 +1126,7 @@ export default function HelpCenter({ user, onNavigateToTab, onOpenTutorials }: H
                 onNavigateToTab('tutorials');
               }
             }}
-            className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-purple-800 to-indigo-800 hover:from-purple-700 hover:to-indigo-700 text-white text-xs font-black shadow-md shadow-purple-700/20 border border-purple-400/40 shrink-0 flex items-center gap-2 transition cursor-pointer"
+            className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 text-white text-xs font-black shadow-md shadow-purple-950/35 border border-purple-700/40 shrink-0 flex items-center gap-2 transition cursor-pointer"
           >
             <Video size={16} className="text-fuchsia-300 shrink-0" />
             <span>{isRtl ? 'مكتبة الفيديوهات التعليمية' : 'Video Tutorials'}</span>
@@ -1144,7 +1144,7 @@ export default function HelpCenter({ user, onNavigateToTab, onOpenTutorials }: H
               onClick={() => setSelectedCategory('all')}
               className={`px-4 py-2 rounded-xl transition-all shrink-0 cursor-pointer ${
                 selectedCategory === 'all'
-                  ? 'bg-gradient-to-r from-purple-700 to-indigo-700 text-white font-black shadow-md border border-purple-400/30'
+                  ? 'bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 text-white font-black shadow-md border border-purple-700/40'
                   : 'bg-white dark:bg-purple-950/40 text-slate-700 dark:text-purple-200 hover:bg-purple-50 dark:hover:bg-purple-900/40 border border-purple-100 dark:border-purple-900/50'
               }`}
             >
@@ -1180,7 +1180,7 @@ export default function HelpCenter({ user, onNavigateToTab, onOpenTutorials }: H
                 onClick={() => setSelectedCategory(cat.id)}
                 className={`px-4 py-2 rounded-xl transition-all shrink-0 cursor-pointer ${
                   selectedCategory === cat.id
-                    ? 'bg-gradient-to-r from-purple-700 to-indigo-700 text-white font-black shadow-md border border-purple-400/30'
+                    ? 'bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 text-white font-black shadow-md border border-purple-700/40'
                     : 'bg-white dark:bg-purple-950/40 text-slate-700 dark:text-purple-200 hover:bg-purple-50 dark:hover:bg-purple-900/40 border border-purple-100 dark:border-purple-900/50'
                 }`}
               >
@@ -1280,7 +1280,7 @@ export default function HelpCenter({ user, onNavigateToTab, onOpenTutorials }: H
                         className="p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-purple-950/20 border border-purple-100 dark:border-purple-900/40 space-y-2 relative overflow-hidden"
                       >
                         <div className="flex items-center gap-3">
-                          <div className="w-7 h-7 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-black text-xs flex items-center justify-center shrink-0 shadow-sm">
+                          <div className="w-7 h-7 rounded-xl bg-gradient-to-br from-indigo-950 via-purple-900 to-slate-950 border border-purple-700/35 text-white font-black text-xs flex items-center justify-center shrink-0 shadow-sm">
                             {st.stepNumber}
                           </div>
                           <h4 className="text-xs sm:text-sm font-black text-slate-900 dark:text-white">
@@ -1314,7 +1314,7 @@ export default function HelpCenter({ user, onNavigateToTab, onOpenTutorials }: H
                       <button
                         type="button"
                         onClick={() => onNavigateToTab(selectedGuide.relatedTab!)}
-                        className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-purple-700 via-indigo-700 to-purple-800 hover:from-purple-600 hover:to-indigo-600 text-white text-xs font-black shadow-md shadow-purple-700/30 flex items-center gap-2 cursor-pointer border border-purple-400/30"
+                        className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 text-white text-xs font-black shadow-md shadow-purple-950/35 flex items-center gap-2 cursor-pointer border border-purple-700/35"
                       >
                         <span>{isRtl ? 'انتقل إلى القسم مباشرة' : 'Open Section in Workspace'}</span>
                         <ArrowRight size={14} className={isRtl ? 'rotate-180' : ''} />
@@ -1482,7 +1482,7 @@ export default function HelpCenter({ user, onNavigateToTab, onOpenTutorials }: H
                   onClick={() => setSelectedCategory(cat.id)}
                   className={`px-4 py-2.5 rounded-xl transition-all shrink-0 cursor-pointer flex items-center gap-2 ${
                     isSelected
-                      ? 'bg-gradient-to-r from-purple-700 via-indigo-700 to-purple-800 text-white font-black shadow-md border border-purple-400/40'
+                      ? 'bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 text-white font-black shadow-md border border-purple-700/40'
                       : 'bg-white dark:bg-purple-950/40 text-slate-700 dark:text-purple-200 hover:bg-purple-50 dark:hover:bg-purple-900/40 border border-purple-100 dark:border-purple-900/50'
                   }`}
                 >
@@ -1525,7 +1525,7 @@ export default function HelpCenter({ user, onNavigateToTab, onOpenTutorials }: H
                     <div className="flex items-center gap-3.5 min-w-0">
                       <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 font-black text-xs ${
                         isExpanded 
-                          ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-md' 
+                          ? 'bg-gradient-to-br from-indigo-950 via-purple-900 to-slate-950 border border-purple-700/35 text-white shadow-md' 
                           : 'bg-purple-100 dark:bg-purple-900/60 text-purple-700 dark:text-purple-300'
                       }`}>
                         ?
@@ -1571,7 +1571,7 @@ export default function HelpCenter({ user, onNavigateToTab, onOpenTutorials }: H
                               <button
                                 type="button"
                                 onClick={() => onNavigateToTab(faq.actionTab!)}
-                                className="px-3 py-1 rounded-xl bg-gradient-to-r from-purple-700 to-indigo-700 hover:from-purple-600 hover:to-indigo-600 text-white text-[11px] font-black flex items-center gap-1 transition cursor-pointer shadow-xs border border-purple-400/30"
+                                className="px-3 py-1 rounded-xl bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 text-white text-[11px] font-black flex items-center gap-1 transition cursor-pointer shadow-xs border border-purple-700/35"
                               >
                                 <span>{isRtl ? faq.actionLabelAr : faq.actionLabelEn}</span>
                                 <ArrowRight size={11} className={isRtl ? 'rotate-180' : ''} />
@@ -1725,7 +1725,7 @@ export default function HelpCenter({ user, onNavigateToTab, onOpenTutorials }: H
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-purple-700 via-indigo-700 to-purple-800 hover:from-purple-600 hover:to-indigo-600 text-white text-xs font-black shadow-md shadow-purple-700/30 flex items-center gap-2 transition cursor-pointer border border-purple-400/30"
+                className="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 text-white text-xs font-black shadow-md shadow-purple-950/35 flex items-center gap-2 transition cursor-pointer border border-purple-700/35"
               >
                 <Printer size={15} />
                 <span>{isRtl ? 'طباعة الدليل السريع' : 'Print Cheat Sheet'}</span>
@@ -2059,7 +2059,7 @@ export default function HelpCenter({ user, onNavigateToTab, onOpenTutorials }: H
                 <div className="flex items-center justify-end gap-3 pt-2">
                   <button
                     type="submit"
-                    className="px-6 py-3 rounded-2xl bg-gradient-to-r from-purple-700 via-indigo-700 to-purple-800 hover:from-purple-600 hover:to-indigo-600 text-white text-xs font-black shadow-md shadow-purple-700/30 flex items-center gap-2 transition cursor-pointer border border-purple-400/30"
+                    className="px-6 py-3 rounded-2xl bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 text-white text-xs font-black shadow-md shadow-purple-950/35 flex items-center gap-2 transition cursor-pointer border border-purple-700/35"
                   >
                     <Send size={15} />
                     <span>{isRtl ? 'إرسال التذكرة الآن' : 'Submit Ticket Now'}</span>

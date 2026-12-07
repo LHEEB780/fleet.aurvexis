@@ -267,7 +267,7 @@ export default function TripDispatchManagement({ user, onNavigateToMap }: TripDi
 
           <button
             onClick={() => setIsDispatchModalOpen(true)}
-            className="px-5 py-3.5 bg-gradient-to-r from-indigo-600 via-indigo-500 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-black text-xs rounded-2xl shadow-lg shadow-indigo-600/30 flex items-center justify-center gap-2 cursor-pointer transition-all shrink-0 active:scale-98 border border-indigo-400/30"
+            className="px-5 py-3.5 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 text-white font-black text-xs rounded-2xl shadow-lg shadow-purple-950/35 flex items-center justify-center gap-2 cursor-pointer transition-all shrink-0 active:scale-98 border border-purple-700/35"
           >
             <Send size={15} className="text-cyan-300" />
             <span>{language === 'ar' ? 'إرسال وجدولة رحلة جديدة لسائق' : 'Dispatch New Trip to Driver'}</span>
@@ -701,7 +701,7 @@ export default function TripDispatchManagement({ user, onNavigateToMap }: TripDi
                   <div className="pt-2 flex items-center gap-3">
                     <button
                       type="submit"
-                      className="flex-1 py-3.5 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-black text-xs rounded-2xl shadow-lg shadow-indigo-600/30 transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98"
+                      className="flex-1 py-3.5 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 text-white font-black text-xs rounded-2xl shadow-lg shadow-purple-950/35 border border-purple-700/35 transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98"
                     >
                       <Send size={15} />
                       <span>{language === 'ar' ? 'إرسال أمر الرحلة إلى السائق الآن' : 'Dispatch Order to Driver'}</span>

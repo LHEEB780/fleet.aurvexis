@@ -1163,7 +1163,7 @@ export default function PeriodicMaintenance({ user }: { user?: User }) {
               });
               setShowAddModal(true);
             }}
-            className="px-4 py-2.5 bg-gradient-to-r from-purple-600 via-fuchsia-600 to-indigo-650 hover:from-purple-500 hover:via-fuchsia-500 hover:to-indigo-505 text-white font-black text-xs rounded-2xl transition-all shadow-md hover:scale-[1.02] flex items-center justify-center gap-2 self-start md:self-auto cursor-pointer shadow-purple-500/10 relative z-10 shrink-0"
+            className="px-4 py-2.5 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 text-white font-black text-xs rounded-2xl transition-all shadow-md hover:scale-[1.02] flex items-center justify-center gap-2 self-start md:self-auto cursor-pointer shadow-purple-950/35 border border-purple-700/35 relative z-10 shrink-0"
           >
             <Plus size={16} />
             <span>إنشاء تذكير / صيانة مجدولة</span>
@@ -1515,7 +1515,7 @@ export default function PeriodicMaintenance({ user }: { user?: User }) {
               onClick={() => setViewMode('list')}
               className={`flex-1 sm:flex-initial flex items-center justify-center gap-2 px-5 py-2 rounded-xl text-xs font-black transition-all cursor-pointer ${
                 viewMode === 'list'
-                  ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-md shadow-purple-500/10'
+                  ? 'bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 text-white shadow-md shadow-purple-950/30'
                   : 'text-slate-500 hover:text-slate-705 dark:text-slate-400 dark:hover:text-slate-250'
               }`}
             >
@@ -1527,7 +1527,7 @@ export default function PeriodicMaintenance({ user }: { user?: User }) {
               onClick={() => setViewMode('calendar')}
               className={`flex-1 sm:flex-initial flex items-center justify-center gap-2 px-5 py-2 rounded-xl text-xs font-black transition-all cursor-pointer ${
                 viewMode === 'calendar'
-                  ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-md shadow-purple-500/10'
+                  ? 'bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 text-white shadow-md shadow-purple-950/30'
                   : 'text-slate-500 hover:text-slate-705 dark:text-slate-400 dark:hover:text-slate-250'
               }`}
             >

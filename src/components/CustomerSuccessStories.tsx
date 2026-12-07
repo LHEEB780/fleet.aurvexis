@@ -350,7 +350,7 @@ export default function CustomerSuccessStories() {
                 onClick={() => handleSelectSlide(idx)}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer flex items-center gap-2 border ${
                   isSelected 
-                    ? 'bg-gradient-to-r from-purple-500 via-indigo-500 to-purple-600 border-purple-300/60 text-white shadow-lg shadow-purple-950/60 scale-[1.02]' 
+                    ? 'bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 border-purple-400/60 text-white shadow-lg shadow-purple-950/60 scale-[1.02]' 
                     : 'bg-white/10 hover:bg-white/15 border-purple-300/25 text-purple-100 hover:text-white backdrop-blur-md shadow-xs'
                 }`}
               >
@@ -554,7 +554,7 @@ export default function CustomerSuccessStories() {
                       <button
                         type="button"
                         onClick={() => setActiveStory(activeSlide)}
-                        className="px-3 py-1.5 bg-gradient-to-r from-purple-500 via-indigo-500 to-purple-600 hover:brightness-110 text-white rounded-lg text-[11px] font-black shadow-md shadow-purple-950/50 transition-all cursor-pointer flex items-center justify-center gap-1.5 active:scale-95"
+                        className="px-3 py-1.5 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 border border-purple-500/45 text-white rounded-lg text-[11px] font-black shadow-md shadow-purple-950/50 transition-all cursor-pointer flex items-center justify-center gap-1.5 active:scale-95"
                       >
                         <FileText size={12} className="text-purple-200" />
                         <span>{language === 'ar' ? 'عرض القصة كاملة' : 'Read Full Case'}</span>
@@ -625,7 +625,7 @@ export default function CustomerSuccessStories() {
 
           <button
             onClick={() => setIsInquiryModalOpen(true)}
-            className="w-full sm:w-auto px-4 py-2.5 bg-gradient-to-r from-purple-500 via-indigo-500 to-purple-600 hover:brightness-110 text-white font-black rounded-xl text-xs transition shadow-md shadow-purple-950/50 flex items-center justify-center gap-1.5 cursor-pointer shrink-0 border border-purple-300/40"
+            className="w-full sm:w-auto px-4 py-2.5 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 text-white font-black rounded-xl text-xs transition shadow-md shadow-purple-950/50 flex items-center justify-center gap-1.5 cursor-pointer shrink-0 border border-purple-400/45"
           >
             <span>{language === 'ar' ? 'إرسال استفسار مباشر' : 'Submit Consultation Inquiry'}</span>
             <ArrowRight size={12} className={isRtl ? 'rotate-180' : ''} />
@@ -750,7 +750,7 @@ export default function CustomerSuccessStories() {
                       setActiveStory(null);
                       setIsInquiryModalOpen(true);
                     }}
-                    className="flex-1 py-2.5 px-4 bg-gradient-to-r from-purple-500 via-indigo-500 to-purple-600 hover:brightness-110 text-white rounded-xl text-xs font-black transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-md"
+                    className="flex-1 py-2.5 px-4 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 border border-purple-500/45 text-white rounded-xl text-xs font-black transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-md"
                   >
                     <span>{language === 'ar' ? 'طلب استشارة مخصصة لنفس الحالة' : 'Request Similar Solution Demo'}</span>
                     <ArrowRight size={13} className={isRtl ? 'rotate-180' : ''} />
@@ -913,7 +913,7 @@ export default function CustomerSuccessStories() {
                     <button
                       type="submit"
                       disabled={isSubmitting}
-                      className="w-full bg-gradient-to-r from-purple-500 via-indigo-500 to-purple-600 hover:brightness-110 disabled:opacity-50 text-white py-3 rounded-xl text-xs font-black transition-all cursor-pointer flex items-center justify-center gap-2 shadow-lg active:scale-98 mt-2"
+                      className="w-full bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 border border-purple-500/45 disabled:opacity-50 text-white py-3 rounded-xl text-xs font-black transition-all cursor-pointer flex items-center justify-center gap-2 shadow-lg active:scale-98 mt-2"
                     >
                       {isSubmitting ? (
                         <>

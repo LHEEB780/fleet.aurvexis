@@ -205,7 +205,7 @@ export const ArticleShareModal: React.FC<ArticleShareModalProps> = ({
       id: 'system_share',
       nameAr: 'مشاركة نظام الموبايل',
       nameEn: 'System Chooser',
-      color: 'bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700',
+      color: 'bg-gradient-to-br from-indigo-950 via-purple-900 to-slate-950 hover:brightness-110 border border-purple-700/35',
       icon: (
         <Smartphone className="w-6 h-6 text-white" />
       ),

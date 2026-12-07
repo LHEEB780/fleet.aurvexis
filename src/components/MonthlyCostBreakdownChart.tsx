@@ -486,7 +486,7 @@ export function MonthlyCostBreakdownChart({
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2.5">
-              <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white flex items-center justify-center shadow-md shadow-indigo-500/20">
+              <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-950 via-purple-900 to-slate-950 text-white flex items-center justify-center shadow-md shadow-purple-950/35 border border-purple-700/35">
                 <BarChart3 size={20} />
               </div>
               <div>
@@ -1339,7 +1339,7 @@ export function MonthlyCostBreakdownChart({
       {/* 5. Smart AI Executive Insights Banner */}
       {/* ========================================================================= */}
       <div className="p-5 rounded-3xl bg-gradient-to-r from-violet-50/70 via-indigo-50/50 to-blue-50/70 dark:from-slate-900 dark:via-indigo-950/20 dark:to-slate-900 border border-indigo-100 dark:border-indigo-900/30 flex items-start gap-3.5 shadow-soft">
-        <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-indigo-500/20">
+        <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-950 via-purple-900 to-slate-950 text-white flex items-center justify-center shrink-0 shadow-md shadow-purple-950/35 border border-purple-700/35">
           <Sparkles size={18} />
         </div>
         <div className="space-y-1 text-xs">

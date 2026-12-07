@@ -345,7 +345,7 @@ export const MaintenanceAlertModal: React.FC<MaintenanceAlertModalProps> = ({
                     window.dispatchEvent(new CustomEvent('switch-app-tab', { detail: 'periodic-maintenance' }));
                   }
                 }}
-                className="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-purple-600 via-indigo-600 to-purple-700 hover:from-purple-500 hover:to-indigo-500 text-white text-xs font-black shadow-md transition-all cursor-pointer"
+                className="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 text-white text-xs font-black shadow-md shadow-purple-950/35 border border-purple-700/35 transition-all cursor-pointer"
               >
                 {language === 'ar' ? 'عرض جدول الصيانة الدورية' : 'View Maintenance Schedule'}
               </button>
@@ -581,7 +581,7 @@ export const MaintenanceAlertModal: React.FC<MaintenanceAlertModalProps> = ({
                 <span>{statusBadge.text}</span>
               </div>
               {!viewedAlertIds.includes(currentItem.id) ? (
-                <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-gradient-to-r from-purple-600 via-indigo-600 to-purple-700 text-white shadow-xs flex items-center gap-1">
+                <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 text-white border border-purple-700/40 shadow-xs flex items-center gap-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-rose-400 animate-ping" />
                   <span>{language === 'ar' ? 'جديد • غير مقروء' : 'New • Unread'}</span>
                 </span>
@@ -622,7 +622,7 @@ export const MaintenanceAlertModal: React.FC<MaintenanceAlertModalProps> = ({
           <div className="space-y-2 pt-0.5">
             {/* Primary: Add to Calendar - Full Purple Gradient ("البنفسجي المتدرج كامل زر") */}
             <div className="relative" ref={menuRef}>
-              <div className="flex items-stretch rounded-xl sm:rounded-2xl shadow-lg shadow-purple-950/50 border border-purple-400/40 overflow-hidden bg-gradient-to-r from-purple-600 via-indigo-600 to-purple-700 hover:from-purple-500 hover:to-indigo-500 transition-all">
+              <div className="flex items-stretch rounded-xl sm:rounded-2xl shadow-lg shadow-purple-950/50 border border-purple-700/40 overflow-hidden bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 transition-all">
                 <button
                   type="button"
                   onClick={handleAddToGoogleCalendar}
@@ -862,7 +862,7 @@ export const MaintenanceAlertTriangleButton: React.FC<MaintenanceAlertTriangleBu
           className || 'h-7.5 sm:h-8 px-2 sm:px-2.5 rounded-lg sm:rounded-xl'
         } ${
           stateMode === 'unread'
-            ? 'bg-gradient-to-r from-purple-600 via-indigo-600 to-purple-700 hover:from-purple-500 hover:to-indigo-500 text-white border border-purple-400/50 shadow-md shadow-purple-600/30 ring-1 ring-purple-400/40'
+            ? 'bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 text-white border border-purple-700/45 shadow-md shadow-purple-950/35 ring-1 ring-purple-500/30'
             : stateMode === 'read'
               ? 'bg-white dark:bg-slate-900 hover:bg-purple-50/70 dark:hover:bg-purple-950/40 text-purple-600 dark:text-purple-400 border-2 border-purple-600 dark:border-purple-400 shadow-xs'
               : 'bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-750 text-slate-500 dark:text-slate-400 border border-slate-200/80 dark:border-slate-700 shadow-2xs'

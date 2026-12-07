@@ -947,7 +947,7 @@ export default function MarketingArticlesSection({
                       <button
                         type="button"
                         onClick={() => handleShareArticle(selectedArticle)}
-                        className="px-3 py-1.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white rounded-lg text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer shadow-xs active:scale-95"
+                        className="px-3 py-1.5 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 border border-purple-700/35 text-white rounded-lg text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer shadow-xs active:scale-95"
                         title={language === 'ar' ? 'مشاركة مقال عبر التطبيقات والروابط' : 'Share article'}
                       >
                         <Share2 size={13} />

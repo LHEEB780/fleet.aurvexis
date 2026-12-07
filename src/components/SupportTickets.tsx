@@ -877,7 +877,7 @@ export const SupportTickets: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => openRemoteAuthModal('ticket_healing')}
-                            className="w-full py-2.5 bg-gradient-to-r from-violet-600 to-indigo-650 hover:from-violet-700 hover:to-indigo-750 text-white text-[11px] rounded-xl font-black cursor-pointer shadow-sm transition-all flex items-center justify-center gap-1.5 font-sans"
+                            className="w-full py-2.5 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 text-white text-[11px] rounded-xl font-black cursor-pointer shadow-sm shadow-purple-950/30 border border-purple-700/35 transition-all flex items-center justify-center gap-1.5 font-sans"
                           >
                             <ShieldAlert size={14} className="animate-pulse shrink-0" />
                             <span>

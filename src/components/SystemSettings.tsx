@@ -906,7 +906,7 @@ export const SystemSettings: React.FC<SystemSettingsProps> = ({ onModuleChange }
               {isRtl ? 'الموديولات النشطة حالياً' : 'Active System Modules'}
             </span>
             <div className="flex items-baseline gap-1">
-              <span className="text-2xl font-black bg-gradient-to-r from-violet-600 to-indigo-600 dark:from-violet-400 dark:to-indigo-400 bg-clip-text text-transparent">
+              <span className="text-2xl font-black bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 dark:from-purple-300 dark:via-violet-300 dark:to-indigo-300 bg-clip-text text-transparent">
                 {activeConfigurableCount}
               </span>
               <span className="text-xs text-slate-400 font-bold">
@@ -1100,7 +1100,7 @@ export const SystemSettings: React.FC<SystemSettingsProps> = ({ onModuleChange }
                 onClick={() => setSelectedGroup(group.id)}
                 className={`px-3 py-2 text-[9.5px] font-black rounded-xl cursor-pointer border transition-all shrink-0 ${
                   selectedGroup === group.id
-                    ? 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white border-violet-600 shadow-md shadow-violet-500/20'
+                    ? 'bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 text-white border-purple-700/40 shadow-md shadow-purple-950/30'
                     : 'bg-white dark:bg-slate-900 border-slate-150 dark:border-slate-800 text-slate-550 dark:text-slate-450 hover:bg-slate-50'
                 }`}
               >
@@ -1189,7 +1189,7 @@ export const SystemSettings: React.FC<SystemSettingsProps> = ({ onModuleChange }
 
                     {/* Standard IOS-Style Toggle Switch on the trailing side */}
                     <div className={`w-9 h-5 rounded-full relative transition-colors border-0 shrink-0 mt-1 cursor-pointer ${
-                      isEnabled ? 'bg-gradient-to-r from-violet-500 to-indigo-600' : 'bg-slate-200 dark:bg-slate-850'
+                      isEnabled ? 'bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950' : 'bg-slate-200 dark:bg-slate-850'
                     }`}>
                       <div className={`absolute top-1 w-3 h-3 bg-white rounded-full transition-all ${
                         isEnabled 

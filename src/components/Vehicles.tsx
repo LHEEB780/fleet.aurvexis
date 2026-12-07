@@ -3624,7 +3624,7 @@ export default function Vehicles({ user, openAddOnLoad, onAddOpenHandled }: Vehi
                             {/* Progress bar line */}
                             <div className="w-full bg-slate-200 dark:bg-slate-800 h-2.5 rounded-full overflow-hidden">
                               <motion.div
-                                className="bg-gradient-to-r from-purple-600 to-indigo-600 h-full rounded-full"
+                                className="bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 h-full rounded-full"
                                 initial={{ width: '0%' }}
                                 animate={{ width: `${csvParsingProgress}%` }}
                                 transition={{ duration: 0.2 }}
@@ -3944,7 +3944,7 @@ export default function Vehicles({ user, openAddOnLoad, onAddOpenHandled }: Vehi
                               <button
                                 type="button"
                                 onClick={() => handleAiBulkImport(uploadedFile)}
-                                className="w-full py-3 bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white rounded-xl font-black transition-all text-xs flex items-center justify-center gap-2 shadow-md cursor-pointer active:scale-98"
+                                className="w-full py-3 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 text-white rounded-xl font-black transition-all text-xs flex items-center justify-center gap-2 shadow-md shadow-purple-950/35 border border-purple-700/35 cursor-pointer active:scale-98"
                               >
                                 <Sparkles size={15} className="animate-pulse" />
                                 <span>
@@ -4002,7 +4002,7 @@ export default function Vehicles({ user, openAddOnLoad, onAddOpenHandled }: Vehi
               dir={language === 'ar' ? 'rtl' : 'ltr'}
             >
               {/* Header */}
-              <div className="p-5 bg-gradient-to-r from-purple-600 to-indigo-600 text-white flex items-center justify-between">
+              <div className="p-5 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 text-white flex items-center justify-between border-b border-purple-700/35">
                 <div className="flex items-center gap-2.5">
                   <div className="p-2 bg-white/10 rounded-xl">
                     <Edit3 size={18} />

@@ -1996,7 +1996,7 @@ export default function VideoTutorialsModal({
         isDarkMode ? 'bg-slate-950/80 border-purple-500/20' : 'bg-white border-slate-200 shadow-xs'
       }`}>
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-purple-600 to-indigo-600 flex items-center justify-center text-white shrink-0 shadow-xs">
+          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-950 via-purple-900 to-slate-950 border border-purple-700/35 flex items-center justify-center text-white shrink-0 shadow-xs">
             <Video size={16} />
           </div>
           <div>
@@ -2859,7 +2859,7 @@ export default function VideoTutorialsModal({
         isDarkMode ? 'border-slate-800/90 bg-slate-950/90' : 'border-slate-200 bg-slate-50/95'
       }`}>
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-purple-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-purple-500/20 shrink-0">
+          <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-950 via-purple-900 to-slate-950 border border-purple-700/35 flex items-center justify-center text-white shadow-md shadow-purple-950/35 shrink-0">
             <Video size={19} className="text-white" />
           </div>
           <div className="min-w-0">
@@ -2893,7 +2893,7 @@ export default function VideoTutorialsModal({
             <button
               id="btn-add-new-tutorial-topbar"
               onClick={() => handleOpenCreateTutorialModal()}
-              className="px-3 sm:px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white shadow-sm shadow-purple-500/20 cursor-pointer"
+              className="px-3 sm:px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 text-white border border-purple-700/35 shadow-sm shadow-purple-950/30 cursor-pointer"
               title={lang === 'ar' ? 'إضافة شرح أو فيديو جديد للمكتبة' : 'Add New Video Tutorial'}
             >
               <PlusCircle size={14} />
@@ -3600,7 +3600,7 @@ export default function VideoTutorialsModal({
                           onClose();
                           onNavigateToSaaS(true);
                         }}
-                        className="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:brightness-110 text-white text-xs font-bold shadow-md shadow-purple-600/20 flex items-center gap-1.5 transition cursor-pointer"
+                        className="px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 text-white border border-purple-700/35 text-xs font-bold shadow-md shadow-purple-950/35 flex items-center gap-1.5 transition cursor-pointer"
                       >
                         <span>{lang === 'ar' ? 'تطبيق في المنصة' : 'Try in Console'}</span>
                         <ExternalLink size={13} />
@@ -3652,7 +3652,7 @@ export default function VideoTutorialsModal({
 
                       {/* Purple Gradient Arrow Button */}
                       <div 
-                        className={`w-7 h-7 rounded-lg bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-sm shadow-purple-600/30 flex items-center justify-center shrink-0 transition-transform duration-250 ${
+                        className={`w-7 h-7 rounded-lg bg-gradient-to-br from-indigo-950 via-purple-900 to-slate-950 border border-purple-700/35 text-white shadow-sm shadow-purple-950/30 flex items-center justify-center shrink-0 transition-transform duration-250 ${
                           isMaintFilterOpen ? 'rotate-180 scale-105' : 'hover:scale-105'
                         }`}
                       >
@@ -3729,7 +3729,7 @@ export default function VideoTutorialsModal({
 
                       {/* Purple Gradient Arrow Button */}
                       <div 
-                        className={`w-7 h-7 rounded-lg bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-sm shadow-purple-600/30 flex items-center justify-center shrink-0 transition-transform duration-250 ${
+                        className={`w-7 h-7 rounded-lg bg-gradient-to-br from-indigo-950 via-purple-900 to-slate-950 border border-purple-700/35 text-white shadow-sm shadow-purple-950/30 flex items-center justify-center shrink-0 transition-transform duration-250 ${
                           isFleetFilterOpen ? 'rotate-180 scale-105' : 'hover:scale-105'
                         }`}
                       >
@@ -3805,7 +3805,7 @@ export default function VideoTutorialsModal({
 
                         {/* Purple Gradient Arrow Button */}
                         <div 
-                          className={`w-7 h-7 rounded-lg bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-sm shadow-purple-600/30 flex items-center justify-center shrink-0 transition-transform duration-250 ${
+                          className={`w-7 h-7 rounded-lg bg-gradient-to-br from-indigo-950 via-purple-900 to-slate-950 border border-purple-700/35 text-white shadow-sm shadow-purple-950/30 flex items-center justify-center shrink-0 transition-transform duration-250 ${
                             isTagsFilterOpen ? 'rotate-180 scale-105' : 'hover:scale-105'
                           }`}
                         >
@@ -3923,7 +3923,7 @@ export default function VideoTutorialsModal({
                             }`}
                           >
                             <div className="flex items-center gap-2.5">
-                              <span className="w-5 h-5 rounded-lg bg-gradient-to-tr from-purple-600 to-indigo-600 text-white text-[11px] font-black flex items-center justify-center shrink-0">
+                              <span className="w-5 h-5 rounded-lg bg-gradient-to-br from-indigo-950 via-purple-900 to-slate-950 border border-purple-700/35 text-white text-[11px] font-black flex items-center justify-center shrink-0">
                                 {step.stepNumber || idx + 1}
                               </span>
                               <h4 className={`text-xs sm:text-sm font-bold ${
@@ -4318,7 +4318,7 @@ export default function VideoTutorialsModal({
                     isDarkMode ? 'border-slate-800 bg-slate-950/80' : 'border-slate-100 bg-slate-50'
                   }`}>
                     <div className="flex items-center gap-2.5">
-                      <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-purple-600 to-indigo-600 flex items-center justify-center text-white shadow-md">
+                      <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-950 via-purple-900 to-slate-950 border border-purple-700/35 flex items-center justify-center text-white shadow-md shadow-purple-950/35">
                         <Video size={17} />
                       </div>
                       <div>
@@ -4603,7 +4603,7 @@ export default function VideoTutorialsModal({
                       </button>
                       <button
                         type="submit"
-                        className="px-5 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white text-xs font-bold flex items-center gap-2 shadow-md shadow-purple-600/30 cursor-pointer"
+                        className="px-5 py-2 rounded-xl bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 text-white border border-purple-700/35 text-xs font-bold flex items-center gap-2 shadow-md shadow-purple-950/35 cursor-pointer"
                       >
                         <Save size={14} />
                         <span>

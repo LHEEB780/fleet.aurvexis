@@ -1605,7 +1605,7 @@ export default function App() {
 
         <div className="w-full max-w-md bg-white dark:bg-[#0f1422] rounded-[2.5rem] border border-slate-100 dark:border-slate-800/80 p-8 shadow-2xl relative space-y-6">
           <div className="text-center space-y-2">
-            <div className="w-16 h-16 bg-gradient-to-br from-brand-blue-500 to-indigo-600 rounded-2xl flex items-center justify-center text-white mx-auto shadow-md overflow-hidden p-1.5">
+            <div className="w-16 h-16 bg-gradient-to-br from-indigo-950 via-purple-900 to-slate-950 rounded-2xl flex items-center justify-center text-white mx-auto shadow-md border border-purple-700/35 overflow-hidden p-1.5">
               {saasBrandLogo ? (
                 <img src={saasBrandLogo} alt="Logo" className="w-full h-full object-contain rounded-xl" referrerPolicy="no-referrer" />
               ) : (
@@ -2854,7 +2854,7 @@ export default function App() {
                 {/* Header */}
                 <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white flex items-center justify-center shadow-md shadow-indigo-500/20 shrink-0 gap-0.5">
+                    <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-950 via-purple-900 to-violet-950 text-white flex items-center justify-center shadow-md shadow-purple-950/25 border border-purple-700/35 shrink-0 gap-0.5">
                       <Headphones size={16} />
                       <MessageSquare size={14} className="opacity-95" />
                     </div>
@@ -3047,7 +3047,7 @@ export default function App() {
                       <button
                         type="submit"
                         disabled={isSubmittingInquiry}
-                        className="px-5 py-2 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white rounded-xl text-xs font-black transition-all flex items-center gap-2 shadow-md shadow-indigo-500/20 cursor-pointer disabled:opacity-50"
+                        className="px-5 py-2 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 text-white rounded-xl text-xs font-black transition-all flex items-center gap-2 shadow-md shadow-purple-950/25 border border-purple-700/35 cursor-pointer disabled:opacity-50"
                       >
                         {isSubmittingInquiry ? (
                           <>

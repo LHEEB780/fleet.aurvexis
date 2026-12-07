@@ -486,7 +486,7 @@ export default function SuperAdminPortal({
           
           {/* Top Security Emblem */}
           <div className="flex flex-col items-center text-center mb-6">
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-purple-600 to-indigo-600 p-0.5 shadow-xl shadow-purple-500/25 mb-4 flex items-center justify-center">
+            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-950 via-purple-900 to-slate-950 p-0.5 shadow-xl shadow-purple-950/35 border border-purple-700/35 mb-4 flex items-center justify-center">
               <div className="w-full h-full bg-white rounded-[14px] flex items-center justify-center">
                 <Shield className="text-purple-600 w-8 h-8" />
               </div>
@@ -594,7 +594,7 @@ export default function SuperAdminPortal({
             <button
               type="submit"
               disabled={isLoggingIn}
-              className="w-full py-3.5 bg-gradient-to-r from-purple-600 via-indigo-600 to-purple-700 hover:from-purple-500 hover:to-indigo-500 active:scale-98 text-white rounded-2xl text-xs font-black transition-all shadow-xl shadow-purple-600/30 flex items-center justify-center gap-2 cursor-pointer mt-2"
+              className="w-full py-3.5 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 active:scale-98 text-white rounded-2xl text-xs font-black transition-all shadow-xl shadow-purple-950/35 border border-purple-700/35 flex items-center justify-center gap-2 cursor-pointer mt-2"
             >
               {isLoggingIn ? (
                 <>
@@ -635,7 +635,7 @@ export default function SuperAdminPortal({
         
         {/* Left: Brand & Super Admin Identity */}
         <div className="flex items-center gap-3.5">
-          <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-purple-600 to-indigo-600 p-0.5 shadow-lg shadow-purple-500/20 flex items-center justify-center">
+          <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-950 via-purple-900 to-slate-950 p-0.5 shadow-lg shadow-purple-950/35 border border-purple-700/35 flex items-center justify-center">
             <div className="w-full h-full bg-white rounded-[14px] flex items-center justify-center">
               <Shield className="text-purple-600 w-5 h-5" />
             </div>
@@ -644,7 +644,7 @@ export default function SuperAdminPortal({
             <div className="flex items-center gap-2">
               <h1 className="text-sm md:text-base font-black text-slate-900 flex items-center gap-1.5">
                 <span>{saasBrandName || 'FleetAurvexis'}</span>
-                <span className="px-2 py-0.5 bg-gradient-to-r from-purple-600 to-indigo-600 text-white text-[10px] font-mono font-black rounded-lg shadow-xs">
+                <span className="px-2 py-0.5 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 text-white border border-purple-700/35 text-[10px] font-mono font-black rounded-lg shadow-xs">
                   SUPER ADMIN
                 </span>
               </h1>
@@ -662,7 +662,7 @@ export default function SuperAdminPortal({
             onClick={() => setActiveTab('marketing-cms')}
             className={`px-3.5 py-2 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
               activeTab === 'marketing-cms'
-                ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-md shadow-purple-600/30'
+                ? 'bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 text-white shadow-md shadow-purple-950/35 border border-purple-700/35'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-white'
             }`}
           >
@@ -674,7 +674,7 @@ export default function SuperAdminPortal({
             onClick={() => setActiveTab('tenants')}
             className={`px-3.5 py-2 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
               activeTab === 'tenants'
-                ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-md shadow-purple-600/30'
+                ? 'bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 text-white shadow-md shadow-purple-950/35 border border-purple-700/35'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-white'
             }`}
           >
@@ -686,7 +686,7 @@ export default function SuperAdminPortal({
             onClick={() => setActiveTab('security')}
             className={`px-3.5 py-2 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
               activeTab === 'security'
-                ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-md shadow-purple-600/30'
+                ? 'bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 text-white shadow-md shadow-purple-950/35 border border-purple-700/35'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-white'
             }`}
           >
@@ -698,7 +698,7 @@ export default function SuperAdminPortal({
             onClick={() => setActiveTab('health')}
             className={`px-3.5 py-2 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
               activeTab === 'health'
-                ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-md shadow-purple-600/30'
+                ? 'bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 text-white shadow-md shadow-purple-950/35 border border-purple-700/35'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-white'
             }`}
           >
@@ -821,7 +821,7 @@ export default function SuperAdminPortal({
                 <button
                   type="button"
                   onClick={handleOpenNewLicenseModal}
-                  className="px-4 py-2.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 active:scale-95 text-white rounded-xl text-xs font-black transition-all cursor-pointer shadow-md shadow-purple-600/20 flex items-center gap-2"
+                  className="px-4 py-2.5 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 active:scale-95 text-white rounded-xl text-xs font-black transition-all cursor-pointer shadow-md shadow-purple-950/35 border border-purple-700/35 flex items-center gap-2"
                 >
                   <Plus size={15} />
                   <span>{language === 'ar' ? 'إصدار ترخيص لمنشأة جديدة' : 'Issue New Tenant License'}</span>
@@ -1045,7 +1045,7 @@ export default function SuperAdminPortal({
                 <div className="pt-2">
                   <button
                     type="submit"
-                    className="px-6 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 active:scale-95 text-white font-black text-xs rounded-2xl shadow-md shadow-purple-600/20 flex items-center gap-2 cursor-pointer transition-all"
+                    className="px-6 py-3 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 active:scale-95 text-white font-black text-xs rounded-2xl shadow-md shadow-purple-950/35 border border-purple-700/35 flex items-center gap-2 cursor-pointer transition-all"
                   >
                     <Check size={16} />
                     <span>{language === 'ar' ? 'حفظ وتثبيت التعديلات الأمنية' : 'Save Security Credentials'}</span>
@@ -1395,7 +1395,7 @@ export default function SuperAdminPortal({
 
                 <button
                   type="submit"
-                  className="px-6 py-2.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 active:scale-95 text-white font-black text-xs rounded-xl shadow-md shadow-purple-600/20 flex items-center gap-2 cursor-pointer transition-all"
+                  className="px-6 py-2.5 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 active:scale-95 text-white font-black text-xs rounded-xl shadow-md shadow-purple-950/35 border border-purple-700/35 flex items-center gap-2 cursor-pointer transition-all"
                 >
                   <Check size={16} />
                   <span>{language === 'ar' ? 'إصدار الترخيص وتفعيل المنشأة الآن' : 'Issue & Activate License'}</span>

@@ -51,7 +51,7 @@ export default function AiAgentsModal({
           {/* Header */}
           <div className="px-6 py-4.5 border-b border-slate-200/70 dark:border-slate-800/80 flex items-center justify-between gap-3 bg-slate-50/70 dark:bg-[#13192c]/80 backdrop-blur-xs">
             <div className={`flex items-center gap-3 ${isRtl ? 'flex-row-reverse text-right' : 'text-left'}`}>
-              <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-purple-600 to-indigo-600 text-white flex items-center justify-center shadow-md shadow-purple-500/25 shrink-0">
+              <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-950 via-purple-900 to-slate-950 text-white flex items-center justify-center shadow-md shadow-purple-950/35 border border-purple-700/35 shrink-0">
                 <Bot size={22} />
               </div>
               <div>

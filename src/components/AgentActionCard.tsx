@@ -67,7 +67,7 @@ export default function AgentActionCard({
         return {
           border: 'border-violet-300/80 dark:border-violet-700/60',
           bg: 'bg-violet-50/60 dark:bg-violet-950/20',
-          btn: 'bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white shadow-violet-500/20',
+          btn: 'bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 text-white shadow-purple-950/30 border border-purple-700/35',
           pill: 'bg-violet-100 text-violet-700 dark:bg-violet-900/60 dark:text-violet-300'
         };
       case 'mechanic':

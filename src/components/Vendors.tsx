@@ -756,14 +756,14 @@ export default function Vendors({ user }: VendorsProps) {
               <>
                 <button
                   onClick={() => handleOpenVendorModal(null, 'supplier')}
-                  className="flex items-center gap-2 px-3.5 py-2 md:px-5 md:py-2.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white text-xs md:text-[13px] font-black rounded-xl shadow-md transition-all hover:scale-[1.01] cursor-pointer whitespace-nowrap shrink-0"
+                  className="flex items-center gap-2 px-3.5 py-2 md:px-5 md:py-2.5 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 text-white text-xs md:text-[13px] font-black rounded-xl shadow-md shadow-purple-950/35 border border-purple-700/35 transition-all hover:scale-[1.01] cursor-pointer whitespace-nowrap shrink-0"
                 >
                   <Plus size={14} />
                   <span>{language === 'ar' ? 'إضافة مورد معتمد' : 'Add Approved Vendor'}</span>
                 </button>
                 <button
                   onClick={() => handleOpenVendorModal(null, 'external_workshop')}
-                  className="flex items-center gap-2 px-3.5 py-2 md:px-5 md:py-2.5 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white text-xs md:text-[13px] font-black rounded-xl shadow-md transition-all hover:scale-[1.01] cursor-pointer whitespace-nowrap shrink-0"
+                  className="flex items-center gap-2 px-3.5 py-2 md:px-5 md:py-2.5 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 text-white text-xs md:text-[13px] font-black rounded-xl shadow-md shadow-purple-950/35 border border-purple-700/35 transition-all hover:scale-[1.01] cursor-pointer whitespace-nowrap shrink-0"
                 >
                   <Plus size={14} />
                   <span>{language === 'ar' ? 'إضافة ورشة خارجية' : 'Add External Workshop'}</span>
@@ -775,14 +775,14 @@ export default function Vendors({ user }: VendorsProps) {
               <>
                 <button
                   onClick={() => handleOpenVendorModal(null, 'external_workshop')}
-                  className="flex items-center gap-2 px-3.5 py-2 md:px-5 md:py-2.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white text-xs md:text-[13px] font-black rounded-xl shadow-md transition-all hover:scale-[1.01] cursor-pointer whitespace-nowrap shrink-0"
+                  className="flex items-center gap-2 px-3.5 py-2 md:px-5 md:py-2.5 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 text-white text-xs md:text-[13px] font-black rounded-xl shadow-md shadow-purple-950/35 border border-purple-700/35 transition-all hover:scale-[1.01] cursor-pointer whitespace-nowrap shrink-0"
                 >
                   <Plus size={14} />
                   <span>{language === 'ar' ? 'إضافة ورشة صيانة خارجية' : 'Add External Workshop'}</span>
                 </button>
                 <button
                   onClick={() => handleOpenVendorModal(null, 'supplier')}
-                  className="flex items-center gap-2 px-3.5 py-2 md:px-5 md:py-2.5 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white text-xs md:text-[13px] font-black rounded-xl shadow-md transition-all hover:scale-[1.01] cursor-pointer whitespace-nowrap shrink-0"
+                  className="flex items-center gap-2 px-3.5 py-2 md:px-5 md:py-2.5 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 text-white text-xs md:text-[13px] font-black rounded-xl shadow-md shadow-purple-950/35 border border-purple-700/35 transition-all hover:scale-[1.01] cursor-pointer whitespace-nowrap shrink-0"
                 >
                   <Plus size={14} />
                   <span>{language === 'ar' ? 'إضافة مورد معتمد' : 'Add Approved Vendor'}</span>
@@ -794,21 +794,21 @@ export default function Vendors({ user }: VendorsProps) {
               <>
                 <button
                   onClick={handleOpenOrderModal}
-                  className="flex items-center gap-2 px-3.5 py-2 md:px-5 md:py-2.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white text-xs md:text-[13px] font-black rounded-xl shadow-md transition-all hover:scale-[1.01] cursor-pointer whitespace-nowrap shrink-0"
+                  className="flex items-center gap-2 px-3.5 py-2 md:px-5 md:py-2.5 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 text-white text-xs md:text-[13px] font-black rounded-xl shadow-md shadow-purple-950/35 border border-purple-700/35 transition-all hover:scale-[1.01] cursor-pointer whitespace-nowrap shrink-0"
                 >
                   <Plus size={14} />
                   <span>{language === 'ar' ? 'تسجيل طلب توريد جديد' : 'Record Supply Order'}</span>
                 </button>
                 <button
                   onClick={() => handleOpenVendorModal(null, 'supplier')}
-                  className="flex items-center gap-1.5 px-3 py-2 md:px-4 md:py-2.5 bg-gradient-to-r from-indigo-600 to-purple-500 hover:from-indigo-700 hover:to-purple-600 text-white text-xs md:text-[13px] font-bold rounded-xl shadow-md transition-all hover:scale-[1.01] cursor-pointer whitespace-nowrap shrink-0"
+                  className="flex items-center gap-1.5 px-3 py-2 md:px-4 md:py-2.5 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 text-white text-xs md:text-[13px] font-bold rounded-xl shadow-md shadow-purple-950/35 border border-purple-700/35 transition-all hover:scale-[1.01] cursor-pointer whitespace-nowrap shrink-0"
                 >
                   <Plus size={13} />
                   <span>{language === 'ar' ? 'إضافة مورد' : 'Add Vendor'}</span>
                 </button>
                 <button
                   onClick={() => handleOpenVendorModal(null, 'external_workshop')}
-                  className="flex items-center gap-1.5 px-3 py-2 md:px-4 md:py-2.5 bg-gradient-to-r from-purple-500 to-indigo-500 hover:from-purple-600 hover:to-indigo-600 text-white text-xs md:text-[13px] font-bold rounded-xl shadow-md transition-all hover:scale-[1.01] cursor-pointer whitespace-nowrap shrink-0"
+                  className="flex items-center gap-1.5 px-3 py-2 md:px-4 md:py-2.5 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 text-white text-xs md:text-[13px] font-bold rounded-xl shadow-md shadow-purple-950/35 border border-purple-700/35 transition-all hover:scale-[1.01] cursor-pointer whitespace-nowrap shrink-0"
                 >
                   <Plus size={13} />
                   <span>{language === 'ar' ? 'إضافة ورشة' : 'Add Workshop'}</span>

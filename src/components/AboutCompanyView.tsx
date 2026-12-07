@@ -198,7 +198,7 @@ Direct Sales: sales@fleetaurvexis.com | Toll-Free: +966 800 123 4567
               <button
                 type="button"
                 onClick={onStartTrial}
-                className="px-6 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-black text-xs rounded-xl shadow-lg transition-transform hover:scale-[1.02] active:scale-[0.98] cursor-pointer flex items-center gap-2"
+                className="px-6 py-3 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 border border-purple-500/40 text-white font-black text-xs rounded-xl shadow-lg transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer flex items-center gap-2"
               >
                 <span>{isRtl ? 'طلب عرض تقديمي للمنصة' : 'Request Corporate Demo'}</span>
                 {isRtl ? <ArrowLeft size={14} /> : <ArrowRight size={14} />}

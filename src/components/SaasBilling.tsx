@@ -645,7 +645,7 @@ export default function SaasBilling({ user }: { user?: User }) {
         <div>
           <div className="flex items-center gap-2 flex-wrap">
             <h1 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <span className="bg-gradient-to-r from-violet-650 via-indigo-600 to-purple-650 dark:from-violet-400 dark:to-indigo-400 bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 dark:from-purple-300 dark:via-violet-300 dark:to-indigo-300 bg-clip-text text-transparent">
                 {language === 'ar' ? 'إدارة الاشتراك والفوترة الموحدة' : 'Subscription & SaaS Billing Panel'}
               </span>
               <span className="text-[10px] bg-violet-500/10 text-violet-600 dark:text-violet-400 px-2 py-0.5 rounded-full font-black border border-violet-500/15 shrink-0 animate-pulse">
@@ -724,7 +724,7 @@ export default function SaasBilling({ user }: { user?: User }) {
               onClick={() => setBillingCycle('yearly')}
               className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                 billingCycle === 'yearly'
-                  ? 'bg-gradient-to-r from-violet-600 via-indigo-600 to-purple-650 text-white shadow-md shadow-violet-500/20'
+                  ? 'bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 text-white shadow-md shadow-purple-950/35 border border-purple-700/35'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
@@ -735,7 +735,7 @@ export default function SaasBilling({ user }: { user?: User }) {
               onClick={() => setBillingCycle('monthly')}
               className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-xl text-xs font-black transition-all flex items-center justify-center cursor-pointer ${
                 billingCycle === 'monthly'
-                  ? 'bg-gradient-to-r from-violet-600 via-indigo-600 to-purple-650 text-white shadow-md shadow-violet-500/20'
+                  ? 'bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 text-white shadow-md shadow-purple-950/35 border border-purple-700/35'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
@@ -821,7 +821,7 @@ export default function SaasBilling({ user }: { user?: User }) {
           <div>
             <h3 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-1.5">
               <Gauge size={16} className="text-violet-500 animate-pulse" />
-              <span className="bg-gradient-to-r from-violet-650 via-indigo-600 to-purple-650 dark:from-violet-400 dark:to-indigo-400 bg-clip-text text-transparent">أجهزة قياس استهلاك حصة الـ SaaS الافتراضية</span>
+              <span className="bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 dark:from-purple-300 dark:via-violet-300 dark:to-indigo-300 bg-clip-text text-transparent">أجهزة قياس استهلاك حصة الـ SaaS الافتراضية</span>
             </h3>
             <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
               يتم مراقبة استهلاك الموارد المتاحة لكل مستأجر لمنع الضغط الزائد وضمان امتثال العقود البرمجية المبرمة.
@@ -843,7 +843,7 @@ export default function SaasBilling({ user }: { user?: User }) {
                   className={`h-full rounded-full transition-all duration-500 ${
                     (quotas.vehicles.current / quotas.vehicles.limit) > 0.8 
                       ? 'bg-gradient-to-r from-rose-500 to-red-650' 
-                      : 'bg-gradient-to-r from-violet-500 via-indigo-500 to-purple-600'
+                      : 'bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950'
                   }`} 
                   style={{ width: `${Math.min(100, (quotas.vehicles.current / quotas.vehicles.limit) * 100)}%` }}
                 />
@@ -867,7 +867,7 @@ export default function SaasBilling({ user }: { user?: User }) {
                   className={`h-full rounded-full transition-all duration-500 ${
                     (quotas.workshops.current / quotas.workshops.limit) > 0.8 
                       ? 'bg-gradient-to-r from-rose-500 to-red-650' 
-                      : 'bg-gradient-to-r from-violet-500 via-indigo-500 to-purple-600'
+                      : 'bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950'
                   }`} 
                   style={{ width: `${Math.min(100, (quotas.workshops.current / quotas.workshops.limit) * 100)}%` }}
                 />
@@ -891,7 +891,7 @@ export default function SaasBilling({ user }: { user?: User }) {
                   className={`h-full rounded-full transition-all duration-500 ${
                     (quotas.technicians.current / quotas.technicians.limit) > 0.8 
                       ? 'bg-gradient-to-r from-rose-500 to-red-650' 
-                      : 'bg-gradient-to-r from-violet-500 via-indigo-500 to-purple-600'
+                      : 'bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950'
                   }`} 
                   style={{ width: `${Math.min(100, (quotas.technicians.current / quotas.technicians.limit) * 100)}%` }}
                 />
@@ -918,7 +918,7 @@ export default function SaasBilling({ user }: { user?: User }) {
                   className={`h-full rounded-full transition-all duration-500 ${
                     (quotas.aiAssistantQueries.current / quotas.aiAssistantQueries.limit) > 0.8 
                       ? 'bg-gradient-to-r from-rose-500 to-red-650' 
-                      : 'bg-gradient-to-r from-violet-500 via-indigo-500 to-purple-600'
+                      : 'bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950'
                   }`} 
                   style={{ width: `${Math.min(100, (quotas.aiAssistantQueries.current / quotas.aiAssistantQueries.limit) * 100)}%` }}
                 />
@@ -1047,7 +1047,7 @@ export default function SaasBilling({ user }: { user?: User }) {
                 className={`w-full py-2 px-3 rounded-lg text-xs font-bold transition-all text-center ${
                   activePlan === 'pro' 
                     ? 'bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-600 cursor-not-allowed' 
-                    : 'bg-gradient-to-r from-violet-600 via-indigo-600 to-purple-650 hover:from-violet-700 hover:to-purple-700 text-white cursor-pointer shadow-md shadow-violet-500/20'
+                    : 'bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 text-white cursor-pointer shadow-md shadow-purple-950/35 border border-purple-700/35'
                 }`}
               >
                 {activePlan === 'pro' ? 'الباقة الحالية' : 'التحويل لهذه الباقة 🌟'}
@@ -1108,7 +1108,7 @@ export default function SaasBilling({ user }: { user?: User }) {
                 className={`w-full py-2 px-3 rounded-lg text-xs font-bold transition-all text-center ${
                   activePlan === 'enterprise' 
                     ? 'bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-600 cursor-not-allowed' 
-                    : 'bg-gradient-to-r from-violet-600 via-indigo-600 to-purple-650 hover:from-violet-700 hover:to-purple-700 text-white cursor-pointer shadow-md shadow-violet-500/20'
+                    : 'bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 text-white cursor-pointer shadow-md shadow-purple-950/35 border border-purple-700/35'
                 }`}
               >
                 {activePlan === 'enterprise' ? 'الباقة الحالية' : 'التحويل لهذه الباقة 🚀'}
@@ -1546,7 +1546,7 @@ export default function SaasBilling({ user }: { user?: User }) {
                     <button
                       type="button"
                       onClick={executeCheckoutPayment}
-                      className="py-2.5 bg-gradient-to-r from-violet-600 via-indigo-600 to-purple-650 hover:from-violet-700 hover:via-indigo-700 hover:to-purple-700 text-white rounded-xl text-xs font-black transition-all cursor-pointer shadow-md shadow-violet-500/20 flex items-center justify-center gap-1.5"
+                      className="py-2.5 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 text-white rounded-xl text-xs font-black transition-all cursor-pointer shadow-md shadow-purple-950/35 border border-purple-700/35 flex items-center justify-center gap-1.5"
                     >
                       {checkoutPaymentMethod === 'bank_transfer' ? (
                         <>

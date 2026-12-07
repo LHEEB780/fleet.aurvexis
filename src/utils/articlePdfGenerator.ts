@@ -166,7 +166,7 @@ export function buildArticleDocumentHtml(article: ArticleForPDF, isRtl: boolean 
       <!-- Top Brand Header Bar -->
       <div style="border-bottom: 2px solid #7c3aed; padding-bottom: 18px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; direction: ${isRtl ? 'rtl' : 'ltr'};">
         <div style="display: flex; align-items: center; gap: 14px;">
-          <div style="width: 46px; height: 46px; border-radius: 12px; background: linear-gradient(135deg, #7c3aed, #4f46e5); color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 800; box-shadow: 0 4px 10px rgba(124, 58, 237, 0.25);">
+          <div style="width: 46px; height: 46px; border-radius: 12px; background: linear-gradient(135deg, #1e1b4b 0%, #581c87 55%, #2e1065 100%); border: 1px solid rgba(168, 85, 247, 0.35); color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 800; box-shadow: 0 4px 10px rgba(88, 28, 135, 0.28);">
             🚚
           </div>
           <div>

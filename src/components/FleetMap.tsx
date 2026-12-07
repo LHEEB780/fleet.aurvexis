@@ -1140,7 +1140,7 @@ export function FleetMap({ vehicles: propVehicles }: FleetMapProps) {
       {/* Top Multi-Map Provider Switcher (The Unified Control Bar) */}
       <div className="bg-slate-900/90 backdrop-blur-md p-2.5 rounded-2xl border border-slate-800 flex items-center justify-between gap-3 flex-wrap shadow-xl">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-purple-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-purple-600/25">
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-950 via-purple-900 to-slate-950 flex items-center justify-center text-white shadow-md shadow-purple-950/35 border border-purple-700/35">
             <Layers size={18} />
           </div>
           <div>

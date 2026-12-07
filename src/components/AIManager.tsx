@@ -99,7 +99,7 @@ export default function AIManager({ isOpen, onClose }: AIManagerProps) {
       label: 'خطة تقليص التراكم',
       desc: 'صيانة الآلات وتوجيه الأعباء بطرق معتمدة للحد من التكدس بالورش.',
       icon: <Wrench size={15} className="text-violet-600 dark:text-violet-400" />,
-      color: 'from-violet-500/10 to-indigo-500/5 text-violet-750 dark:text-violet-400 border-violet-100 dark:border-violet-950/60'
+      color: 'from-violet-500/10 to-indigo-500/5 text-violet-700 dark:text-violet-400 border-violet-100 dark:border-violet-950/60'
     },
     {
       text: 'أعطني خطة مقترحة لتوزيع الفنيين المناوبين اليوم لتسريع الصيانة الدورية.',
@@ -130,7 +130,7 @@ export default function AIManager({ isOpen, onClose }: AIManagerProps) {
       label: 'Clear Repair Queue',
       desc: 'Tactical advice to resolve workflow bottlenecks inside bays.',
       icon: <Wrench size={15} className="text-violet-600 dark:text-violet-400" />,
-      color: 'from-violet-500/10 to-indigo-500/5 text-violet-750 dark:text-violet-400 border-violet-100 dark:border-violet-950/60'
+      color: 'from-violet-500/10 to-indigo-500/5 text-violet-700 dark:text-violet-400 border-violet-100 dark:border-violet-950/60'
     },
     {
       text: 'Recommend a technician allocation plan for today to speed up periodic checks.',

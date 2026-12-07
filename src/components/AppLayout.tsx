@@ -2242,7 +2242,7 @@ export default function AppLayout({
                         onError={() => setHasHeaderAvatarError(true)}
                       />
                     ) : (
-                      <div className="w-full h-full bg-gradient-to-tr from-brand-blue-600 via-indigo-600 to-purple-600 text-white font-black text-xs flex items-center justify-center select-none">
+                      <div className="w-full h-full bg-gradient-to-br from-indigo-950 via-purple-900 to-violet-950 text-white font-black text-xs flex items-center justify-center select-none">
                         <span>{profileName ? (profileName.startsWith('الفني ') ? profileName.substring(6, 7) : profileName.startsWith('المراقب ') ? profileName.substring(8, 9) : profileName.charAt(0)) : 'أ'}</span>
                       </div>
                     )}
@@ -2513,7 +2513,7 @@ export default function AppLayout({
               {activeTab !== 'maintenance-bot' && activeTab !== 'help-center' && (
                 <div className={`rounded-3xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4 transition-all duration-300 shadow-xs ${
                   activeTab === 'external-maintenance'
-                    ? 'bg-gradient-to-r from-purple-700 via-purple-800 to-indigo-900 dark:from-purple-950 dark:via-purple-900 dark:to-[#0f1422] text-white border border-purple-500/40 dark:border-purple-800/60 shadow-lg shadow-purple-900/15'
+                    ? 'bg-gradient-to-br from-indigo-950 via-purple-900 to-slate-950 text-white border border-purple-700/40 shadow-lg shadow-purple-950/25'
                     : 'bg-white dark:bg-[#0f1422] border border-slate-100 dark:border-slate-800/80'
                 }`}>
                   <div className="flex items-center gap-3">
@@ -2978,7 +2978,7 @@ export default function AppLayout({
                 {selectedSettingsTab === null ? (
                   <div className="max-w-5xl mx-auto w-full px-6 py-10">
                     <div className={`mb-8 space-y-1.5 ${dir === 'rtl' ? 'text-right' : 'text-left'}`}>
-                      <h4 className="text-xl sm:text-2xl font-black bg-gradient-to-r from-violet-600 via-indigo-600 to-purple-600 dark:from-violet-400 dark:to-indigo-400 bg-clip-text text-transparent tracking-tight">
+                      <h4 className="text-xl sm:text-2xl font-black bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 dark:from-purple-300 dark:via-violet-300 dark:to-indigo-300 bg-clip-text text-transparent tracking-tight">
                         {language === 'ar' ? 'البوابة الكلية لوحدات الـ SAAS' : 'SaaS Console Configuration Modules'}
                       </h4>
                       <p className="text-xs sm:text-sm text-slate-450 dark:text-slate-400 max-w-3xl leading-relaxed">
@@ -3475,7 +3475,7 @@ export default function AppLayout({
                               {profileAvatar ? (
                                 <img src={profileAvatar} alt="Profile Avatar" className="w-full h-full object-cover" />
                               ) : (
-                                <div className="w-full h-full bg-gradient-to-tr from-brand-blue-600 via-indigo-600 to-purple-600 text-white font-black text-xl flex items-center justify-center select-none">
+                                <div className="w-full h-full bg-gradient-to-br from-indigo-950 via-purple-900 to-violet-950 text-white font-black text-xl flex items-center justify-center select-none">
                                   <span>{profileName ? profileName.charAt(0) : 'أ'}</span>
                                 </div>
                               )}
@@ -4332,7 +4332,7 @@ export default function AppLayout({
                                 const gradientOptions = [
                                   'from-teal-500 to-emerald-500 text-teal-50',
                                   'from-amber-400 to-orange-500 text-amber-50',
-                                  'from-indigo-500 to-purple-600 text-indigo-50',
+                                  'from-indigo-950 via-purple-900 to-violet-950 text-indigo-50',
                                   'from-rose-500 to-red-650 text-rose-50',
                                   'from-sky-500 to-blue-600 text-sky-50'
                                 ];
@@ -4508,7 +4508,7 @@ export default function AppLayout({
                       <div className="border-b border-violet-100 dark:border-violet-900/60 pb-3">
                         <h4 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
                           <Cpu size={16} className="text-violet-500 animate-pulse" />
-                          <span className="bg-gradient-to-r from-violet-650 via-indigo-600 to-purple-650 dark:from-violet-400 dark:to-indigo-400 bg-clip-text text-transparent">
+                          <span className="bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 dark:from-purple-300 dark:via-violet-300 dark:to-indigo-300 bg-clip-text text-transparent">
                             {language === 'ar' ? 'بوابة التحكم بالمنصة وإعدادات الـ SaaS' : 'SaaS System Control Portal & Settings'}
                           </span>
                         </h4>
@@ -4728,7 +4728,7 @@ export default function AppLayout({
                       <div className="border-b border-violet-100 dark:border-violet-900/60 pb-3">
                         <h4 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
                           <Database size={16} className="text-violet-500 animate-pulse" />
-                          <span className="bg-gradient-to-r from-violet-650 via-indigo-600 to-purple-650 dark:from-violet-400 dark:to-indigo-400 bg-clip-text text-transparent">
+                          <span className="bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 dark:from-purple-300 dark:via-violet-300 dark:to-indigo-300 bg-clip-text text-transparent">
                             {language === 'ar' ? 'بوابة المزامنة والربط السحابي الذكي' : 'Cloud Database Sync Portal'}
                           </span>
                         </h4>
@@ -4738,7 +4738,7 @@ export default function AppLayout({
                       </div>
 
                       {/* Cloud Storage Database Management Center */}
-                      <div className="p-6 bg-gradient-to-br from-violet-600/10 via-indigo-600/5 to-purple-650/10 dark:from-violet-950/40 dark:via-indigo-950/30 dark:to-purple-950/40 border border-violet-500/25 dark:border-violet-500/30 rounded-3xl space-y-6 relative overflow-hidden shadow-lg shadow-violet-500/5">
+                      <div className="p-6 bg-gradient-to-br from-violet-600/10 via-indigo-600/5 to-purple-900/10 dark:from-violet-950/40 dark:via-indigo-950/30 dark:to-purple-950/40 border border-violet-500/25 dark:border-violet-500/30 rounded-3xl space-y-6 relative overflow-hidden shadow-lg shadow-violet-500/5">
                         <div className="absolute top-0 right-0 w-32 h-32 bg-violet-500/10 rounded-full blur-3xl pointer-events-none" />
                         <div className="absolute bottom-0 left-0 w-32 h-32 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
                         
@@ -4901,7 +4901,7 @@ export default function AppLayout({
                             type="button"
                             onClick={handleCloudUpload}
                             disabled={isCloudSyncing}
-                            className="p-3 bg-gradient-to-r from-violet-600 via-indigo-600 to-purple-650 text-white disabled:opacity-50 rounded-2xl flex items-center justify-center gap-2 text-xs font-black cursor-pointer transition-all shadow-md shadow-violet-500/15 border-0 hover:opacity-95 hover:scale-[1.01] active:scale-[0.99]"
+                            className="p-3 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 text-white disabled:opacity-50 rounded-2xl flex items-center justify-center gap-2 text-xs font-black cursor-pointer transition-all shadow-md shadow-purple-950/25 border border-purple-700/35 hover:brightness-110 hover:scale-[1.01] active:scale-[0.99]"
                           >
                             <Upload size={14} className={isCloudSyncing ? "animate-spin text-white" : "text-white"} />
                             <span>{language === 'ar' ? 'رفع ومزامنة السحاب' : 'Cloud Push Backup'}</span>
@@ -5004,7 +5004,7 @@ export default function AppLayout({
                                           }}
                                           className="p-4 bg-slate-50 dark:bg-slate-950 hover:bg-slate-100 dark:hover:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl flex justify-between items-center transition-all text-right cursor-pointer hover:border-violet-500 group"
                                         >
-                                          <span className="p-2 bg-gradient-to-r from-violet-650 to-indigo-600 hover:opacity-95 text-white font-extrabold text-[11px] rounded-xl transition-all">
+                                          <span className="p-2 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 text-white font-extrabold text-[11px] rounded-xl transition-all border border-purple-700/35">
                                             ترقية السعة
                                           </span>
                                           <div className="space-y-1">

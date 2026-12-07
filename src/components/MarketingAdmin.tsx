@@ -650,7 +650,7 @@ export function MarketingAdmin({
     levelEn: 'Beginner',
     badgeAr: 'جديد',
     badgeEn: 'NEW',
-    gradient: 'from-purple-600 via-indigo-600 to-blue-700',
+    gradient: 'from-indigo-950 via-purple-900 to-violet-950',
     applicableVehicles: ['heavy_trucks', 'light_commercial'],
     applicableMaintenance: ['preventative_pm'],
     stepsTextAr: 'تسجيل الدخول للنظام بصلاحية المشرف\nفتح تبويب إدارة المركبات وتوثيق بيانات الهيكل\nحفظ وتصدير باركود الاستجابة السريعة QR',
@@ -690,7 +690,7 @@ export function MarketingAdmin({
         levelEn: tut.levelEn,
         badgeAr: tut.badgeAr || 'معتمد',
         badgeEn: tut.badgeEn || 'VERIFIED',
-        gradient: tut.gradient || 'from-purple-600 via-indigo-600 to-blue-700',
+        gradient: tut.gradient || 'from-indigo-950 via-purple-900 to-violet-950',
         applicableVehicles: (tut as any).applicableVehicles || ['heavy_trucks', 'light_commercial'],
         applicableMaintenance: (tut as any).applicableMaintenance || ['preventative_pm'],
         stepsTextAr: (tut as any).steps ? (tut as any).steps.map((s: any) => s.titleAr || s).join('\n') : 'الخطوة الأولى\nالخطوة الثانية',
@@ -714,7 +714,7 @@ export function MarketingAdmin({
         levelEn: 'Beginner',
         badgeAr: 'جديد',
         badgeEn: 'NEW',
-        gradient: 'from-purple-600 via-indigo-600 to-blue-700',
+        gradient: 'from-indigo-950 via-purple-900 to-violet-950',
         applicableVehicles: ['heavy_trucks', 'light_commercial'],
         applicableMaintenance: ['preventative_pm'],
         stepsTextAr: 'تسجيل الدخول للنظام بصلاحية المشرف\nفتح تبويب إدارة المركبات وتوثيق بيانات الهيكل\nحفظ وتصدير باركود الاستجابة السريعة QR',
@@ -4809,7 +4809,7 @@ export function MarketingAdmin({
                                       <button
                                         type="button"
                                         onClick={() => handleShareArticleInAdmin(activeArt)}
-                                        className="px-3 py-1.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white rounded-lg text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs active:scale-95"
+                                        className="px-3 py-1.5 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 border border-purple-700/35 text-white rounded-lg text-[11px] font-semibold flex items-center gap-1.5 transition-all cursor-pointer shadow-xs active:scale-95"
                                         title={language === 'ar' ? 'مشاركة مقال' : 'Share Article'}
                                       >
                                         <Share2 size={12} />
@@ -5088,7 +5088,7 @@ export function MarketingAdmin({
                                           setIsModalGeneratingImage(false);
                                         }
                                       }}
-                                      className="px-3.5 py-2 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 disabled:opacity-60 text-white text-xs font-bold rounded-xl transition cursor-pointer flex items-center gap-1.5 shrink-0 shadow-sm"
+                                      className="px-3.5 py-2 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 border border-purple-700/35 disabled:opacity-60 text-white text-xs font-bold rounded-xl transition cursor-pointer flex items-center gap-1.5 shrink-0 shadow-sm"
                                     >
                                       {isModalGeneratingImage ? (
                                         <>
@@ -5998,7 +5998,7 @@ export function MarketingAdmin({
                     });
                     setCustomPartnerImageUrl('');
                   }}
-                  className="p-2 px-4 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-black text-xs rounded-xl cursor-pointer transition-all flex items-center gap-1.5 whitespace-nowrap shadow-xs shadow-purple-600/20"
+                  className="p-2 px-4 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 border border-purple-700/35 text-white font-black text-xs rounded-xl cursor-pointer transition-all flex items-center gap-1.5 whitespace-nowrap shadow-xs shadow-purple-950/30"
                 >
                   <Plus size={14} />
                   <span>{language === 'ar' ? 'إضافة شريك ومقال جديد' : 'Add Partner & Article'}</span>
@@ -6016,7 +6016,7 @@ export function MarketingAdmin({
                   className="bg-white border-2 border-purple-200 p-6 rounded-3xl space-y-6 shadow-md text-right relative overflow-hidden"
                 >
                   {/* Decorative top accent bar */}
-                  <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-purple-600 via-indigo-600 to-sky-500" />
+                  <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950" />
 
                   {/* Modal Header with AI Polish Action */}
                   <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-150 pb-4">
@@ -6537,7 +6537,7 @@ export function MarketingAdmin({
 
                       <button
                         type="submit"
-                        className="p-2.5 px-6 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-black rounded-xl cursor-pointer flex items-center gap-2 shadow-md shadow-purple-600/30 transition-all"
+                        className="p-2.5 px-6 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 border border-purple-700/35 text-white font-black rounded-xl cursor-pointer flex items-center gap-2 shadow-md shadow-purple-950/30 transition-all"
                       >
                         <Save size={14} />
                         <span>{language === 'ar' ? 'حفظ الشريك والمقال ومزامنة الواجهة' : 'Save Partner, Article & Sync'}</span>
@@ -7719,7 +7719,7 @@ export function MarketingAdmin({
         {activeSubTab === 'tutorials' && (
           <div className="space-y-6">
             {/* Header Title & Actions */}
-            <div className="bg-gradient-to-r from-purple-900 via-indigo-900 to-slate-900 text-white p-6 rounded-3xl shadow-xl relative overflow-hidden">
+            <div className="bg-gradient-to-r from-indigo-950 via-purple-900 to-slate-950 border border-purple-800/40 text-white p-6 rounded-3xl shadow-xl relative overflow-hidden">
               <div className="absolute top-0 left-0 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl pointer-events-none" />
               <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
@@ -7763,7 +7763,7 @@ export function MarketingAdmin({
                   <button
                     type="button"
                     onClick={() => handleOpenTutorialEditor()}
-                    className="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-purple-500 to-indigo-500 hover:from-purple-400 hover:to-indigo-400 text-white text-xs font-black shadow-lg shadow-purple-900/40 flex items-center gap-2 transition cursor-pointer"
+                    className="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 border border-purple-500/40 text-white text-xs font-black shadow-lg shadow-purple-950/50 flex items-center gap-2 transition cursor-pointer"
                   >
                     <Plus size={16} strokeWidth={2.5} />
                     <span>{language === 'ar' ? 'إضافة شرح تدريبي جديد' : 'Add New Tutorial'}</span>
@@ -7892,7 +7892,7 @@ export function MarketingAdmin({
                     className="bg-white rounded-3xl border border-slate-200 hover:border-purple-300 shadow-xs hover:shadow-md transition flex flex-col justify-between overflow-hidden group"
                   >
                     {/* Top gradient banner */}
-                    <div className={`p-4 bg-gradient-to-r ${tut.gradient || 'from-purple-600 to-indigo-700'} text-white relative`}>
+                    <div className={`p-4 bg-gradient-to-r ${tut.gradient || 'from-indigo-950 via-purple-900 to-violet-950'} text-white relative`}>
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-white/20 backdrop-blur-xs border border-white/20">
                           {language === 'ar' ? tut.categoryLabelAr : tut.categoryLabelEn}
@@ -8078,7 +8078,7 @@ export function MarketingAdmin({
           <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
             <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
               {/* Modal Header */}
-              <div className="p-5 bg-gradient-to-r from-purple-900 via-indigo-900 to-slate-900 text-white flex items-center justify-between shrink-0">
+              <div className="p-5 bg-gradient-to-r from-indigo-950 via-purple-900 to-slate-950 text-white flex items-center justify-between shrink-0">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-2xl bg-purple-500/20 border border-purple-500/30 flex items-center justify-center text-purple-300">
                     <Video size={20} />
@@ -8354,7 +8354,7 @@ export function MarketingAdmin({
                   <button
                     type="button"
                     onClick={handleSaveTutorial}
-                    className="px-6 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white text-xs font-black shadow-md shadow-purple-600/30 flex items-center gap-2 cursor-pointer"
+                    className="px-6 py-2 rounded-xl bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 border border-purple-700/35 text-white text-xs font-black shadow-md shadow-purple-950/30 flex items-center gap-2 cursor-pointer transition"
                   >
                     <Save size={15} />
                     <span>{language === 'ar' ? 'حفظ وتحديث المكتبة' : 'Save Tutorial'}</span>

@@ -1655,7 +1655,7 @@ export default function Maintenance({ user, openAddOnLoad, onAddOpenHandled }: M
                   onClick={() => setManagerMode('kanban')}
                   className={`min-w-0 px-2.5 sm:px-4 py-2.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-black transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                     managerMode === 'kanban' 
-                      ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-md shadow-purple-950/30' 
+                      ? 'bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 text-white shadow-md shadow-purple-950/35 border border-purple-700/35' 
                       : 'text-purple-100/80 hover:text-white hover:bg-white/10'
                   }`}
                 >
@@ -1667,7 +1667,7 @@ export default function Maintenance({ user, openAddOnLoad, onAddOpenHandled }: M
                   onClick={() => setManagerMode('list')}
                   className={`min-w-0 px-2.5 sm:px-4 py-2.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-black transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                     managerMode === 'list' 
-                      ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-md shadow-purple-950/30' 
+                      ? 'bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 text-white shadow-md shadow-purple-950/35 border border-purple-700/35' 
                       : 'text-purple-100/80 hover:text-white hover:bg-white/10'
                   }`}
                 >
@@ -2126,7 +2126,7 @@ export default function Maintenance({ user, openAddOnLoad, onAddOpenHandled }: M
             <button
               type="button"
               onClick={() => setIsFiltersOpen(prev => !prev)}
-              className="w-full sm:w-auto flex items-center justify-between sm:justify-center gap-2 px-4 py-2.5 sm:py-2 rounded-xl bg-gradient-to-r from-purple-600 via-violet-600 to-indigo-600 hover:from-purple-700 hover:via-violet-700 hover:to-indigo-700 text-white shadow-md shadow-purple-500/25 transition-all duration-200 active:scale-[0.98] cursor-pointer font-black text-xs select-none border border-white/20"
+              className="w-full sm:w-auto flex items-center justify-between sm:justify-center gap-2 px-4 py-2.5 sm:py-2 rounded-xl bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 text-white shadow-md shadow-purple-950/35 transition-all duration-200 active:scale-[0.98] cursor-pointer font-black text-xs select-none border border-purple-700/35"
               title="فتح أو إغلاق قوائم الفلترة والتخصيص الثلاث"
             >
               <span className="flex items-center gap-2 min-w-0">
@@ -2422,7 +2422,7 @@ export default function Maintenance({ user, openAddOnLoad, onAddOpenHandled }: M
             className="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900/95 text-white px-4 py-2.5 rounded-2xl shadow-xl border border-purple-500/40 backdrop-blur-md flex items-center gap-2 font-black text-xs select-none text-right"
             dir="rtl"
           >
-            <div className="w-5 h-5 rounded-full bg-gradient-to-r from-purple-500 to-indigo-500 flex items-center justify-center text-white shrink-0">
+            <div className="w-5 h-5 rounded-full bg-gradient-to-br from-indigo-950 via-purple-900 to-slate-950 border border-purple-700/35 flex items-center justify-center text-white shrink-0">
               <Archive size={11} />
             </div>
             <span>{quickArchiveToast}</span>
@@ -4201,7 +4201,7 @@ export default function Maintenance({ user, openAddOnLoad, onAddOpenHandled }: M
                                         handleQuickArchiveOrder(selectedOrder.id);
                                         setSelectedOrder(null);
                                       }}
-                                      className="flex-1 py-2.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white rounded-xl text-xs font-black shadow-md flex items-center justify-center gap-1.5 cursor-pointer transition-all hover:scale-[1.01]"
+                                      className="flex-1 py-2.5 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 text-white rounded-xl text-xs font-black shadow-md shadow-purple-950/35 border border-purple-700/35 flex items-center justify-center gap-1.5 cursor-pointer transition-all hover:scale-[1.01]"
                                     >
                                       <Archive size={15} />
                                       <span>أرشفة سريعة للمهمة المنتهية</span>

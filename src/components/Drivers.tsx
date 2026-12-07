@@ -1196,7 +1196,7 @@ export default function Drivers({ user }: DriversProps) {
           onClick={() => setDriversViewMode('scorecard')}
           className={`px-4 sm:px-5 py-2.5 rounded-xl text-xs font-black transition-all cursor-pointer flex items-center gap-2 ${
             driversViewMode === 'scorecard'
-              ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-md shadow-purple-500/20'
+              ? 'bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 text-white shadow-md shadow-purple-950/25 border border-purple-700/35'
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
           }`}
         >
@@ -1237,7 +1237,7 @@ export default function Drivers({ user }: DriversProps) {
               {language === 'ar' ? 'سجلات السائقين وتفويضات الحركة' : 'Drivers & dispatchers logs'}
             </span>
           </div>
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-purple-600 to-indigo-600 flex items-center justify-center text-white shadow-md hover:shadow-purple-500/15 group-hover:scale-110 group-hover:rotate-3 transition-transform duration-300 relative overflow-hidden shrink-0">
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-950 via-purple-900 to-slate-950 flex items-center justify-center text-white shadow-md border border-purple-700/35 hover:shadow-purple-950/25 group-hover:scale-110 group-hover:rotate-3 transition-transform duration-300 relative overflow-hidden shrink-0">
             <div className="absolute inset-0 bg-gradient-to-b from-white/10 to-transparent pointer-events-none" />
             <IdCard size={22} className="drop-shadow-sm" />
           </div>
@@ -1260,7 +1260,7 @@ export default function Drivers({ user }: DriversProps) {
               {language === 'ar' ? 'بأرقام قرارات تفويض صالحة' : 'With validated authority code'}
             </span>
           </div>
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-violet-600 to-purple-500 flex items-center justify-center text-white shadow-md hover:shadow-violet-500/15 group-hover:scale-110 group-hover:rotate-3 transition-transform duration-300 relative overflow-hidden shrink-0">
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-950 via-purple-900 to-violet-950 flex items-center justify-center text-white shadow-md border border-purple-700/35 hover:shadow-purple-950/25 group-hover:scale-110 group-hover:rotate-3 transition-transform duration-300 relative overflow-hidden shrink-0">
             <div className="absolute inset-0 bg-gradient-to-b from-white/10 to-transparent pointer-events-none" />
             <Award size={22} className="drop-shadow-sm" />
           </div>
@@ -1283,7 +1283,7 @@ export default function Drivers({ user }: DriversProps) {
               {language === 'ar' ? 'جاهزون لتلقي أوامر التشغيل' : 'Ready for dispatch operations'}
             </span>
           </div>
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white shadow-md hover:shadow-indigo-500/15 group-hover:scale-110 group-hover:rotate-3 transition-transform duration-300 relative overflow-hidden shrink-0">
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-950 via-purple-900 to-slate-950 flex items-center justify-center text-white shadow-md border border-purple-700/35 hover:shadow-purple-950/25 group-hover:scale-110 group-hover:rotate-3 transition-transform duration-300 relative overflow-hidden shrink-0">
             <div className="absolute inset-0 bg-gradient-to-b from-white/10 to-transparent pointer-events-none" />
             <UserCheck size={22} className="drop-shadow-sm" />
           </div>

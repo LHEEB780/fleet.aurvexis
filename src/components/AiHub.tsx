@@ -246,7 +246,7 @@ const AGENT_THEME_MAP: Record<string, AgentThemeStyles> = {
     disclaimerBg: 'bg-purple-50/80 dark:bg-purple-950/40',
     disclaimerText: 'text-purple-700 dark:text-purple-300',
     disclaimerBorder: 'border-purple-200/60 dark:border-purple-800/40',
-    avatarGradient: 'bg-gradient-to-r from-purple-600 to-indigo-600'
+    avatarGradient: 'bg-gradient-to-br from-indigo-950 via-purple-900 to-slate-950'
   },
   'mechanic': {
     colorHex: '#f59e0b',
@@ -2936,7 +2936,7 @@ Regarding: "${text}", live data metrics match our general parameters:
                                         toggleAgentActive(agent.id);
                                       }}
                                       className={`relative w-8 h-4.5 rounded-full p-0.5 transition-colors duration-200 focus:outline-hidden cursor-pointer ${
-                                        isAct ? 'bg-gradient-to-r from-purple-600 to-indigo-500' : 'bg-slate-300 dark:bg-slate-700'
+                                        isAct ? 'bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950' : 'bg-slate-300 dark:bg-slate-700'
                                       }`}
                                       title={isAct 
                                         ? (language === 'ar' ? 'إيقاف الوكيل' : 'Stop Agent') 
@@ -3978,7 +3978,7 @@ Regarding: "${text}", live data metrics match our general parameters:
                         {/* WhatsApp-style bubble */}
                         <div className={`p-3 md:p-4 leading-relaxed max-w-[88%] md:max-w-[75%] relative shadow-xs transition-all ${
                           isUser 
-                            ? `bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-medium rounded-2xl ${isRtl ? 'rounded-tl-xs' : 'rounded-tr-xs'}` 
+                            ? `bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 text-white border border-purple-700/35 font-medium rounded-2xl ${isRtl ? 'rounded-tl-xs' : 'rounded-tr-xs'}` 
                             : `bg-white dark:bg-[#1a152d] text-slate-800 dark:text-slate-100 rounded-2xl border border-purple-100/50 dark:border-purple-900/40 font-medium ${isRtl ? 'rounded-tr-xs' : 'rounded-tl-xs'}`
                         }`}>
                           <div className={`select-text ${getFontSizeClass(chatFontSize)} ${isRtl ? 'text-right' : 'text-left'}`}>
@@ -4339,7 +4339,7 @@ Regarding: "${text}", live data metrics match our general parameters:
                       isVoiceRecording && voiceRecordingTarget === 'mech'
                         ? 'bg-rose-600 hover:bg-rose-500 text-white border-rose-400 animate-pulse'
                         : (mechInput.trim() || mechAttachedFile)
-                        ? 'bg-gradient-to-tr from-purple-600 via-purple-500 to-indigo-600 hover:brightness-110 active:scale-95 text-white border-purple-300/30'
+                        ? 'bg-gradient-to-br from-indigo-950 via-purple-900 to-slate-950 hover:brightness-110 active:scale-95 text-white border-purple-700/40'
                         : 'bg-white/10 hover:bg-white/20 active:scale-95 text-purple-100 hover:text-white border-purple-300/20'
                     }`}
                     title={

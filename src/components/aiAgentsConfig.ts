@@ -54,7 +54,7 @@ export const AI_AGENTS_CONFIG: AIAgentDefinition[] = [
     headerGradient: 'from-[#1c1236] via-[#24154a] to-[#170e30]',
     accentBg: 'bg-violet-50 dark:bg-violet-950/30 text-violet-700 dark:text-violet-300 border-violet-200/70 dark:border-violet-800/40',
     borderClass: 'border-violet-200 dark:border-violet-800/50',
-    buttonGradient: 'bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white shadow-md shadow-purple-500/25',
+    buttonGradient: 'bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 text-white shadow-md shadow-purple-950/35 border border-purple-700/35',
     badgeColorClass: 'text-purple-600 dark:text-purple-400 bg-purple-100/80 dark:bg-purple-950/60 border-purple-200 dark:border-purple-800/40',
     glowPillClass: 'bg-purple-500/15 text-purple-600 dark:text-purple-300 border-purple-300/40 dark:border-purple-700/40',
     textColor: 'text-purple-600 dark:text-purple-400',

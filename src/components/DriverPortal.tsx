@@ -787,7 +787,7 @@ export default function DriverPortal({ user, onLogout, isDarkMode, onRoleChange 
                   className={`px-4 py-2 rounded-xl font-black text-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-md ${
                     isDriving 
                       ? 'bg-amber-500 hover:bg-amber-600 text-white' 
-                      : 'bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white shadow-purple-600/30'
+                      : 'bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 text-white shadow-purple-950/30 border border-purple-700/35'
                   }`}
                 >
                   {isDriving ? <Pause size={13} /> : <Play size={13} />}
@@ -894,7 +894,7 @@ export default function DriverPortal({ user, onLogout, isDarkMode, onRoleChange 
                   }}
                   className={`shrink-0 snap-start min-w-[130px] md:min-w-[145px] flex items-center justify-center gap-2 py-3 px-3.5 rounded-2xl text-xs font-black transition-all cursor-pointer whitespace-nowrap active:scale-95 ${
                     isActive 
-                      ? 'bg-gradient-to-r from-purple-600 via-indigo-600 to-violet-600 text-white shadow-md shadow-purple-600/30 ring-1 ring-purple-400/30' 
+                      ? 'bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 text-white shadow-md shadow-purple-950/30 ring-1 ring-purple-500/40' 
                       : 'text-slate-600 dark:text-slate-400 hover:text-purple-600 dark:hover:text-purple-300 hover:bg-purple-50/70 dark:hover:bg-purple-950/30 border border-transparent hover:border-purple-200/50 dark:hover:border-purple-800/30'
                   }`}
                 >
@@ -993,7 +993,7 @@ export default function DriverPortal({ user, onLogout, isDarkMode, onRoleChange 
 
                       <button
                         onClick={() => setActiveSubTab('map')}
-                        className="px-3 py-1.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white rounded-xl text-xs font-black flex items-center gap-1 cursor-pointer transition-all shadow-md shadow-purple-600/20"
+                        className="px-3 py-1.5 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 text-white rounded-xl text-xs font-black flex items-center gap-1 cursor-pointer transition-all shadow-md shadow-purple-950/25 border border-purple-700/35"
                       >
                         <Compass size={13} />
                         <span>{language === 'ar' ? 'عرض بالخريطة الحية' : 'View on Live Map'}</span>
@@ -1103,7 +1103,7 @@ export default function DriverPortal({ user, onLogout, isDarkMode, onRoleChange 
 
                   <button
                     onClick={() => setActiveSubTab('map')}
-                    className="w-full p-3 bg-slate-50 dark:bg-slate-900 hover:bg-gradient-to-r hover:from-purple-600 hover:to-indigo-600 hover:text-white rounded-2xl text-xs font-black transition-all flex items-center justify-between group cursor-pointer border border-slate-100 dark:border-slate-850 shadow-3xs"
+                    className="w-full p-3 bg-slate-50 dark:bg-slate-900 hover:bg-gradient-to-r hover:from-indigo-950 hover:via-purple-900 hover:to-violet-950 hover:text-white rounded-2xl text-xs font-black transition-all flex items-center justify-between group cursor-pointer border border-slate-100 dark:border-slate-850 shadow-3xs"
                   >
                     <div className="flex items-center gap-2">
                       <Navigation size={15} className="text-purple-500 group-hover:text-white" />
@@ -1114,7 +1114,7 @@ export default function DriverPortal({ user, onLogout, isDarkMode, onRoleChange 
 
                   <button
                     onClick={() => setActiveSubTab('trips')}
-                    className="w-full p-3 bg-slate-50 dark:bg-slate-900 hover:bg-gradient-to-r hover:from-purple-600 hover:to-indigo-600 hover:text-white rounded-2xl text-xs font-black transition-all flex items-center justify-between group cursor-pointer border border-slate-100 dark:border-slate-850 shadow-3xs"
+                    className="w-full p-3 bg-slate-50 dark:bg-slate-900 hover:bg-gradient-to-r hover:from-indigo-950 hover:via-purple-900 hover:to-violet-950 hover:text-white rounded-2xl text-xs font-black transition-all flex items-center justify-between group cursor-pointer border border-slate-100 dark:border-slate-850 shadow-3xs"
                   >
                     <div className="flex items-center gap-2">
                       <Truck size={15} className="text-purple-500 group-hover:text-white" />
@@ -1125,7 +1125,7 @@ export default function DriverPortal({ user, onLogout, isDarkMode, onRoleChange 
 
                   <button
                     onClick={() => setActiveSubTab('projects')}
-                    className="w-full p-3 bg-slate-50 dark:bg-slate-900 hover:bg-gradient-to-r hover:from-purple-600 hover:to-indigo-600 hover:text-white rounded-2xl text-xs font-black transition-all flex items-center justify-between group cursor-pointer border border-slate-100 dark:border-slate-850 shadow-3xs"
+                    className="w-full p-3 bg-slate-50 dark:bg-slate-900 hover:bg-gradient-to-r hover:from-indigo-950 hover:via-purple-900 hover:to-violet-950 hover:text-white rounded-2xl text-xs font-black transition-all flex items-center justify-between group cursor-pointer border border-slate-100 dark:border-slate-850 shadow-3xs"
                   >
                     <div className="flex items-center gap-2">
                       <Building2 size={15} className="text-purple-500 group-hover:text-white" />
@@ -1136,7 +1136,7 @@ export default function DriverPortal({ user, onLogout, isDarkMode, onRoleChange 
 
                   <button
                     onClick={() => setActiveSubTab('checklist')}
-                    className="w-full p-3 bg-slate-50 dark:bg-slate-900 hover:bg-gradient-to-r hover:from-purple-600 hover:to-indigo-600 hover:text-white rounded-2xl text-xs font-black transition-all flex items-center justify-between group cursor-pointer border border-slate-100 dark:border-slate-850 shadow-3xs"
+                    className="w-full p-3 bg-slate-50 dark:bg-slate-900 hover:bg-gradient-to-r hover:from-indigo-950 hover:via-purple-900 hover:to-violet-950 hover:text-white rounded-2xl text-xs font-black transition-all flex items-center justify-between group cursor-pointer border border-slate-100 dark:border-slate-850 shadow-3xs"
                   >
                     <div className="flex items-center gap-2">
                       <ClipboardCheck size={15} className="text-purple-500 group-hover:text-white" />
@@ -1381,7 +1381,7 @@ export default function DriverPortal({ user, onLogout, isDarkMode, onRoleChange 
                   {/* Submit Action */}
                   <button
                     type="submit"
-                    className="w-full py-3 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-black text-xs rounded-2xl transition-all shadow-md shadow-purple-600/20 flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="w-full py-3 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 text-white font-black text-xs rounded-2xl transition-all shadow-md shadow-purple-950/25 border border-purple-700/35 flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <ClipboardCheck size={14} />
                     <span>{language === 'ar' ? 'تقديم تقرير الفحص والعهد' : 'Submit Checklist & Sign Custody'}</span>

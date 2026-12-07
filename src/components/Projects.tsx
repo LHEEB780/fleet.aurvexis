@@ -759,7 +759,7 @@ export default function Projects({ user }: ProjectsProps) {
 
           <button
             onClick={() => handleOpenForm(null)}
-            className="flex items-center gap-2 px-5 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white rounded-xl text-xs font-black shadow-lg transition-all hover:scale-[1.02] active:scale-95 cursor-pointer shrink-0"
+            className="flex items-center gap-2 px-5 py-3 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 text-white rounded-xl text-xs font-black shadow-lg shadow-purple-950/35 border border-purple-700/35 transition-all hover:scale-[1.02] active:scale-95 cursor-pointer shrink-0"
           >
             <Plus size={16} />
             <span>{t.newProject}</span>
@@ -828,7 +828,7 @@ export default function Projects({ user }: ProjectsProps) {
           onClick={() => setViewMode('dispatch')}
           className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-black transition-all cursor-pointer relative ${
             viewMode === 'dispatch'
-              ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-md shadow-purple-600/20'
+              ? 'bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 text-white shadow-md shadow-purple-950/30 border border-purple-700/35'
               : 'text-slate-600 hover:text-purple-600 dark:text-slate-300 dark:hover:text-purple-400'
           }`}
         >
@@ -977,7 +977,7 @@ export default function Projects({ user }: ProjectsProps) {
                     }`}
                   >
                     {/* Status accent top indicator */}
-                    <div className="absolute top-0 right-0 left-0 h-1 bg-gradient-to-r from-brand-blue-500 to-indigo-500 opacity-60" />
+                    <div className="absolute top-0 right-0 left-0 h-1 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 opacity-85" />
 
                     <div className="flex justify-between items-start gap-2">
                       <div className="space-y-1">
@@ -1167,8 +1167,8 @@ export default function Projects({ user }: ProjectsProps) {
                   onClick={() => handleToggleStatusDirectly(selectedProject)}
                   className={`flex-1 py-1.5 px-3 rounded-xl text-[10px] font-bold flex items-center justify-center gap-1 cursor-pointer transition-all active:scale-95 text-white ${
                     selectedProject.status === 'active'
-                      ? 'bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 shadow-xs'
-                      : 'bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 shadow-xs'
+                      ? 'bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 shadow-xs border border-purple-700/35'
+                      : 'bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 shadow-xs border border-purple-700/35'
                   }`}
                 >
                   {selectedProject.status === 'active' ? (

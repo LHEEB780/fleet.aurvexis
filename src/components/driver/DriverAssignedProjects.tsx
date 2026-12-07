@@ -122,7 +122,7 @@ export default function DriverAssignedProjects({
                   </div>
                   <div className="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
                     <div 
-                      className="h-full bg-gradient-to-r from-purple-600 to-indigo-600 rounded-full transition-all duration-500"
+                      className="h-full bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 rounded-full transition-all duration-500"
                       style={{ width: `${progress}%` }}
                     />
                   </div>
@@ -237,7 +237,7 @@ export default function DriverAssignedProjects({
               <div className="pt-2">
                 <button
                   onClick={() => onNavigateToProject(selectedProject)}
-                  className="w-full py-3.5 bg-gradient-to-r from-purple-600 via-indigo-600 to-violet-700 hover:from-purple-500 hover:via-indigo-500 hover:to-violet-600 active:scale-95 text-white font-black text-xs rounded-2xl transition-all shadow-md shadow-purple-600/25 flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full py-3.5 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 active:scale-95 text-white font-black text-xs rounded-2xl transition-all shadow-md shadow-purple-950/35 border border-purple-700/35 flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <Navigation size={15} />
                   <span>{language === 'ar' ? 'بدء الملاحة الميدانية إلى موقع المشروع 🗺️' : 'Navigate to Project Site on Map 🗺️'}</span>
@@ -257,7 +257,7 @@ export default function DriverAssignedProjects({
       {/* Centralized Dispatch Live Sync Notice */}
       <div className="bg-gradient-to-r from-indigo-50 via-purple-50 to-blue-50 dark:from-[#0d1224] dark:via-[#14122d] dark:to-[#0d1224] rounded-3xl p-4.5 border-2 border-indigo-200/90 dark:border-indigo-800/60 shadow-md shadow-indigo-100/60 dark:shadow-none flex flex-col sm:flex-row items-center justify-between gap-4 text-xs transition-all">
         <div className="flex items-center gap-3.5 text-slate-900 dark:text-white w-full sm:w-auto">
-          <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-indigo-600 to-purple-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-indigo-600/30">
+          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-950 via-purple-900 to-slate-950 text-white flex items-center justify-center shrink-0 shadow-md shadow-purple-950/35 border border-purple-700/35">
             <Sparkles size={20} className="text-amber-300" />
           </div>
           <div className="space-y-1">

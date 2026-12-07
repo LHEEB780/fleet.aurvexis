@@ -2156,7 +2156,7 @@ export default function Inventory({ user }: InventoryProps) {
                 onClick={() => setActiveTab('list')}
                 className={`px-4 py-2 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap flex-1 sm:flex-initial justify-center ${
                   activeTab === 'list' 
-                    ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-md' 
+                    ? 'bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 text-white shadow-md shadow-purple-950/35 border border-purple-700/35' 
                     : 'text-purple-200 hover:text-white hover:bg-white/5'
                 }`}
               >
@@ -2167,7 +2167,7 @@ export default function Inventory({ user }: InventoryProps) {
                 onClick={() => setActiveTab('logs')}
                 className={`px-4 py-2 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap flex-1 sm:flex-initial justify-center ${
                   activeTab === 'logs' 
-                    ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-md' 
+                    ? 'bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 text-white shadow-md shadow-purple-950/35 border border-purple-700/35' 
                     : 'text-purple-200 hover:text-white hover:bg-white/5'
                 }`}
               >
@@ -2178,7 +2178,7 @@ export default function Inventory({ user }: InventoryProps) {
                 onClick={() => setActiveTab('audit')}
                 className={`px-4 py-2 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap flex-1 sm:flex-initial justify-center ${
                   activeTab === 'audit' 
-                    ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-md' 
+                    ? 'bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 text-white shadow-md shadow-purple-950/35 border border-purple-700/35' 
                     : 'text-purple-200 hover:text-white hover:bg-white/5'
                 }`}
               >
@@ -2270,7 +2270,7 @@ export default function Inventory({ user }: InventoryProps) {
                     }
                     setIsAddModalOpen(true);
                   }}
-                  className="flex items-center gap-1.5 px-4 py-2 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white rounded-xl text-xs font-black shadow-md transition-all hover:scale-[1.02] active:scale-95 cursor-pointer flex-1 sm:flex-initial justify-center whitespace-nowrap"
+                  className="flex items-center gap-1.5 px-4 py-2 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 text-white rounded-xl text-xs font-black shadow-md shadow-purple-950/35 border border-purple-700/35 transition-all hover:scale-[1.02] active:scale-95 cursor-pointer flex-1 sm:flex-initial justify-center whitespace-nowrap"
                 >
                   <Plus size={14} />
                   <span>إدخال صنف جديد</span>

@@ -201,7 +201,7 @@ export async function exportDriverProfilePDF(
       ">
         <!-- Header Banner -->
         <div style="
-          background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #4338ca 100%);
+          background: linear-gradient(135deg, #1e1b4b 0%, #581c87 55%, #2e1065 100%);
           border-radius: 16px;
           padding: 24px 28px;
           color: #ffffff;
@@ -213,7 +213,7 @@ export async function exportDriverProfilePDF(
         ">
           <div style="flex: 1;">
             <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
-              <div style="background: #6366f1; color: #ffffff; width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 900;">
+              <div style="background: linear-gradient(135deg, #1e1b4b 0%, #581c87 55%, #020617 100%); border: 1px solid rgba(168, 85, 247, 0.35); color: #ffffff; width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 900;">
                 🪪
               </div>
               <div>

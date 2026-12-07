@@ -335,7 +335,7 @@ export default function FirebaseSync({ user }: { user?: User }) {
               href="https://console.firebase.google.com" 
               target="_blank" 
               rel="noopener noreferrer"
-              className="p-1.5 px-3 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white text-[10px] font-black rounded-xl transition-all flex items-center gap-1 border border-transparent shadow-sm shadow-purple-500/20"
+              className="p-1.5 px-3 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 text-white text-[10px] font-black rounded-xl transition-all flex items-center gap-1 border border-purple-700/35 shadow-sm shadow-purple-950/30"
             >
               <Globe size={11} />
               <span>{language === 'ar' ? 'افتح Firebase Console 🌐' : 'Open Firebase Console 🌐'}</span>
@@ -353,7 +353,7 @@ export default function FirebaseSync({ user }: { user?: User }) {
                 );
               }}
               disabled={isDbConnecting}
-              className="p-1.5 px-3 bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 disabled:opacity-50 text-white text-[10px] font-black rounded-xl transition-all flex items-center gap-1 cursor-pointer shadow-sm shadow-violet-500/10"
+              className="p-1.5 px-3 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 disabled:opacity-50 text-white text-[10px] font-black rounded-xl transition-all flex items-center gap-1 cursor-pointer border border-purple-700/35 shadow-sm shadow-purple-950/30"
             >
               <RefreshCw size={10} className={isDbConnecting ? "animate-spin" : ""} />
               <span>{language === 'ar' ? 'فحص الاتصال الفوري' : 'Check Live Ping'}</span>
@@ -413,7 +413,7 @@ export default function FirebaseSync({ user }: { user?: User }) {
               <button
                 onClick={handleDownloadRestore}
                 disabled={isSyncing}
-                className="p-2 px-2.5 bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 disabled:opacity-40 text-white rounded-xl text-[10px] font-black transition-all flex items-center justify-center gap-1 cursor-pointer border border-transparent shadow-md shadow-violet-500/10"
+                className="p-2 px-2.5 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 disabled:opacity-40 text-white rounded-xl text-[10px] font-black transition-all flex items-center justify-center gap-1 cursor-pointer border border-purple-700/35 shadow-md shadow-purple-950/30"
                 title={language === 'ar' ? "سحب كل البيانات من سحابة Firestore وتثبيتها بالمتصفح" : "Pull all cloud data and override local storage"}
               >
                 <ArrowDownLeft size={11} className={isSyncing && syncDirection === 'download' ? 'animate-bounce' : ''} />
@@ -423,7 +423,7 @@ export default function FirebaseSync({ user }: { user?: User }) {
               <button
                 onClick={handleUploadBackup}
                 disabled={isSyncing}
-                className="p-2 px-2.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 disabled:opacity-40 text-white rounded-xl text-[10px] font-black transition-all flex items-center justify-center gap-1 cursor-pointer border border-transparent shadow-md shadow-purple-500/10"
+                className="p-2 px-2.5 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 disabled:opacity-40 text-white rounded-xl text-[10px] font-black transition-all flex items-center justify-center gap-1 cursor-pointer border border-purple-700/35 shadow-md shadow-purple-950/30"
                 title={language === 'ar' ? "تصدير كل البيانات من المتصفح إلى سحابة Firestore" : "Export all data to Firestore Cloud"}
               >
                 <ArrowUpRight size={11} className={isSyncing && syncDirection === 'upload' ? 'animate-bounce' : ''} />
@@ -572,7 +572,7 @@ export default function FirebaseSync({ user }: { user?: User }) {
                             type="button"
                             disabled={isResolving}
                             onClick={() => handleResolveKeepLocal(conflict)}
-                            className="px-4 py-2.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white rounded-xl text-xs font-black shadow-md hover:opacity-90 active:scale-98 transition-all disabled:opacity-50 flex items-center justify-center gap-1.5 cursor-pointer"
+                            className="px-4 py-2.5 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 text-white rounded-xl text-xs font-black shadow-md shadow-purple-950/35 border border-purple-700/35 active:scale-98 transition-all disabled:opacity-50 flex items-center justify-center gap-1.5 cursor-pointer"
                           >
                             <Laptop size={13} />
                             <span>{language === 'ar' ? 'الاحتفاظ بالنسخة المحلية 💻' : 'Keep Local 💻'}</span>
@@ -640,7 +640,7 @@ export default function FirebaseSync({ user }: { user?: User }) {
                       onClick={() => handleThresholdChange(preset)}
                       className={`px-2.5 py-1 text-[10px] font-bold rounded-lg border transition-all cursor-pointer ${
                         adminThreshold === preset
-                          ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white border-transparent shadow-sm shadow-purple-500/25'
+                          ? 'bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 text-white border-purple-700/40 shadow-sm shadow-purple-950/30'
                           : 'bg-white hover:bg-slate-50 dark:bg-slate-950 dark:hover:bg-slate-900 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-800'
                       }`}
                     >

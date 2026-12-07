@@ -324,7 +324,7 @@ export default function SmartDiagnostic({
           <div>
             <h2 className="text-xs font-black text-slate-900 dark:text-white flex items-center gap-1.5">
               <span>التشخيص الذكي بالذكاء الاصطناعي (Smart Diagnostic)</span>
-              <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-gradient-to-r from-brand-blue-500 to-violet-600 text-white font-extrabold animate-pulse">Multimodal Gemini PRO</span>
+              <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 text-white font-extrabold animate-pulse border border-purple-700/35">Multimodal Gemini PRO</span>
             </h2>
             <p className="text-[10px] text-slate-400 dark:text-slate-500">ارفع صورة للمشكلة الميكانيكية ودع خوارزمياتنا تقترح التشخيص وخطوات الإصلاح الفورية.</p>
           </div>
@@ -674,7 +674,7 @@ export default function SmartDiagnostic({
                       <button
                         type="button"
                         onClick={() => setShowOrderForm(true)}
-                        className="w-full py-2 bg-gradient-to-r from-brand-blue-600 to-indigo-600 hover:from-brand-blue-500 hover:to-indigo-500 text-white text-[10.5px] font-black rounded-xl flex items-center justify-center gap-1.5 shadow-md transition-all cursor-pointer"
+                        className="w-full py-2 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 text-white text-[10.5px] font-black rounded-xl flex items-center justify-center gap-1.5 shadow-md shadow-purple-950/30 border border-purple-700/35 transition-all cursor-pointer"
                       >
                         <Wrench size={12} />
                         <span>تأكيد وجدولة أمر عمل وصيانة مباشر بهذا التشخيص 🛠️</span>

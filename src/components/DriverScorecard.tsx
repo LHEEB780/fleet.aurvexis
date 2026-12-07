@@ -735,7 +735,7 @@ export default function DriverScorecard({
               {isAr ? 'المعيار التراكمي الموزون' : 'Weighted composite benchmark'}
             </span>
           </div>
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-purple-600 to-indigo-600 flex items-center justify-center text-white shadow-md group-hover:scale-110 transition-transform shrink-0">
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-950 via-purple-900 to-slate-950 flex items-center justify-center text-white shadow-md border border-purple-700/35 group-hover:scale-110 transition-transform shrink-0">
             <Award size={22} />
           </div>
         </div>

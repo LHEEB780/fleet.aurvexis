@@ -434,7 +434,7 @@ export function MaintenanceCalendar({
                   onClick={() => setSelectedDateStr(dayObj.dateStr)}
                   className={`relative h-12 rounded-xl border flex flex-col items-center justify-between p-1.5 transition-all outline-none cursor-pointer ${
                     isSelected
-                      ? 'bg-gradient-to-tr from-brand-blue-500 to-indigo-600 text-white border-transparent shadow-md'
+                      ? 'bg-gradient-to-br from-indigo-950 via-purple-900 to-violet-950 text-white border-purple-700/40 shadow-md'
                       : !dayObj.isCurrentMonth
                       ? 'bg-slate-50/40 dark:bg-slate-950/10 border-slate-100/50 dark:border-slate-850 text-slate-300 dark:text-slate-700 opacity-40 hover:opacity-100'
                       : isToday
@@ -2657,7 +2657,7 @@ export default function Dashboard({ user, onNavigateToMaintenance, onNavigateToV
                   type="button"
                   onClick={() => document.getElementById('tech-dashboard-avatar-picker')?.click()}
                   title={language === 'ar' ? 'رفع أو تغيير الصورة الشخصية' : 'Upload or change profile picture'}
-                  className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-indigo-500 via-purple-500 to-violet-600 p-0.5 shadow-md flex items-center justify-center ring-4 ring-white/20 cursor-pointer hover:scale-105 active:scale-95 transition-all duration-300 relative overflow-hidden focus:outline-hidden"
+                  className="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-950 via-purple-900 to-violet-950 p-0.5 shadow-md flex items-center justify-center ring-4 ring-white/20 cursor-pointer hover:scale-105 active:scale-95 transition-all duration-300 relative overflow-hidden focus:outline-hidden"
                 >
                   {!hasTechAvatarError && user.avatar ? (
                     <img 
@@ -2668,7 +2668,7 @@ export default function Dashboard({ user, onNavigateToMaintenance, onNavigateToV
                       onError={() => setHasTechAvatarError(true)}
                     />
                   ) : (
-                    <div className="w-full h-full rounded-[14px] bg-gradient-to-tr from-indigo-500 via-purple-500 to-violet-600 text-white font-black text-lg flex items-center justify-center select-none shadow-inner group-hover:opacity-70 transition-opacity">
+                    <div className="w-full h-full rounded-[14px] bg-gradient-to-br from-indigo-950 via-purple-900 to-slate-950 text-white font-black text-lg flex items-center justify-center select-none shadow-inner group-hover:opacity-70 transition-opacity">
                       <span>{user.name ? (user.name.startsWith('الفني ') ? user.name.substring(6, 7) : user.name.charAt(0)) : 'أ'}</span>
                     </div>
                   )}
@@ -3169,7 +3169,7 @@ export default function Dashboard({ user, onNavigateToMaintenance, onNavigateToV
                                                   <button
                                                     type="button"
                                                     onClick={() => handlePauseTimer()}
-                                                    className="py-1 px-3 bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 text-white font-black text-[9.5px] rounded-lg transition-all flex items-center gap-1 cursor-pointer select-none shadow-sm shadow-violet-500/10"
+                                                    className="py-1 px-3 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 text-white font-black text-[9.5px] rounded-lg transition-all flex items-center gap-1 cursor-pointer select-none shadow-sm shadow-purple-950/20 border border-purple-700/35"
                                                   >
                                                     <Pause size={11} />
                                                     <span>{language === 'ar' ? 'إيقاف مؤقت' : 'Pause'}</span>
@@ -3178,7 +3178,7 @@ export default function Dashboard({ user, onNavigateToMaintenance, onNavigateToV
                                                   <button
                                                     type="button"
                                                     onClick={() => handleStartTimer(order.id, order.actualWorkTime || 0)}
-                                                    className="py-1 px-3 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-black text-[9.5px] rounded-lg transition-all flex items-center gap-1 cursor-pointer select-none shadow-sm shadow-purple-500/10"
+                                                    className="py-1 px-3 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 text-white font-black text-[9.5px] rounded-lg transition-all flex items-center gap-1 cursor-pointer select-none shadow-sm shadow-purple-950/20 border border-purple-700/35"
                                                   >
                                                     <Play size={11} fill="currentColor" />
                                                     <span>{language === 'ar' ? 'ابدأ العمل' : 'Start/Resume'}</span>
@@ -3822,7 +3822,7 @@ export default function Dashboard({ user, onNavigateToMaintenance, onNavigateToV
                                       <button
                                         type="button"
                                         onClick={() => handlePauseTimer()}
-                                        className="py-1 px-3 bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 text-white font-black text-[9.5px] rounded-lg transition-all flex items-center gap-1 cursor-pointer select-none shadow-sm shadow-violet-500/10"
+                                        className="py-1 px-3 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 text-white font-black text-[9.5px] rounded-lg transition-all flex items-center gap-1 cursor-pointer select-none shadow-sm shadow-purple-950/20 border border-purple-700/35"
                                       >
                                         <Pause size={11} />
                                         <span>{language === 'ar' ? 'إيقاف مؤقت' : 'Pause'}</span>
@@ -3831,7 +3831,7 @@ export default function Dashboard({ user, onNavigateToMaintenance, onNavigateToV
                                       <button
                                         type="button"
                                         onClick={() => handleStartTimer(order.id, order.actualWorkTime || 0)}
-                                        className="py-1 px-3 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-black text-[9.5px] rounded-lg transition-all flex items-center gap-1 cursor-pointer select-none shadow-sm shadow-purple-500/10"
+                                        className="py-1 px-3 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 text-white font-black text-[9.5px] rounded-lg transition-all flex items-center gap-1 cursor-pointer select-none shadow-sm shadow-purple-950/20 border border-purple-700/35"
                                       >
                                         <Play size={11} fill="currentColor" />
                                         <span>{language === 'ar' ? 'ابدأ العمل' : 'Start/Resume'}</span>

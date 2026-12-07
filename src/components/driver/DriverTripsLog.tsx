@@ -135,7 +135,7 @@ export default function DriverTripsLog({
               onClick={() => setActiveTab(tab.id as any)}
               className={`px-3.5 py-2 rounded-xl text-[11px] font-black transition-all cursor-pointer ${
                 activeTab === tab.id
-                  ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-3xs'
+                  ? 'bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 text-white shadow-3xs'
                   : 'text-slate-500 hover:text-slate-800 dark:hover:text-white'
               }`}
             >
@@ -162,7 +162,7 @@ export default function DriverTripsLog({
         <div className="space-y-4">
           {activeTrip ? (
             <div className="bg-white dark:bg-[#0f1422] rounded-[2.5rem] p-6 border border-purple-500/30 shadow-xl space-y-6 relative overflow-hidden">
-              <div className="absolute top-0 right-0 left-0 h-1.5 bg-gradient-to-r from-purple-600 via-indigo-600 to-violet-700" />
+              <div className="absolute top-0 right-0 left-0 h-1.5 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950" />
 
               {/* Header */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
@@ -242,7 +242,7 @@ export default function DriverTripsLog({
                     <div key={wp.id} className="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-900/40 rounded-2xl border border-slate-100 dark:border-slate-800">
                       <div className="flex items-center gap-3">
                         <div className={`w-7 h-7 rounded-xl flex items-center justify-center text-xs font-black ${
-                          wp.status === 'reached' ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-500'
+                          wp.status === 'reached' ? 'bg-gradient-to-br from-indigo-950 via-purple-900 to-slate-950 text-white border border-purple-700/35' : 'bg-slate-200 dark:bg-slate-800 text-slate-500'
                         }`}>
                           {idx + 1}
                         </div>
@@ -269,7 +269,7 @@ export default function DriverTripsLog({
                 {activeTrip.status !== 'in_progress' ? (
                   <button
                     onClick={() => onUpdateTripStatus(activeTrip.id, 'in_progress', 'بدء قيادة الرحلة')}
-                    className="flex-1 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 active:scale-95 text-white font-black text-xs rounded-2xl transition-all shadow-md shadow-purple-600/25 flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="flex-1 py-3 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 active:scale-95 text-white font-black text-xs rounded-2xl transition-all shadow-md shadow-purple-950/35 border border-purple-700/35 flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <Play size={14} />
                     <span>{language === 'ar' ? 'بدء تحرك الرحلة الآن 🟢' : 'Start Trip Now 🟢'}</span>
@@ -286,7 +286,7 @@ export default function DriverTripsLog({
 
                 <button
                   onClick={() => onUpdateTripStatus(activeTrip.id, 'delivered', 'تم تسليم الحمولة بنجاح')}
-                  className="flex-1 py-3 bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 active:scale-95 text-white font-black text-xs rounded-2xl transition-all shadow-md shadow-purple-600/25 flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="flex-1 py-3 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 active:scale-95 text-white font-black text-xs rounded-2xl transition-all shadow-md shadow-purple-950/35 border border-purple-700/35 flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <CheckCircle2 size={14} />
                   <span>{language === 'ar' ? 'تسليم الشحنة في الموقع 📦' : 'Deliver Cargo 📦'}</span>
@@ -355,7 +355,7 @@ export default function DriverTripsLog({
                       onUpdateTripStatus(trip.id, 'in_progress', 'تم بدء الرحلة من المجدولة');
                       setActiveTab('active');
                     }}
-                    className="px-4 py-2.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white rounded-xl text-xs font-black transition-all flex items-center gap-1.5 cursor-pointer shadow-md shadow-purple-600/20 active:scale-95"
+                    className="px-4 py-2.5 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 text-white rounded-xl text-xs font-black transition-all flex items-center gap-1.5 cursor-pointer shadow-md shadow-purple-950/35 border border-purple-700/35 active:scale-95"
                   >
                     <Play size={13} />
                     <span>{language === 'ar' ? 'تفعيل وبدء الرحلة' : 'Activate & Start'}</span>
@@ -412,7 +412,7 @@ export default function DriverTripsLog({
       {/* Centralized Dispatch Live Sync Notice */}
       <div className="bg-gradient-to-r from-indigo-50 via-purple-50 to-blue-50 dark:from-[#0d1224] dark:via-[#14122d] dark:to-[#0d1224] rounded-3xl p-4.5 border-2 border-indigo-200/90 dark:border-indigo-800/60 shadow-md shadow-indigo-100/60 dark:shadow-none flex flex-col sm:flex-row items-center justify-between gap-4 text-xs transition-all">
         <div className="flex items-center gap-3.5 text-slate-900 dark:text-white w-full sm:w-auto">
-          <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-indigo-600 to-purple-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-indigo-600/30">
+          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-950 via-purple-900 to-slate-950 text-white flex items-center justify-center shrink-0 shadow-md shadow-purple-950/35 border border-purple-700/35">
             <Sparkles size={20} className="text-amber-300" />
           </div>
           <div className="space-y-1">

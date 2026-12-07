@@ -1062,7 +1062,7 @@ export default function SecurityAudit({ user }: { user?: User }) {
                     isLocked 
                       ? 'bg-slate-100 dark:bg-slate-800 opacity-60 cursor-not-allowed justify-start' 
                       : isEnabled 
-                        ? 'bg-gradient-to-r from-purple-600 to-indigo-500 justify-start' 
+                        ? 'bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 justify-start' 
                         : 'bg-slate-200 dark:bg-slate-700 justify-end'
                   }`}
                   title={isLocked ? 'محمية لمنع قفل النظام' : `انقر للتغيير`}
@@ -1163,7 +1163,7 @@ export default function SecurityAudit({ user }: { user?: User }) {
             }}
             className={`flex items-center gap-2 p-2.5 px-3.5 rounded-xl text-xs font-black transition-all duration-200 cursor-pointer w-full md:w-auto justify-start md:justify-center ${
               activeSubTab === tab.key
-                ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-md shadow-purple-500/15 scale-[1.01]'
+                ? 'bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 text-white shadow-md shadow-purple-950/35 border border-purple-700/35 scale-[1.01]'
                 : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800/40'
             }`}
           >

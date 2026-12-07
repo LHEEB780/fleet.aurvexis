@@ -355,7 +355,7 @@ export const TechnicianQuickTasks: React.FC<TechnicianQuickTasksProps> = ({
             <button
               type="button"
               onClick={() => setIsAddingNew(true)}
-              className="px-3.5 py-1.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white text-xs font-black rounded-xl shadow-xs hover:shadow transition-all flex items-center gap-1.5 cursor-pointer"
+              className="px-3.5 py-1.5 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 text-white text-xs font-black rounded-xl shadow-xs border border-purple-700/35 hover:shadow transition-all flex items-center gap-1.5 cursor-pointer"
             >
               <Plus size={14} />
               <span>{isAr ? 'إضافة مهمة / تذكير' : 'Add Quick Note'}</span>
@@ -378,7 +378,7 @@ export const TechnicianQuickTasks: React.FC<TechnicianQuickTasksProps> = ({
       {/* Progress Bar */}
       <div className="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
         <motion.div 
-          className="h-full bg-gradient-to-r from-purple-600 to-indigo-500"
+          className="h-full bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950"
           initial={{ width: 0 }}
           animate={{ width: `${completionPercentage}%` }}
           transition={{ duration: 0.4 }}

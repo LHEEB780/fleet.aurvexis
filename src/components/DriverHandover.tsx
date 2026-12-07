@@ -801,7 +801,7 @@ export default function DriverHandover({ user, language = 'ar' }: DriverHandover
             setActiveSubTab(activeSubTab === 'list' ? 'create' : 'list');
             setSelectedRecord(null);
           }}
-          className="px-4 py-2.5 bg-gradient-to-r from-purple-600 via-fuchsia-600 to-indigo-600 hover:from-purple-500 hover:via-fuchsia-500 hover:to-indigo-500 text-white font-black text-xs rounded-2xl transition-all shadow-md hover:scale-[1.02] flex items-center justify-center gap-2 self-start md:self-auto cursor-pointer shadow-lg shadow-purple-500/20 border border-purple-400/20 relative z-10 shrink-0"
+          className="px-4 py-2.5 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 text-white font-black text-xs rounded-2xl transition-all hover:scale-[1.02] flex items-center justify-center gap-2 self-start md:self-auto cursor-pointer shadow-lg shadow-purple-950/25 border border-purple-700/40 relative z-10 shrink-0"
         >
           {activeSubTab === 'list' ? (
             <>
@@ -821,7 +821,7 @@ export default function DriverHandover({ user, language = 'ar' }: DriverHandover
       {activeSubTab === 'list' && (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4" dir="rtl">
           <div className="bg-white dark:bg-slate-900 p-4 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-3xs hover:shadow-2xs transition-all relative overflow-hidden">
-            <div className="absolute top-0 right-0 left-0 h-1 bg-gradient-to-l from-violet-500 to-indigo-500" />
+            <div className="absolute top-0 right-0 left-0 h-1 bg-gradient-to-l from-indigo-950 via-purple-900 to-violet-950" />
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 bg-violet-50 dark:bg-violet-950/40 text-violet-600 dark:text-violet-400 rounded-2xl flex items-center justify-center shadow-inner">
                 <FileText size={18} />
@@ -834,7 +834,7 @@ export default function DriverHandover({ user, language = 'ar' }: DriverHandover
           </div>
 
           <div className="bg-white dark:bg-slate-900 p-4 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-3xs hover:shadow-2xs transition-all relative overflow-hidden">
-            <div className="absolute top-0 right-0 left-0 h-1 bg-gradient-to-l from-purple-500 to-fuchsia-500" />
+            <div className="absolute top-0 right-0 left-0 h-1 bg-gradient-to-l from-indigo-950 via-purple-900 to-violet-950" />
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400 rounded-2xl flex items-center justify-center shadow-inner">
                 <Truck size={18} />
@@ -937,7 +937,7 @@ export default function DriverHandover({ user, language = 'ar' }: DriverHandover
                 </p>
                 <button
                   onClick={() => setActiveSubTab('create')}
-                  className="mt-4 px-4 py-2 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-black text-xs rounded-xl shadow-xs cursor-pointer shadow-purple-500/10"
+                  className="mt-4 px-4 py-2 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 text-white font-black text-xs rounded-xl shadow-xs cursor-pointer shadow-purple-950/20 border border-purple-700/35"
                 >
                   تحرير أول محضر إلكتروني الآن
                 </button>
@@ -1379,7 +1379,7 @@ export default function DriverHandover({ user, language = 'ar' }: DriverHandover
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white text-xs font-black rounded-xl shadow-md cursor-pointer flex items-center gap-1 shadow-purple-500/10"
+                  className="px-5 py-2 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 text-white text-xs font-black rounded-xl shadow-md cursor-pointer flex items-center gap-1 shadow-purple-950/20 border border-purple-700/35"
                 >
                   <CheckCircle2 size={13} />
                   <span>اعتماد وختم المحضر المؤرشف</span>
