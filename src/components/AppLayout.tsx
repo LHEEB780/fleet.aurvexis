@@ -886,6 +886,13 @@ export default function AppLayout({
   }, [staffList]);
 
   React.useEffect(() => {
+    setProfileName(user.name);
+    setProfileTitle(user.title || 'مدير قسم الصيانة');
+    setProfileAvatar(user.avatar);
+    setHasHeaderAvatarError(false);
+  }, [user]);
+
+  React.useEffect(() => {
     if (isSettingsModalOpen) {
       setSettingsMobileSection('menu');
       setProfileName(user.name);

@@ -24,7 +24,16 @@ import {
   Briefcase,
   Layers,
   Sparkles,
-  RefreshCw
+  RefreshCw,
+  Wrench,
+  BatteryCharging,
+  Car,
+  Disc,
+  Lightbulb,
+  ShieldCheck,
+  MessageSquareText,
+  Minus,
+  ChevronDown
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Vehicle, Driver } from '../types';
@@ -52,6 +61,7 @@ interface HandoverRecord {
     safetyEquipment: 'ok' | 'fail' | 'na';
     cleanliness: 'ok' | 'fail' | 'na';
   };
+  checklistNotes?: Partial<Record<keyof HandoverRecord['checklist'], string>>;
   damageNotes: string;
   images: string[]; // Base64 strings or placeholders
   signatureData: string; // Signature canvas image as Base64 data URL
@@ -98,10 +108,28 @@ export default function DriverHandover({ user, language = 'ar' }: DriverHandover
       safetyEquipment: 'ok',
       cleanliness: 'ok',
     },
+    checklistNotes: {},
     damageNotes: '',
     images: [],
     signatureData: '',
   });
+  const [expandedNoteKeys, setExpandedNoteKeys] = useState<Record<string, boolean>>({});
+
+  const CHECKLIST_ITEMS: Array<{
+    key: keyof HandoverRecord['checklist'];
+    order: number;
+    label: string;
+    detailLabel: string;
+    icon: React.ComponentType<{ size?: number; className?: string }>;
+  }> = [
+    { key: 'engineHydraulics', order: 1, label: 'المحرك وصمامات هيدروليك الرفع', detailLabel: 'سلامة المحرك وهيدروليك تدفق الضغط', icon: Wrench },
+    { key: 'brakesBattery', order: 2, label: 'الفرامل وسوائل الدائرة والبطارية', detailLabel: 'الفرامل وضغط السوائل وأداء البطارية', icon: BatteryCharging },
+    { key: 'bodyPaint', order: 3, label: 'المظهر الخارجي ودهان الهيكل', detailLabel: 'الهيكل الخارجي والدهانات والخدوش', icon: Car },
+    { key: 'tiresAxles', order: 4, label: 'سلامة ونقش ومحاور عجلات الآلية', detailLabel: 'نقوش وضغط الإطارات والمحاور الفنية', icon: Disc },
+    { key: 'lightsIndicators', order: 5, label: 'الأنوار الرئيسية والجانبية', detailLabel: 'الأنوار الرئيسية وشبكة الإشارات', icon: Lightbulb },
+    { key: 'safetyEquipment', order: 6, label: 'حقيبة وجنازير السلامة والطوارئ', detailLabel: 'حقيبة الطوارئ وجنازير السلامة والطفاية', icon: ShieldCheck },
+    { key: 'cleanliness', order: 7, label: 'نظافة الكبينة والكونسول الداخلي', detailLabel: 'كبينة القيادة والمقاعد والكونسول', icon: Sparkles },
+  ];
 
   // Photo Uploader Ref
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -426,10 +454,12 @@ export default function DriverHandover({ user, language = 'ar' }: DriverHandover
         safetyEquipment: 'ok',
         cleanliness: 'ok',
       },
+      checklistNotes: {},
       damageNotes: '',
       images: [],
       signatureData: '',
     });
+    setExpandedNoteKeys({});
 
     // Clear Signature Canvas
     setTimeout(clearSignature, 100);
@@ -676,17 +706,26 @@ export default function DriverHandover({ user, language = 'ar' }: DriverHandover
             <table class="checklist-table">
               <thead>
                 <tr>
-                  <th style="width: 50%;">${isAr ? 'العناصر والأنظمة المفحوصة في الآلية' : 'Inspected Component / System'}</th>
-                  <th style="width: 50%; text-align: center;">${isAr ? 'التقييم التقني وحالة الأمان' : 'Assessment & Safety Status'}</th>
+                  <th style="width: 7%; text-align: center;">#</th>
+                  <th style="width: 53%;">${isAr ? 'العناصر والأنظمة المفحوصة في الآلية' : 'Inspected Component / System'}</th>
+                  <th style="width: 40%; text-align: center;">${isAr ? 'التقييم التقني وحالة الأمان' : 'Assessment & Safety Status'}</th>
                 </tr>
               </thead>
               <tbody>
-                ${Object.entries(record.checklist).map(([key, value]) => `
+                ${CHECKLIST_ITEMS.map((item, idx) => {
+                  const value = record.checklist[item.key] || 'na';
+                  const itemNote = record.checklistNotes?.[item.key]?.trim();
+                  return `
                   <tr>
-                    <td>${checklistLabels[key as keyof HandoverRecord['checklist']] || key}</td>
+                    <td style="text-align: center; font-weight: 900; color: #5b21b6;">${idx + 1}</td>
+                    <td>
+                      <div style="font-weight: 700;">${checklistLabels[item.key] || item.label}</div>
+                      ${itemNote ? `<div style="margin-top: 4px; font-size: 11px; color: #475569; background: #f8fafc; padding: 4px 8px; border-radius: 4px; border-${isAr ? 'right' : 'left'}: 3px solid ${value === 'fail' ? '#dc2626' : value === 'ok' ? '#059669' : '#64748b'};"><strong>${idx + 1}.</strong> ${itemNote}</div>` : ''}
+                    </td>
                     <td style="text-align: center; ${statusBadgeClass[value as 'ok'|'fail'|'na']}">${statusLabels[value as 'ok'|'fail'|'na']}</td>
                   </tr>
-                `).join('')}
+                `;
+                }).join('')}
               </tbody>
             </table>
 
@@ -1183,45 +1222,106 @@ export default function DriverHandover({ user, language = 'ar' }: DriverHandover
                 </div>
               </div>
 
-              {/* SECTION: DIAGNOSTIC INSPECTION CHECKLIST (Modern elegant matrix) */}
-              <div className="space-y-3 pt-3">
-                <div className="flex items-center gap-2 border-b border-slate-50 dark:border-slate-850/60 pb-1.5">
-                  <ClipboardCheck size={15} className="text-purple-600 dark:text-purple-400" />
-                  <h3 className="text-xs sm:text-[13px] font-black text-slate-900 dark:text-white">جدول التحقق الفني الفحصي لسلامة الأنظمة</h3>
+              {/* SECTION: DIAGNOSTIC INSPECTION CHECKLIST (Modern sequential matrix) */}
+              <div className="space-y-3.5 pt-3">
+                <div className="flex items-center justify-between gap-2 border-b border-slate-200/70 dark:border-slate-800 pb-2">
+                  <div className="flex items-center gap-2">
+                    <ClipboardCheck size={15} className="text-purple-600 dark:text-purple-400" />
+                    <h3 className="text-xs sm:text-[13px] font-black text-slate-900 dark:text-white">جدول التحقق الفني الفحصي لسلامة الأنظمة</h3>
+                  </div>
+                  <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400">
+                    متسلسل ({CHECKLIST_ITEMS.length} بنود)
+                  </span>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                  {[
-                    { key: 'engineHydraulics', label: 'المحرك وصمامات هيدروليك الرفع' },
-                    { key: 'brakesBattery', label: 'الفرامل وسوائل الدائرة والبطارية' },
-                    { key: 'bodyPaint', label: 'المظهر الخارجي ودهان الهيكل' },
-                    { key: 'tiresAxles', label: 'سلامة ونقش ومحاور عجلات الآلية' },
-                    { key: 'lightsIndicators', label: 'الأنوار الرئيسية والجانبية' },
-                    { key: 'safetyEquipment: ok', keyOriginal: 'safetyEquipment', label: 'حقيبة وجنازير السلامة والطوارئ' },
-                    { key: 'cleanliness', label: 'نظافة الكبينة والكونسول الداخلي' },
-                  ].map((field) => {
-                    const k = (field.keyOriginal || field.key) as keyof HandoverRecord['checklist'];
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {CHECKLIST_ITEMS.map((field) => {
+                    const k = field.key;
+                    const FieldIcon = field.icon;
                     const currentVal = newRecord.checklist[k];
+                    const itemNote = newRecord.checklistNotes?.[k] || '';
+                    const isNoteOpen = Boolean(expandedNoteKeys[k] || currentVal === 'fail' || itemNote.trim().length > 0);
+
+                    const cardBorderTone =
+                      currentVal === 'ok'
+                        ? 'border-emerald-300/80 dark:border-emerald-800/60'
+                        : currentVal === 'fail'
+                        ? 'border-rose-300/90 dark:border-rose-800/70'
+                        : 'border-slate-300/80 dark:border-slate-700/70';
+
+                    const badgeTone =
+                      currentVal === 'ok'
+                        ? 'bg-emerald-600 text-white'
+                        : currentVal === 'fail'
+                        ? 'bg-rose-600 text-white'
+                        : 'bg-slate-600 text-white';
+
+                    const iconTone =
+                      currentVal === 'ok'
+                        ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                        : currentVal === 'fail'
+                        ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
+                        : 'bg-slate-500/15 text-slate-600 dark:text-slate-300';
+
+                    const options: Array<{
+                      value: 'ok' | 'fail' | 'na';
+                      label: string;
+                      activeClasses: string;
+                      inactiveClasses: string;
+                      IconComp: React.ComponentType<{ size?: number; className?: string }>;
+                    }> = [
+                      {
+                        value: 'ok',
+                        label: 'سليم',
+                        activeClasses: 'bg-emerald-600 text-white border-emerald-600 shadow-sm shadow-emerald-600/20',
+                        inactiveClasses: 'bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-800 hover:border-emerald-400 hover:text-emerald-700',
+                        IconComp: Check,
+                      },
+                      {
+                        value: 'fail',
+                        label: 'خلل',
+                        activeClasses: 'bg-rose-600 text-white border-rose-600 shadow-sm shadow-rose-600/20',
+                        inactiveClasses: 'bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-800 hover:border-rose-400 hover:text-rose-700',
+                        IconComp: AlertCircle,
+                      },
+                      {
+                        value: 'na',
+                        label: 'N/A',
+                        activeClasses: 'bg-slate-600 text-white border-slate-600 shadow-sm shadow-slate-600/20',
+                        inactiveClasses: 'bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-800 hover:border-slate-400 hover:text-slate-800',
+                        IconComp: Minus,
+                      },
+                    ];
 
                     return (
-                      <div 
-                        key={field.key}
-                        className="p-3 bg-slate-50/70 dark:bg-slate-955/65 rounded-2xl border border-slate-100 dark:border-slate-850/40 flex flex-col justify-between space-y-2 text-right"
+                      <div
+                        key={k}
+                        className={`p-3.5 bg-slate-50/80 dark:bg-slate-955/70 rounded-2xl border ${cardBorderTone} flex flex-col justify-between space-y-2.5 text-right transition-colors`}
                       >
-                        <span className="text-[11px] font-black text-slate-800 dark:text-slate-300 leading-normal">{field.label}</span>
-                        
-                        <div className="grid grid-cols-3 gap-1 pt-1">
-                          {[
-                            { value: 'ok', label: 'سليم', color: 'peer-checked:bg-emerald-500 hover:text-emerald-500 peer-checked:text-white border-emerald-500/10' },
-                            { value: 'fail', label: 'خلل', color: 'peer-checked:bg-rose-500 hover:text-rose-500 peer-checked:text-white border-rose-500/10' },
-                            { value: 'na', label: 'N/A', color: 'peer-checked:bg-slate-500 hover:text-slate-500 peer-checked:text-white border-slate-500/10' },
-                          ].map((opt) => (
-                            <label key={opt.value} className="relative cursor-pointer select-none">
-                              <input
-                                type="radio"
-                                name={`check-${k}`}
-                                checked={currentVal === opt.value}
-                                onChange={() => {
+                        <div className="flex items-start justify-between gap-2.5">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span className={`w-6 h-6 rounded-lg text-[11px] font-black font-mono flex items-center justify-center shrink-0 transition-colors ${badgeTone}`}>
+                              {field.order}
+                            </span>
+                            <div className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 transition-colors ${iconTone}`}>
+                              <FieldIcon size={14} />
+                            </div>
+                            <span className="text-[11.5px] font-black text-slate-800 dark:text-slate-200 leading-snug">
+                              {field.label}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-3 gap-1.5 pt-0.5">
+                          {options.map((opt) => {
+                            const isSelected = currentVal === opt.value;
+                            const StatusIcon = opt.IconComp;
+                            return (
+                              <button
+                                key={opt.value}
+                                type="button"
+                                aria-pressed={isSelected}
+                                onClick={() => {
                                   setNewRecord(prev => ({
                                     ...prev,
                                     checklist: {
@@ -1229,32 +1329,108 @@ export default function DriverHandover({ user, language = 'ar' }: DriverHandover
                                       [k]: opt.value
                                     }
                                   }));
+                                  if (opt.value === 'fail') {
+                                    setExpandedNoteKeys(prev => ({ ...prev, [k]: true }));
+                                  }
                                 }}
-                                className="sr-only peer"
+                                className={`py-1.5 px-2 rounded-xl border text-[10px] font-black text-center transition-all cursor-pointer flex items-center justify-center gap-1 select-none ${
+                                  isSelected ? opt.activeClasses : opt.inactiveClasses
+                                }`}
+                              >
+                                <StatusIcon size={11} className="shrink-0" />
+                                <span>{opt.label}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        {/* Sequential per-item details drawer below each field */}
+                        <div className="pt-1 border-t border-slate-200/70 dark:border-slate-800/70">
+                          <button
+                            type="button"
+                            onClick={() => setExpandedNoteKeys(prev => ({ ...prev, [k]: !isNoteOpen }))}
+                            className="w-full flex items-center justify-between text-[10px] font-bold text-slate-500 dark:text-slate-400 hover:text-purple-700 dark:hover:text-purple-300 py-0.5 cursor-pointer"
+                          >
+                            <span className="flex items-center gap-1.5">
+                              <MessageSquareText size={11} />
+                              <span>تفاصيل البند ({field.order})</span>
+                            </span>
+                            <ChevronDown size={12} className={`transition-transform ${isNoteOpen ? 'rotate-180' : ''}`} />
+                          </button>
+
+                          {isNoteOpen && (
+                            <div className="mt-1.5 flex items-start gap-1.5">
+                              <span className={`mt-1.5 w-5 h-5 rounded-md text-[10px] font-black font-mono flex items-center justify-center shrink-0 ${badgeTone}`}>
+                                {field.order}
+                              </span>
+                              <input
+                                type="text"
+                                value={itemNote}
+                                onChange={(e) => {
+                                  const val = e.target.value;
+                                  setNewRecord(prev => ({
+                                    ...prev,
+                                    checklistNotes: {
+                                      ...(prev.checklistNotes || {}),
+                                      [k]: val
+                                    }
+                                  }));
+                                }}
+                                placeholder={`أدخل تفاصيل البند رقم ${field.order}...`}
+                                className="w-full px-2.5 py-1.5 bg-slate-100/90 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-purple-500 rounded-xl text-[11px] font-bold outline-none dark:text-white"
                               />
-                              <div className={`py-1 rounded-lg border text-[9.5px] font-black text-center transition-all bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800 text-slate-500 dark:text-slate-400 ${opt.color}`}>
-                                {opt.label}
-                              </div>
-                            </label>
-                          ))}
+                            </div>
+                          )}
                         </div>
                       </div>
                     );
                   })}
                 </div>
+
+                {/* Live sequenced summary of entered per-field details */}
+                {CHECKLIST_ITEMS.some(item => (newRecord.checklistNotes?.[item.key] || '').trim().length > 0) && (
+                  <div className="p-3.5 rounded-2xl bg-purple-500/5 border border-purple-500/20 space-y-2">
+                    <div className="flex items-center gap-2 text-[11px] font-black text-purple-800 dark:text-purple-300">
+                      <Layers size={13} />
+                      <span>تسلسل تفاصيل البنود المدخلة</span>
+                    </div>
+                    <div className="space-y-1.5">
+                      {CHECKLIST_ITEMS.filter(item => (newRecord.checklistNotes?.[item.key] || '').trim().length > 0).map((item) => {
+                        const status = newRecord.checklist[item.key];
+                        const chipClass =
+                          status === 'ok'
+                            ? 'bg-emerald-600 text-white'
+                            : status === 'fail'
+                            ? 'bg-rose-600 text-white'
+                            : 'bg-slate-600 text-white';
+                        return (
+                          <div key={item.key} className="flex items-start gap-2 text-[11px] font-bold bg-slate-50 dark:bg-slate-900/70 p-2 rounded-xl border border-slate-200/80 dark:border-slate-800">
+                            <span className={`w-5 h-5 rounded-md text-[10px] font-black font-mono flex items-center justify-center shrink-0 ${chipClass}`}>
+                              {item.order}
+                            </span>
+                            <div className="min-w-0 flex-1">
+                              <span className="text-slate-900 dark:text-white font-black">{item.label}: </span>
+                              <span className="text-slate-600 dark:text-slate-300">{newRecord.checklistNotes?.[item.key]}</span>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* SECTION: PHOTO UPLOADING & FAULTS */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-3">
                 {/* Damage description notes */}
                 <div className="space-y-1.5 text-right font-bold">
-                  <label className="text-[11px] font-black text-slate-500 dark:text-slate-420 block">تفصيل الأعطال، العيوب أو تزييف الهيكل</label>
+                  <label className="text-[11px] font-black text-slate-500 dark:text-slate-420 block">تفصيل الأعطال، العيوب أو تزييف الهيكل (ملاحظات عامة)</label>
                   <textarea
                     rows={4}
                     value={newRecord.damageNotes}
                     onChange={(e) => setNewRecord(prev => ({ ...prev, damageNotes: e.target.value }))}
                     placeholder="فصّل هنا أي عجز، كسر بالهيكل، خدوش في الدهانات، نقص بالأدوات الفنية، أو ملاحظات الإصلاح والقطع..."
-                    className="w-full px-3.5 py-3 bg-slate-50 dark:bg-slate-950 border border-slate-100 dark:border-slate-850 focus:border-purple-500 rounded-2xl text-xs font-bold' outline-none dark:text-white"
+                    className="w-full px-3.5 py-3 bg-slate-50 dark:bg-slate-950 border border-slate-100 dark:border-slate-850 focus:border-purple-500 rounded-2xl text-xs font-bold outline-none dark:text-white"
                   />
                 </div>
 
@@ -1475,40 +1651,81 @@ export default function DriverHandover({ user, language = 'ar' }: DriverHandover
               </div>
 
               {/* Checklist details matrix */}
-              <div className="space-y-2">
-                <span className="text-[11px] font-black text-slate-500 block">تفاصيل المسح الفني للأنظمة المطابقة:</span>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs font-bold font-sans">
-                  {[
-                    { key: 'engineHydraulics', label: 'سلامة المحرك وهيدروليك تدفق الضغط' },
-                    { key: 'brakesBattery', label: 'الفرامل وضغط السوائل وأداء البطارية' },
-                    { key: 'bodyPaint', label: 'الهيكل الخارجي والدهانات والخدوش' },
-                    { key: 'tiresAxles', label: 'نقوش وضغط الإطارات والمحاور الفنية' },
-                    { key: 'lightsIndicators', label: 'الأنوار الرئيسية وشبكة الإشارات' },
-                    { key: 'cleanliness', label: 'كبينة القيادة والمقاعد والكونسول' },
-                  ].map((chk) => {
-                    const statusVal = selectedRecord.checklist[chk.key as keyof HandoverRecord['checklist']];
+              <div className="space-y-2.5">
+                <span className="text-[11px] font-black text-slate-500 block">تفاصيل المسح الفني للأنظمة المطابقة (حسب التسلسل):</span>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs font-bold font-sans">
+                  {CHECKLIST_ITEMS.map((chk) => {
+                    const ChkIcon = chk.icon;
+                    const statusVal = selectedRecord.checklist[chk.key];
+                    const itemNote = selectedRecord.checklistNotes?.[chk.key]?.trim();
                     let statusLabel = 'سليم وصالح';
-                    let statusColorClass = 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400';
+                    let statusColorClass = 'bg-emerald-600 text-white';
+                    let orderBadgeClass = 'bg-emerald-600 text-white';
                     if (statusVal === 'fail') {
                       statusLabel = 'يوجد عطل / كسر';
-                      statusColorClass = 'bg-rose-500/10 text-rose-600 dark:text-rose-455';
+                      statusColorClass = 'bg-rose-600 text-white';
+                      orderBadgeClass = 'bg-rose-600 text-white';
                     } else if (statusVal === 'na') {
                       statusLabel = 'لا ينطبق';
-                      statusColorClass = 'bg-slate-500/10 text-slate-500';
+                      statusColorClass = 'bg-slate-600 text-white';
+                      orderBadgeClass = 'bg-slate-600 text-white';
                     }
 
                     return (
                       <div 
                         key={chk.key}
-                        className="p-2 px-3 bg-slate-50/20 dark:bg-slate-950/20 rounded-xl border border-slate-100/70 dark:border-slate-850/40 flex items-center justify-between"
+                        className="p-2.5 px-3 bg-slate-50/70 dark:bg-slate-950/40 rounded-xl border border-slate-200/70 dark:border-slate-850/60 space-y-1.5"
                       >
-                        <span className="text-slate-705 dark:text-slate-400 font-bold">{chk.label}</span>
-                        <span className={`px-2 py-0.5 rounded text-[9.5px] font-black ${statusColorClass}`}>{statusLabel}</span>
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span className={`w-5 h-5 rounded-md text-[10px] font-black font-mono flex items-center justify-center shrink-0 ${orderBadgeClass}`}>
+                              {chk.order}
+                            </span>
+                            <ChkIcon size={13} className="text-purple-600 dark:text-purple-400 shrink-0" />
+                            <span className="text-slate-800 dark:text-slate-300 font-bold truncate">{chk.detailLabel}</span>
+                          </div>
+                          <span className={`px-2 py-0.5 rounded-md text-[9.5px] font-black shrink-0 ${statusColorClass}`}>{statusLabel}</span>
+                        </div>
+                        {itemNote && (
+                          <div className="flex items-start gap-1.5 pt-1 border-t border-slate-200/60 dark:border-slate-800/60 text-[10.5px] text-slate-600 dark:text-slate-300">
+                            <span className="font-mono font-black text-purple-600 dark:text-purple-400 shrink-0">{chk.order}.</span>
+                            <span>{itemNote}</span>
+                          </div>
+                        )}
                       </div>
                     );
                   })}
                 </div>
               </div>
+
+              {/* Sequenced item details block if any exist */}
+              {CHECKLIST_ITEMS.some(chk => (selectedRecord.checklistNotes?.[chk.key] || '').trim().length > 0) && (
+                <div className="space-y-2">
+                  <span className="text-[11px] font-black text-slate-500 block">تسلسل تفاصيل البنود المسجلة:</span>
+                  <div className="space-y-1.5">
+                    {CHECKLIST_ITEMS.filter(chk => (selectedRecord.checklistNotes?.[chk.key] || '').trim().length > 0).map((chk) => {
+                      const val = selectedRecord.checklist[chk.key];
+                      const badgeCls =
+                        val === 'ok'
+                          ? 'bg-emerald-600 text-white'
+                          : val === 'fail'
+                          ? 'bg-rose-600 text-white'
+                          : 'bg-slate-600 text-white';
+                      return (
+                        <div key={chk.key} className="flex items-start gap-2 p-2.5 bg-slate-50 dark:bg-slate-950 rounded-xl border border-slate-200/70 dark:border-slate-850 text-xs font-bold">
+                          <span className={`w-5 h-5 rounded-md text-[10px] font-black font-mono flex items-center justify-center shrink-0 ${badgeCls}`}>
+                            {chk.order}
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <span className="text-slate-900 dark:text-white font-black">{chk.detailLabel}: </span>
+                            <span className="text-slate-700 dark:text-slate-300">{selectedRecord.checklistNotes?.[chk.key]}</span>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
 
               {/* Damage Notes display wrapper */}
               <div className="space-y-2">

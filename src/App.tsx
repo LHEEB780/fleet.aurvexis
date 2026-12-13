@@ -17,6 +17,7 @@ import SecurityAudit from './components/SecurityAudit';
 import FirebaseSync from './components/FirebaseSync';
 import DriverHandover from './components/DriverHandover';
 import DriverPortal from './components/DriverPortal';
+import RoleWorkspacePortal from './components/RoleWorkspacePortal';
 import MaintenanceBot from './components/MaintenanceBot';
 import AiHub from './components/AiHub';
 import Projects from './components/Projects';
@@ -962,6 +963,11 @@ export default function App() {
       // Never redirect standalone/administrative portals and modal views
       const standaloneTabs = [
         'dashboard',
+        'tech-in-progress',
+        'tech-overdue',
+        'tech-completed',
+        'tech-diagnostic',
+        'tech-parts',
         'saas-billing',
         'marketing-admin',
         'marketing-portal',
@@ -969,7 +975,7 @@ export default function App() {
         'video-tutorials',
         'help-center'
       ];
-      if (standaloneTabs.includes(activeTab)) {
+      if (standaloneTabs.includes(activeTab) || activeTab.startsWith('tech-')) {
         return;
       }
 
@@ -1065,6 +1071,10 @@ export default function App() {
   React.useEffect(() => {
     if (!isLoggedIn || !currentUser) return;
     const userRole = currentUser.role || 'admin';
+    if (activeTab.startsWith('tech-') && userRole !== 'technician') {
+      setActiveTab('dashboard');
+      return;
+    }
     const currentMenuItem = MENU_ITEMS.find(item => item.id === activeTab);
     if (currentMenuItem && !currentMenuItem.roles.includes(userRole)) {
       setActiveTab('dashboard');
@@ -1100,6 +1110,9 @@ export default function App() {
 
       setCurrentUser(authUser);
       setIsLoggedIn(true);
+      setActiveTabState('dashboard');
+      localStorage.setItem('saas_active_tab', 'dashboard');
+      setPreviousTab('dashboard');
       setIsLoading(false);
 
       localStorage.setItem('saas_remember_me', rememberMe ? 'true' : 'false');
@@ -1137,6 +1150,9 @@ export default function App() {
       const selectedUser = tempSelectedUser || USERS.admin;
       setCurrentUser(selectedUser);
       setIsLoggedIn(true);
+      setActiveTabState('dashboard');
+      localStorage.setItem('saas_active_tab', 'dashboard');
+      setPreviousTab('dashboard');
       setIsLoading(false);
       setIs2faStep(false);
 
@@ -1291,6 +1307,9 @@ export default function App() {
         const selectedUser = USERS[loginRole];
         setCurrentUser(selectedUser);
         setIsLoggedIn(true);
+        setActiveTabState('dashboard');
+        localStorage.setItem('saas_active_tab', 'dashboard');
+        setPreviousTab('dashboard');
         
         localStorage.setItem('saas_remember_me', rememberMe ? 'true' : 'false');
         if (rememberMe) {
@@ -1318,12 +1337,29 @@ export default function App() {
     localStorage.setItem('saas_portal_mode', 'marketing');
   };
 
+  const handleRoleChange = (role: UserRole) => {
+    const u = USERS[role] || USERS.admin;
+    setCurrentUser(u);
+    saveCurrentUserToStorage(u);
+    setActiveTabState('dashboard');
+    localStorage.setItem('saas_active_tab', 'dashboard');
+    setPreviousTab('dashboard');
+    setOpenAddMaintenanceOnLoad(false);
+    setOpenAddVehicleOnLoad(false);
+  };
+
   const renderContent = () => {
     switch (activeTab) {
       case 'dashboard':
+      case 'tech-in-progress':
+      case 'tech-overdue':
+      case 'tech-completed':
+      case 'tech-diagnostic':
+      case 'tech-parts':
         return (
           <Dashboard 
             user={currentUser} 
+            activeTechSection={activeTab}
             onNavigateToMaintenance={() => {
               setActiveTab('maintenance');
               setOpenAddMaintenanceOnLoad(true);
@@ -1468,8 +1504,13 @@ export default function App() {
         return (
           <Dashboard 
             user={currentUser} 
+            activeTechSection={activeTab}
             onNavigateToTab={(tab) => {
               setActiveTab(tab);
+            }}
+            onUserUpdate={(updatedUser) => {
+              setCurrentUser(updatedUser);
+              saveCurrentUserToStorage(updatedUser);
             }}
           />
         );
@@ -3353,12 +3394,26 @@ export default function App() {
         user={currentUser} 
         onLogout={handleLogout} 
         isDarkMode={isDarkMode} 
-        onRoleChange={(role) => {
-          const u = USERS[role];
-          setCurrentUser(u);
-          saveCurrentUserToStorage(u);
-        }}
+        onRoleChange={handleRoleChange}
       />
+    );
+  }
+
+  if (isLoggedIn && currentUser && (currentUser.role === 'technician' || currentUser.role === 'viewer')) {
+    return (
+      <RoleWorkspacePortal
+        user={currentUser}
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
+        onRoleChange={handleRoleChange}
+        onLogout={handleLogout}
+        isDarkMode={isDarkMode}
+        toggleDarkMode={toggleDarkMode}
+      >
+        {renderContent()}
+        {renderOfflineSyncBanner()}
+        {renderMandatorySyncPrompt()}
+      </RoleWorkspacePortal>
     );
   }
 
@@ -3375,11 +3430,7 @@ export default function App() {
           setPortalMode('marketing');
           localStorage.setItem('saas_portal_mode', 'marketing');
         }}
-        onRoleChange={(role) => {
-          const u = USERS[role];
-          setCurrentUser(u);
-          saveCurrentUserToStorage(u);
-        }}
+        onRoleChange={handleRoleChange}
         isDarkMode={isDarkMode}
         toggleDarkMode={toggleDarkMode}
         onLogout={handleLogout}
