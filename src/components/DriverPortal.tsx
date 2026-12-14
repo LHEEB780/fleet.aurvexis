@@ -61,6 +61,9 @@ interface DriverPortalProps {
   onLogout: () => void;
   isDarkMode: boolean;
   onRoleChange?: (role: UserRole) => void;
+  embeddedMode?: boolean;
+  activeTabSection?: string;
+  onSelectTabSection?: (tab: string) => void;
 }
 
 // Initial Mock Trips for Driver
@@ -223,12 +226,57 @@ const INITIAL_PROJECTS: DriverAssignedProject[] = [
   }
 ];
 
-export default function DriverPortal({ user, onLogout, isDarkMode, onRoleChange }: DriverPortalProps) {
+type DriverSubTab = 'home' | 'map' | 'trips' | 'projects' | 'checklist' | 'report' | 'history';
+
+const mapSectionToDriverSubTab = (section?: string): DriverSubTab => {
+  switch (section) {
+    case 'driver-map':
+      return 'map';
+    case 'driver-trips':
+      return 'trips';
+    case 'driver-projects':
+      return 'projects';
+    case 'driver-checklist':
+      return 'checklist';
+    case 'driver-report':
+      return 'report';
+    case 'driver-history':
+      return 'history';
+    default:
+      return 'home';
+  }
+};
+
+export default function DriverPortal({
+  user,
+  onLogout,
+  isDarkMode,
+  onRoleChange,
+  embeddedMode = false,
+  activeTabSection,
+  onSelectTabSection,
+}: DriverPortalProps) {
   const { language, t, dir } = useLanguage();
   
   // Tabs: 'home' | 'map' | 'trips' | 'projects' | 'checklist' | 'report' | 'history'
-  const [activeSubTab, setActiveSubTab] = useState<'home' | 'map' | 'trips' | 'projects' | 'checklist' | 'report' | 'history'>('home');
+  const [activeSubTab, _setActiveSubTab] = useState<DriverSubTab>(() =>
+    mapSectionToDriverSubTab(activeTabSection)
+  );
   const [roleDropdownOpen, setRoleDropdownOpen] = useState(false);
+
+  useEffect(() => {
+    if (activeTabSection !== undefined) {
+      const mapped = mapSectionToDriverSubTab(activeTabSection);
+      _setActiveSubTab(mapped);
+    }
+  }, [activeTabSection]);
+
+  const setActiveSubTab = (tab: DriverSubTab) => {
+    _setActiveSubTab(tab);
+    if (onSelectTabSection) {
+      onSelectTabSection(tab === 'home' ? 'dashboard' : `driver-${tab}`);
+    }
+  };
   
   // Driver Trips State (Persisted with Live Cross-Tab & Admin Sync)
   const [trips, setTrips] = useState<DriverTrip[]>(() => {
@@ -241,6 +289,7 @@ export default function DriverPortal({ user, onLogout, isDarkMode, onRoleChange 
 
   useEffect(() => {
     localStorage.setItem('fleet_driver_trips', JSON.stringify(trips));
+    window.dispatchEvent(new Event('driver-portal-updated'));
   }, [trips]);
 
   // Real-time synchronization listener when Admin dispatches trips
@@ -269,6 +318,7 @@ export default function DriverPortal({ user, onLogout, isDarkMode, onRoleChange 
 
   useEffect(() => {
     localStorage.setItem('fleet_driver_projects', JSON.stringify(projects));
+    window.dispatchEvent(new Event('driver-portal-updated'));
   }, [projects]);
 
   // Selected Active Trip (find in_progress or first scheduled)
@@ -617,9 +667,17 @@ export default function DriverPortal({ user, onLogout, isDarkMode, onRoleChange 
   };
 
   return (
-    <div className="min-h-screen bg-[#dfe5ef] dark:bg-[#030407] text-slate-900 dark:text-slate-100 pb-16 font-sans" dir={dir}>
+    <div
+      className={
+        embeddedMode
+          ? 'space-y-5 pb-8 font-sans'
+          : 'min-h-screen bg-[#dfe5ef] dark:bg-[#030407] text-slate-900 dark:text-slate-100 pb-16 font-sans'
+      }
+      dir={dir}
+    >
       
-      {/* Driver Portal Top Bar Header */}
+      {/* Driver Portal Top Bar Header (hidden when hosted inside RoleWorkspacePortal sidebar shell) */}
+      {!embeddedMode && (
       <div className="bg-[#eef1f8] dark:bg-[#080c16] border-b border-slate-300/80 dark:border-slate-800/80 px-3 sm:px-5 py-2.5 sm:py-3 sticky top-0 z-50 shadow-xs">
         <div className="max-w-6xl mx-auto flex items-center justify-between gap-2">
           {/* Driver Profile Info */}
@@ -732,10 +790,11 @@ export default function DriverPortal({ user, onLogout, isDarkMode, onRoleChange 
           </div>
         </div>
       </div>
+      )}
 
       {/* Driver Welcome Hero Banner - Corporate FleetAurvexis Purple/Violet Gradient */}
-      <div className="max-w-6xl mx-auto px-4 mt-6">
-        <div className="bg-gradient-to-r from-[#0F172A] via-[#1E1B4B] to-[#0F172A] rounded-[2.5rem] p-6 text-white shadow-xl relative overflow-hidden border border-purple-500/30">
+      <div className={embeddedMode ? '' : 'max-w-6xl mx-auto px-4 mt-6'}>
+        <div className="bg-gradient-to-r from-[#0F172A] via-[#1E1B4B] to-[#0F172A] rounded-[2rem] sm:rounded-[2.5rem] p-5 sm:p-6 text-white shadow-xl relative overflow-hidden border border-purple-500/30">
           <div className="absolute top-0 right-0 w-64 h-64 bg-purple-500/15 rounded-full blur-3xl -translate-y-12 translate-x-12 pointer-events-none" />
           <div className="absolute bottom-0 left-0 w-64 h-64 bg-indigo-600/20 rounded-full blur-3xl translate-y-12 -translate-x-12 pointer-events-none" />
           
@@ -812,7 +871,8 @@ export default function DriverPortal({ user, onLogout, isDarkMode, onRoleChange 
         </div>
       </div>
 
-      {/* Driver Portal 7 Sub-Navigation Tabs Bar with Horizontal Scroll Hints */}
+      {/* Driver Portal 7 Sub-Navigation Tabs Bar (hidden in embeddedMode since sidebar hosts all 7 tabs) */}
+      {!embeddedMode && (
       <div className="max-w-6xl mx-auto px-4 mt-6">
         {/* Helper Header & Animated Swipe Indicator */}
         <div className="flex items-center justify-between px-2 mb-2 text-xs">
@@ -911,9 +971,10 @@ export default function DriverPortal({ user, onLogout, isDarkMode, onRoleChange 
           </div>
         </div>
       </div>
+      )}
 
       {/* Main Content Area */}
-      <div className="max-w-6xl mx-auto px-4 mt-6">
+      <div className={embeddedMode ? '' : 'max-w-6xl mx-auto px-4 mt-6'}>
         <AnimatePresence mode="wait">
           
           {/* TAB 1: HOME & DRIVER DASHBOARD */}

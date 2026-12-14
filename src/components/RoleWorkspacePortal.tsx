@@ -16,7 +16,13 @@ import {
   AlertTriangle,
   CheckCircle2,
   Sparkles,
-  Package
+  Package,
+  Award,
+  Navigation,
+  Truck,
+  Building2,
+  ClipboardCheck,
+  FileText
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { User, UserRole, MaintenanceOrder } from '../types';
@@ -72,6 +78,7 @@ const VIEWER_TAB_LABELS: Record<string, { ar: string; en: string }> = {
 
 const VIEWER_GROUP_ORDER = ['command', 'engineering', 'operations'] as const;
 const TECH_GROUP_ORDER = ['overview', 'tasks', 'tools'] as const;
+const DRIVER_GROUP_ORDER = ['overview', 'missions', 'support'] as const;
 
 export default function RoleWorkspacePortal({
   user,
@@ -137,6 +144,34 @@ export default function RoleWorkspacePortal({
 
   const [techCounts, setTechCounts] = useState(() => computeTechCounts());
 
+  const computeDriverMetrics = useCallback(() => {
+    let activeTripsCount = 2;
+    let isDrivingNow = true;
+    let projectsCount = 3;
+    try {
+      const tripsRaw = localStorage.getItem('fleet_driver_trips');
+      if (tripsRaw) {
+        const parsed = JSON.parse(tripsRaw);
+        if (Array.isArray(parsed)) {
+          activeTripsCount = parsed.filter((tr: any) => tr.status === 'in_progress' || tr.status === 'scheduled' || tr.status === 'paused').length;
+          isDrivingNow = parsed.some((tr: any) => tr.status === 'in_progress');
+        }
+      }
+    } catch {}
+    try {
+      const projectsRaw = localStorage.getItem('fleet_driver_projects');
+      if (projectsRaw) {
+        const parsed = JSON.parse(projectsRaw);
+        if (Array.isArray(parsed)) {
+          projectsCount = parsed.length;
+        }
+      }
+    } catch {}
+    return { activeTripsCount, isDrivingNow, projectsCount };
+  }, []);
+
+  const [driverMetrics, setDriverMetrics] = useState(() => computeDriverMetrics());
+
   const [enabledModuleIds, setEnabledModuleIds] = useState<string[]>(() => {
     const saved = localStorage.getItem('saas_enabled_modules');
     if (saved) {
@@ -198,19 +233,22 @@ export default function RoleWorkspacePortal({
       }
 
       setTechCounts(computeTechCounts());
+      setDriverMetrics(computeDriverMetrics());
     };
 
     window.addEventListener('storage', handleStorageUpdate);
     window.addEventListener('rbac-updated', handleStorageUpdate);
     window.addEventListener('tech-orders-updated', handleStorageUpdate);
     window.addEventListener('tech-status-updated', handleStorageUpdate);
+    window.addEventListener('driver-portal-updated', handleStorageUpdate);
     return () => {
       window.removeEventListener('storage', handleStorageUpdate);
       window.removeEventListener('rbac-updated', handleStorageUpdate);
       window.removeEventListener('tech-orders-updated', handleStorageUpdate);
       window.removeEventListener('tech-status-updated', handleStorageUpdate);
+      window.removeEventListener('driver-portal-updated', handleStorageUpdate);
     };
-  }, [computeTechCounts]);
+  }, [computeTechCounts, computeDriverMetrics]);
 
   useEffect(() => {
     if (!mobileSidebarOpen) return;
@@ -234,6 +272,7 @@ export default function RoleWorkspacePortal({
   }, [mobileSidebarOpen]);
 
   const isTech = user.role === 'technician';
+  const isDriver = user.role === 'driver';
 
   const handleTechStatusSelect = (status: TechWorkStatus) => {
     setTechWorkStatus(status);
@@ -292,6 +331,70 @@ export default function RoleWorkspacePortal({
     },
   ];
 
+  const driverSidebarItems: Array<{
+    id: string;
+    labelAr: string;
+    labelEn: string;
+    group: (typeof DRIVER_GROUP_ORDER)[number];
+    icon: React.ReactNode;
+    badgeCount?: number;
+    badgeTone?: 'rose' | 'amber' | 'emerald';
+  }> = [
+    {
+      id: 'dashboard',
+      labelAr: 'لوحة القيادة',
+      labelEn: 'Dashboard',
+      group: 'overview',
+      icon: <Award size={16} />,
+    },
+    {
+      id: 'driver-map',
+      labelAr: 'الخريطة والتتبع',
+      labelEn: 'Live GPS Map',
+      group: 'overview',
+      icon: <Navigation size={16} />,
+    },
+    {
+      id: 'driver-trips',
+      labelAr: 'سجل الرحلات',
+      labelEn: 'Trips Log',
+      group: 'overview',
+      icon: <Truck size={16} />,
+      badgeCount: driverMetrics.activeTripsCount,
+      badgeTone: 'amber',
+    },
+    {
+      id: 'driver-projects',
+      labelAr: 'المشاريع المسندة',
+      labelEn: 'Assigned Projects',
+      group: 'missions',
+      icon: <Building2 size={16} />,
+      badgeCount: driverMetrics.projectsCount,
+      badgeTone: 'emerald',
+    },
+    {
+      id: 'driver-checklist',
+      labelAr: 'فحص واستلام الآلية',
+      labelEn: 'Vehicle Inspection',
+      group: 'missions',
+      icon: <ClipboardCheck size={16} />,
+    },
+    {
+      id: 'driver-report',
+      labelAr: 'إبلاغ عن عطل',
+      labelEn: 'Report Fault',
+      group: 'support',
+      icon: <Wrench size={16} />,
+    },
+    {
+      id: 'driver-history',
+      labelAr: 'سجل الأنشطة',
+      labelEn: 'Activity History',
+      group: 'support',
+      icon: <FileText size={16} />,
+    },
+  ];
+
   const viewerTabs = MENU_ITEMS.filter((item) => {
     if (!VIEWER_ALLOWED_TABS.includes(item.id)) return false;
     if (customFeaturePermissions && customFeaturePermissions[item.id]) {
@@ -306,9 +409,13 @@ export default function RoleWorkspacePortal({
     ? language === 'ar'
       ? 'فني'
       : 'Tech'
-    : language === 'ar'
-      ? 'مراقب'
-      : 'Viewer';
+    : isDriver
+      ? language === 'ar'
+        ? 'السائق'
+        : 'Driver'
+      : language === 'ar'
+        ? 'مراقب'
+        : 'Viewer';
 
   const compactBadgeText = isTech
     ? techWorkStatus === 'available'
@@ -322,9 +429,17 @@ export default function RoleWorkspacePortal({
         : language === 'ar'
           ? 'استراحة'
           : 'On Break'
-    : language === 'ar'
-      ? 'مراقب جودة'
-      : 'Observer';
+    : isDriver
+      ? driverMetrics.isDrivingNow
+        ? language === 'ar'
+          ? 'على الطريق'
+          : 'On Route'
+        : language === 'ar'
+          ? 'سائق نقل ثقيل'
+          : 'Heavy Driver'
+      : language === 'ar'
+        ? 'مراقب جودة'
+        : 'Observer';
 
   const roleBadgeText = isTech
     ? techWorkStatus === 'available'
@@ -338,24 +453,38 @@ export default function RoleWorkspacePortal({
         : language === 'ar'
           ? 'فني ميكانيك معتمد • في استراحة'
           : 'Certified Technician • On Break'
-    : language === 'ar'
-      ? 'مراقب جودة ونظام • قراءة فقط'
-      : 'Quality Observer • Read-Only';
+    : isDriver
+      ? driverMetrics.isDrivingNow
+        ? language === 'ar'
+          ? 'سائق نقل ثقيل معتمد • رحلة نشطة'
+          : 'Certified Heavy Driver • On Route'
+        : language === 'ar'
+          ? 'سائق نقل ثقيل معتمد • بوابة الميدان'
+          : 'Certified Heavy Driver • Field Portal'
+      : language === 'ar'
+        ? 'مراقب جودة ونظام • قراءة فقط'
+        : 'Quality Observer • Read-Only';
 
   const portalSubtitle = isTech
     ? language === 'ar'
       ? 'بوابة الفني الميداني'
       : 'Technician Portal'
-    : language === 'ar'
-      ? 'بوابة المراقبة والتدقيق'
-      : 'Observer Portal';
+    : isDriver
+      ? language === 'ar'
+        ? 'بوابة السائق الميداني'
+        : 'Driver Field Portal'
+      : language === 'ar'
+        ? 'بوابة المراقبة والتدقيق'
+        : 'Observer Portal';
 
   const avatarFallbackChar = user.name
     ? user.name.startsWith('الفني ')
       ? user.name.substring(6, 7)
       : user.name.startsWith('المراقب ')
         ? user.name.substring(8, 9)
-        : user.name.charAt(0)
+        : user.name.startsWith('السائق ')
+          ? user.name.substring(7, 8)
+          : user.name.charAt(0)
     : 'أ';
 
   const getViewerTabLabel = (id: string) => {
@@ -374,6 +503,16 @@ export default function RoleWorkspacePortal({
       return language === 'ar' ? 'مهام الصيانة وسجل العمل' : 'Tasks & Maint. Log';
     }
     return language === 'ar' ? 'التشخيص وقطع الغيار' : 'Diagnostics & Spares';
+  };
+
+  const getDriverGroupTitle = (group: (typeof DRIVER_GROUP_ORDER)[number]) => {
+    if (group === 'overview') {
+      return language === 'ar' ? 'القيادة والتتبع' : 'Driving & Tracking';
+    }
+    if (group === 'missions') {
+      return language === 'ar' ? 'المشاريع والعهدة' : 'Projects & Custody';
+    }
+    return language === 'ar' ? 'الأعطال والسجل' : 'Faults & History';
   };
 
   const getViewerGroupTitle = (group: (typeof VIEWER_GROUP_ORDER)[number]) => {
@@ -519,6 +658,107 @@ export default function RoleWorkspacePortal({
                           )}
                           {collapsed && !isMobileDrawer && typeof item.badgeCount === 'number' && item.badgeCount > 0 && item.badgeTone === 'rose' && (
                             <span className="absolute top-1.5 end-1.5 w-2 h-2 rounded-full bg-rose-500" />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
+          </>
+        ) : isDriver ? (
+          <>
+            {/* Driver Live Status Summary in Sidebar */}
+            {(!collapsed || isMobileDrawer) && (
+              <div className="p-2.5 rounded-2xl bg-white/80 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800/80 space-y-1.5">
+                <div className="flex items-center justify-between text-[10px] font-black text-slate-500 dark:text-slate-400">
+                  <span>{language === 'ar' ? 'الحالة الميدانية' : 'Field Status'}</span>
+                  <span className={driverMetrics.isDrivingNow ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}>
+                    {driverMetrics.isDrivingNow
+                      ? language === 'ar'
+                        ? 'رحلة نشطة'
+                        : 'On Route'
+                      : language === 'ar'
+                        ? 'متوقف'
+                        : 'Standby'}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2 text-[11px] font-black text-slate-800 dark:text-slate-200">
+                  <span className={`w-2 h-2 rounded-full shrink-0 ${driverMetrics.isDrivingNow ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'}`} />
+                  <span className="truncate">
+                    {driverMetrics.isDrivingNow
+                      ? language === 'ar'
+                        ? 'القيادة جارية على المسار'
+                        : 'Driving on Assigned Route'
+                      : language === 'ar'
+                        ? 'في وضع الاستراحة / التوقف'
+                        : 'Parked / On Break'}
+                  </span>
+                </div>
+              </div>
+            )}
+
+            {DRIVER_GROUP_ORDER.map((group, groupIdx) => {
+              const items = driverSidebarItems.filter((item) => item.group === group);
+              if (items.length === 0) return null;
+
+              return (
+                <div key={group} className="space-y-1">
+                  {!collapsed || isMobileDrawer ? (
+                    <div className="px-2.5 pt-1 pb-0.5 text-[10.5px] font-black tracking-wide text-slate-500 dark:text-slate-400">
+                      <span className="truncate block">{getDriverGroupTitle(group)}</span>
+                    </div>
+                  ) : (
+                    groupIdx > 0 && (
+                      <div className="my-1.5 border-t border-slate-200/80 dark:border-slate-800/70" />
+                    )
+                  )}
+
+                  <div className="space-y-1">
+                    {items.map((item) => {
+                      const isActive =
+                        activeTab === item.id ||
+                        (item.id === 'dashboard' && !driverSidebarItems.some((i) => i.id === activeTab));
+                      const label = language === 'ar' ? item.labelAr : item.labelEn;
+                      return (
+                        <button
+                          key={`${isMobileDrawer ? 'mob' : 'desk'}-${item.id}`}
+                          type="button"
+                          onClick={() => {
+                            setActiveTab(item.id);
+                            if (isMobileDrawer) setMobileSidebarOpen(false);
+                          }}
+                          title={collapsed && !isMobileDrawer ? label : undefined}
+                          className={`relative w-full min-h-[42px] flex items-center gap-2.5 px-2.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                            collapsed && !isMobileDrawer ? 'justify-center' : ''
+                          } ${
+                            isActive
+                              ? 'bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 text-white shadow-sm border border-purple-700/35 font-black'
+                              : 'text-slate-700 dark:text-slate-300 hover:bg-purple-500/10 dark:hover:bg-purple-950/30 hover:text-purple-800 dark:hover:text-purple-300'
+                          }`}
+                        >
+                          <span
+                            className={`shrink-0 ${
+                              isActive ? 'text-purple-200' : 'text-slate-500 dark:text-slate-400'
+                            }`}
+                          >
+                            {item.icon}
+                          </span>
+                          {(!collapsed || isMobileDrawer) && (
+                            <>
+                              <span className="truncate flex-1 text-start">{label}</span>
+                              {typeof item.badgeCount === 'number' && (
+                                <span
+                                  className={`px-1.5 py-0.5 rounded-md text-[10px] font-black tabular-nums shrink-0 ${getBadgeStyle(
+                                    item.badgeTone,
+                                    isActive
+                                  )}`}
+                                >
+                                  {item.badgeCount}
+                                </span>
+                              )}
+                            </>
                           )}
                         </button>
                       );
@@ -828,7 +1068,11 @@ export default function RoleWorkspacePortal({
                         : techWorkStatus === 'busy'
                           ? 'bg-amber-500'
                           : 'bg-rose-500'
-                      : 'bg-indigo-500'
+                      : isDriver
+                        ? driverMetrics.isDrivingNow
+                          ? 'bg-emerald-500'
+                          : 'bg-amber-500'
+                        : 'bg-indigo-500'
                   }`}
                 />
               </div>
@@ -846,10 +1090,18 @@ export default function RoleWorkspacePortal({
                           : techWorkStatus === 'busy'
                             ? 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20'
                             : 'bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/20'
-                        : 'bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/20'
+                        : isDriver
+                          ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20'
+                          : 'bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/20'
                     }`}
                   >
-                    {isTech ? <Wrench size={9} className="shrink-0" /> : <Eye size={9} className="shrink-0" />}
+                    {isTech ? (
+                      <Wrench size={9} className="shrink-0" />
+                    ) : isDriver ? (
+                      <Truck size={9} className="shrink-0" />
+                    ) : (
+                      <Eye size={9} className="shrink-0" />
+                    )}
                     <span className="truncate sm:hidden">{compactBadgeText}</span>
                     <span className="hidden sm:inline truncate">{roleBadgeText}</span>
                   </span>
@@ -861,8 +1113,9 @@ export default function RoleWorkspacePortal({
             <div className="flex items-center gap-1 sm:gap-2 shrink-0">
               {/* Maintenance Alerts Quick Button */}
               <MaintenanceAlertTriangleButton
+                filterDriverVehicle={isDriver}
                 onNavigateToTab={() => {
-                  setActiveTab(isTech ? 'tech-overdue' : 'periodic-maintenance');
+                  setActiveTab(isTech ? 'tech-overdue' : isDriver ? 'driver-history' : 'periodic-maintenance');
                 }}
                 className="h-8.5 sm:h-9 rounded-xl px-2 sm:px-2.5 text-xs font-bold"
               />

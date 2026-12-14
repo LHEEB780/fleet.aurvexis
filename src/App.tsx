@@ -975,7 +975,11 @@ export default function App() {
         'video-tutorials',
         'help-center'
       ];
-      if (standaloneTabs.includes(activeTab) || activeTab.startsWith('tech-')) {
+      if (
+        standaloneTabs.includes(activeTab) ||
+        activeTab.startsWith('tech-') ||
+        (activeTab.startsWith('driver-') && activeTab !== 'driver-handover')
+      ) {
         return;
       }
 
@@ -1072,6 +1076,10 @@ export default function App() {
     if (!isLoggedIn || !currentUser) return;
     const userRole = currentUser.role || 'admin';
     if (activeTab.startsWith('tech-') && userRole !== 'technician') {
+      setActiveTab('dashboard');
+      return;
+    }
+    if (activeTab.startsWith('driver-') && activeTab !== 'driver-handover' && userRole !== 'driver') {
       setActiveTab('dashboard');
       return;
     }
@@ -3390,12 +3398,27 @@ export default function App() {
 
   if (isLoggedIn && currentUser && currentUser.role === 'driver') {
     return (
-      <DriverPortal 
-        user={currentUser} 
-        onLogout={handleLogout} 
-        isDarkMode={isDarkMode} 
+      <RoleWorkspacePortal
+        user={currentUser}
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
         onRoleChange={handleRoleChange}
-      />
+        onLogout={handleLogout}
+        isDarkMode={isDarkMode}
+        toggleDarkMode={toggleDarkMode}
+      >
+        <DriverPortal
+          user={currentUser}
+          onLogout={handleLogout}
+          isDarkMode={isDarkMode}
+          onRoleChange={handleRoleChange}
+          embeddedMode={true}
+          activeTabSection={activeTab}
+          onSelectTabSection={setActiveTab}
+        />
+        {renderOfflineSyncBanner()}
+        {renderMandatorySyncPrompt()}
+      </RoleWorkspacePortal>
     );
   }
 

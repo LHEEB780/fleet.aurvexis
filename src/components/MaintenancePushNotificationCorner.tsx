@@ -308,7 +308,7 @@ export const MaintenanceAlertModal: React.FC<MaintenanceAlertModalProps> = ({
   if (items.length === 0) {
     return createPortal(
       <div 
-        className="fixed inset-0 z-[99999] bg-slate-950/80 backdrop-blur-md overflow-y-auto overscroll-contain p-3 sm:p-4 flex items-center justify-center animate-in fade-in duration-200"
+        className="fixed inset-0 z-[99999] bg-slate-900/40 backdrop-blur-sm overflow-y-auto overscroll-contain p-3 sm:p-4 flex items-center justify-center animate-in fade-in duration-200"
         onClick={onClose}
         dir={dir}
       >
@@ -318,17 +318,17 @@ export const MaintenanceAlertModal: React.FC<MaintenanceAlertModalProps> = ({
           exit={{ opacity: 0, scale: 0.95, y: 15 }}
           transition={{ type: 'spring', damping: 26, stiffness: 350 }}
           onClick={(e) => e.stopPropagation()}
-          className="w-full max-w-md my-auto flex flex-col rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl backdrop-blur-2xl border bg-slate-900/98 border-emerald-500/40 shadow-emerald-950/50 text-white"
+          className="w-full max-w-md my-auto flex flex-col rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl border bg-white dark:bg-slate-900 border-emerald-200 dark:border-emerald-500/40 shadow-slate-900/15 text-slate-900 dark:text-white"
         >
           <div className="p-6 text-center space-y-4">
-            <div className="w-14 h-14 mx-auto rounded-2xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center shadow-inner">
+            <div className="w-14 h-14 mx-auto rounded-2xl bg-emerald-50 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30 flex items-center justify-center shadow-inner">
               <CheckCircle2 size={32} />
             </div>
             <div>
-              <h3 className="text-base font-black text-white">
+              <h3 className="text-base font-black text-slate-900 dark:text-white">
                 {language === 'ar' ? 'جميع مواعيد الصيانة الدورية منتظمة ومكتملة' : 'All Periodic Maintenance on Schedule'}
               </h3>
-              <p className="text-xs text-slate-300 leading-relaxed mt-2">
+              <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mt-2">
                 {language === 'ar' 
                   ? 'لا توجد حالياً أي مواعيد صيانة متأخرة أو وشيكة الاستحقاق. كافة المركبات تعمل بكفاءة وفق الخطة الزمنية المعتمدة.'
                   : 'There are no overdue or pending maintenance alerts. All fleet vehicles are fully operational according to schedule.'}
@@ -345,14 +345,14 @@ export const MaintenanceAlertModal: React.FC<MaintenanceAlertModalProps> = ({
                     window.dispatchEvent(new CustomEvent('switch-app-tab', { detail: 'periodic-maintenance' }));
                   }
                 }}
-                className="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 text-white text-xs font-black shadow-md shadow-purple-950/35 border border-purple-700/35 transition-all cursor-pointer"
+                className="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 text-white text-xs font-black shadow-md shadow-purple-950/20 border border-purple-700/35 transition-all cursor-pointer"
               >
                 {language === 'ar' ? 'عرض جدول الصيانة الدورية' : 'View Maintenance Schedule'}
               </button>
               <button
                 type="button"
                 onClick={onClose}
-                className="py-2.5 px-4 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 text-xs font-bold transition-colors cursor-pointer"
+                className="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/20 text-slate-700 dark:text-slate-200 text-xs font-bold transition-colors cursor-pointer"
               >
                 {language === 'ar' ? 'إغلاق' : 'Close'}
               </button>
@@ -469,7 +469,7 @@ export const MaintenanceAlertModal: React.FC<MaintenanceAlertModalProps> = ({
 
   return createPortal(
     <div 
-      className="fixed inset-0 z-[99999] bg-slate-950/80 backdrop-blur-md overflow-y-auto overscroll-contain p-3 sm:p-4 flex items-center justify-center animate-in fade-in duration-200"
+      className="fixed inset-0 z-[99999] bg-slate-900/40 backdrop-blur-sm overflow-y-auto overscroll-contain p-3 sm:p-4 flex items-center justify-center animate-in fade-in duration-200"
       onClick={onClose}
       dir={dir}
     >
@@ -479,17 +479,17 @@ export const MaintenanceAlertModal: React.FC<MaintenanceAlertModalProps> = ({
         exit={{ opacity: 0, scale: 0.95, y: 15 }}
         transition={{ type: 'spring', damping: 26, stiffness: 350 }}
         onClick={(e) => e.stopPropagation()}
-        className={`w-full max-w-lg my-auto max-h-[88vh] flex flex-col rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl backdrop-blur-2xl border transition-all ${
+        className={`w-full max-w-lg my-auto max-h-[88vh] flex flex-col rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl border transition-all bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-slate-900/15 ${
           isOverdue 
-            ? 'bg-slate-900/98 border-rose-500/40 shadow-rose-950/50 text-white' 
-            : 'bg-slate-900/98 border-purple-500/40 shadow-purple-950/50 text-white'
+            ? 'border-rose-200 dark:border-rose-500/40' 
+            : 'border-purple-200 dark:border-purple-500/40'
         }`}
       >
         {/* Top Accent Subtle Bar */}
-        <div className={`h-1 w-full shrink-0 ${isOverdue ? 'bg-rose-500/80' : 'bg-slate-600'}`} />
+        <div className={`h-1.5 w-full shrink-0 ${isOverdue ? 'bg-rose-500' : 'bg-purple-600'}`} />
 
         {/* Header: Title, Counter & Close (pinned at top of modal) */}
-        <div className="shrink-0 px-4 py-3 sm:px-5 sm:py-3.5 border-b border-white/10 flex items-center justify-between gap-3 bg-slate-900/80">
+        <div className="shrink-0 px-4 py-3 sm:px-5 sm:py-3.5 border-b border-slate-200/80 dark:border-white/10 flex items-center justify-between gap-3 bg-slate-50/90 dark:bg-slate-900/80">
           <div className="flex items-center gap-2.5 min-w-0">
             <span className="relative flex h-2.5 w-2.5 shrink-0">
               <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${isOverdue ? 'bg-rose-400' : 'bg-amber-400'}`} />
@@ -497,13 +497,13 @@ export const MaintenanceAlertModal: React.FC<MaintenanceAlertModalProps> = ({
             </span>
             
             <div className="flex items-center gap-2 min-w-0">
-              <h3 className="text-sm font-black text-white truncate">
+              <h3 className="text-sm font-black text-slate-900 dark:text-white truncate">
                 {filterDriverVehicle
                   ? (language === 'ar' ? 'تنبيه صيانة لمركبتك المسندة' : 'Assigned Vehicle Maintenance Alert')
                   : (language === 'ar' ? 'تنبيه موعد صيانة دورية وشيك' : 'Approaching Periodic Maintenance')}
               </h3>
               {items.length > 1 && (
-                <span className="text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-white/10 text-slate-300 shrink-0">
+                <span className="text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-slate-200/80 dark:bg-white/10 text-slate-700 dark:text-slate-300 shrink-0">
                   {currentIndex + 1} / {items.length}
                 </span>
               )}
@@ -513,11 +513,11 @@ export const MaintenanceAlertModal: React.FC<MaintenanceAlertModalProps> = ({
           <div className="flex items-center gap-1.5 shrink-0">
             {/* Carousel prev / next if multiple items */}
             {items.length > 1 && (
-              <div className="flex items-center gap-0.5 bg-black/40 rounded-xl p-0.5 border border-white/10">
+              <div className="flex items-center gap-0.5 bg-white dark:bg-black/40 rounded-xl p-0.5 border border-slate-200 dark:border-white/10">
                 <button
                   type="button"
                   onClick={handlePrev}
-                  className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-white/15 text-slate-300 hover:text-white transition-colors cursor-pointer"
+                  className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-slate-100 dark:hover:bg-white/15 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
                   title={language === 'ar' ? 'التنبيه السابق' : 'Previous'}
                 >
                   {isRtl ? <ChevronRight size={15} /> : <ChevronLeft size={15} />}
@@ -525,7 +525,7 @@ export const MaintenanceAlertModal: React.FC<MaintenanceAlertModalProps> = ({
                 <button
                   type="button"
                   onClick={handleNext}
-                  className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-white/15 text-slate-300 hover:text-white transition-colors cursor-pointer"
+                  className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-slate-100 dark:hover:bg-white/15 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
                   title={language === 'ar' ? 'التنبيه التالي' : 'Next'}
                 >
                   {isRtl ? <ChevronLeft size={15} /> : <ChevronRight size={15} />}
@@ -537,7 +537,7 @@ export const MaintenanceAlertModal: React.FC<MaintenanceAlertModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="w-8 h-8 flex items-center justify-center rounded-xl bg-white/10 hover:bg-rose-500/30 text-slate-300 hover:text-rose-200 transition-colors cursor-pointer"
+              className="w-8 h-8 flex items-center justify-center rounded-xl bg-slate-100 dark:bg-white/10 hover:bg-rose-100 dark:hover:bg-rose-500/30 text-slate-600 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-200 border border-slate-200/80 dark:border-transparent transition-colors cursor-pointer"
               title={language === 'ar' ? 'إغلاق النافذة' : 'Close Window'}
             >
               <X size={16} />
@@ -552,22 +552,22 @@ export const MaintenanceAlertModal: React.FC<MaintenanceAlertModalProps> = ({
             <div className="flex items-center gap-3 min-w-0">
               <div className={`w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center shrink-0 border shadow-inner ${
                 isOverdue 
-                  ? 'bg-rose-500/20 text-rose-400 border-rose-500/30' 
-                  : 'bg-slate-800 text-slate-300 border-slate-700'
+                  ? 'bg-rose-50 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-500/30' 
+                  : 'bg-purple-50 dark:bg-slate-800 text-purple-600 dark:text-slate-300 border-purple-200 dark:border-slate-700'
               }`}>
                 <Truck size={22} />
               </div>
               <div className="min-w-0">
-                <h4 className="text-sm sm:text-base font-black text-white truncate">
+                <h4 className="text-sm sm:text-base font-black text-slate-900 dark:text-white truncate">
                   {currentItem.vehicleName}
                 </h4>
                 <div className="flex items-center gap-2 mt-0.5">
                   {currentItem.plateNumber && (
-                    <span className="text-xs font-mono font-bold px-2 py-0.5 bg-white/10 text-slate-200 rounded-md border border-white/10 tracking-wider">
+                    <span className="text-xs font-mono font-bold px-2 py-0.5 bg-slate-100 dark:bg-white/10 text-slate-800 dark:text-slate-200 rounded-md border border-slate-200 dark:border-white/10 tracking-wider">
                       {currentItem.plateNumber}
                     </span>
                   )}
-                  <span className="text-xs text-slate-400 truncate">
+                  <span className="text-xs text-slate-500 dark:text-slate-400 truncate">
                     {currentItem.vehicleType || (language === 'ar' ? 'مركبة أسطول' : 'Fleet Vehicle')}
                   </span>
                 </div>
@@ -576,7 +576,7 @@ export const MaintenanceAlertModal: React.FC<MaintenanceAlertModalProps> = ({
 
             {/* Status Pill & Read/Unread State Indicator */}
             <div className="flex flex-col items-end gap-1 shrink-0">
-              <div className={`flex items-center gap-1.5 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl text-xs font-black border border-white/15 shadow-sm ${statusBadge.bg}`}>
+              <div className={`flex items-center gap-1.5 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl text-xs font-black border border-transparent shadow-sm ${statusBadge.bg}`}>
                 {statusBadge.icon}
                 <span>{statusBadge.text}</span>
               </div>
@@ -586,8 +586,8 @@ export const MaintenanceAlertModal: React.FC<MaintenanceAlertModalProps> = ({
                   <span>{language === 'ar' ? 'جديد • غير مقروء' : 'New • Unread'}</span>
                 </span>
               ) : (
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full border border-purple-400/40 text-purple-300 bg-purple-950/30 flex items-center gap-1">
-                  <CheckCircle2 size={11} className="text-purple-400" />
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full border border-purple-200 dark:border-purple-400/40 text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-950/30 flex items-center gap-1">
+                  <CheckCircle2 size={11} className="text-purple-600 dark:text-purple-400" />
                   <span>{language === 'ar' ? 'مقروء سابقاً' : 'Viewed'}</span>
                 </span>
               )}
@@ -595,24 +595,24 @@ export const MaintenanceAlertModal: React.FC<MaintenanceAlertModalProps> = ({
           </div>
 
           {/* Maintenance Task Information Box */}
-          <div className="p-3.5 sm:p-4 bg-white/5 rounded-2xl border border-white/10 space-y-2">
+          <div className="p-3.5 sm:p-4 bg-slate-50 dark:bg-white/5 rounded-2xl border border-slate-200/80 dark:border-white/10 space-y-2">
             <div className="flex items-center justify-between gap-2">
               <span className={`text-[10.5px] font-black px-2 py-0.5 rounded-md border ${catBadge.color}`}>
                 {catBadge.label}
               </span>
-              <div className="flex items-center gap-1 text-xs text-slate-300 font-bold">
+              <div className="flex items-center gap-1 text-xs text-slate-600 dark:text-slate-300 font-bold">
                 <Calendar size={13} className="text-slate-400" />
                 <span>{language === 'ar' ? 'الاستحقاق:' : 'Due Date:'}</span>
-                <span className="font-mono text-white font-black">{currentItem.dueDate}</span>
+                <span className="font-mono text-slate-900 dark:text-white font-black">{currentItem.dueDate}</span>
               </div>
             </div>
 
-            <h5 className="text-xs sm:text-sm font-black text-white leading-relaxed pt-0.5">
+            <h5 className="text-xs sm:text-sm font-black text-slate-900 dark:text-white leading-relaxed pt-0.5">
               {currentItem.serviceTitle}
             </h5>
 
             {currentItem.notes && (
-              <p className="text-xs text-slate-300 leading-relaxed border-t border-white/10 pt-2 mt-1">
+              <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-200/80 dark:border-white/10 pt-2 mt-1">
                 {currentItem.notes}
               </p>
             )}
@@ -622,7 +622,7 @@ export const MaintenanceAlertModal: React.FC<MaintenanceAlertModalProps> = ({
           <div className="space-y-2 pt-0.5">
             {/* Primary: Add to Calendar - Full Purple Gradient ("البنفسجي المتدرج كامل زر") */}
             <div className="relative" ref={menuRef}>
-              <div className="flex items-stretch rounded-xl sm:rounded-2xl shadow-lg shadow-purple-950/50 border border-purple-700/40 overflow-hidden bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 transition-all">
+              <div className="flex items-stretch rounded-xl sm:rounded-2xl shadow-lg shadow-purple-900/20 border border-purple-700/40 overflow-hidden bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 transition-all">
                 <button
                   type="button"
                   onClick={handleAddToGoogleCalendar}
@@ -649,9 +649,9 @@ export const MaintenanceAlertModal: React.FC<MaintenanceAlertModalProps> = ({
                     initial={{ opacity: 0, y: 10, scale: 0.96 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 10, scale: 0.96 }}
-                    className="absolute bottom-full mb-2 left-0 right-0 bg-slate-900/98 backdrop-blur-2xl border border-slate-700 rounded-2xl shadow-2xl p-2 z-50 space-y-1"
+                    className="absolute bottom-full mb-2 left-0 right-0 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-xl p-2 z-50 space-y-1"
                   >
-                    <div className="px-3 py-1.5 text-xs font-bold text-slate-400 border-b border-white/10 flex items-center justify-between">
+                    <div className="px-3 py-1.5 text-xs font-bold text-slate-500 dark:text-slate-400 border-b border-slate-100 dark:border-white/10 flex items-center justify-between">
                       <span>{language === 'ar' ? 'اختر تطبيق التقويم:' : 'Select Calendar App:'}</span>
                       <Sparkles size={12} className="text-slate-400" />
                     </div>
@@ -659,10 +659,10 @@ export const MaintenanceAlertModal: React.FC<MaintenanceAlertModalProps> = ({
                     <button
                       type="button"
                       onClick={handleAddToGoogleCalendar}
-                      className="w-full text-right px-3.5 py-2.5 rounded-xl hover:bg-slate-800 text-white flex items-center justify-between text-xs font-bold transition-colors cursor-pointer"
+                      className="w-full text-right px-3.5 py-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-800 dark:text-white flex items-center justify-between text-xs font-bold transition-colors cursor-pointer"
                     >
                       <div className="flex items-center gap-2">
-                        <span className="w-5 h-5 rounded-md bg-slate-800 text-blue-400 flex items-center justify-center text-xs font-bold border border-slate-700">G</span>
+                        <span className="w-5 h-5 rounded-md bg-slate-100 dark:bg-slate-800 text-blue-600 dark:text-blue-400 flex items-center justify-center text-xs font-bold border border-slate-200 dark:border-slate-700">G</span>
                         <span>Google Calendar (مباشر)</span>
                       </div>
                       <ExternalLink size={13} className="text-slate-400" />
@@ -671,10 +671,10 @@ export const MaintenanceAlertModal: React.FC<MaintenanceAlertModalProps> = ({
                     <button
                       type="button"
                       onClick={handleDownloadIcs}
-                      className="w-full text-right px-3.5 py-2.5 rounded-xl hover:bg-slate-800 text-white flex items-center justify-between text-xs font-bold transition-colors cursor-pointer"
+                      className="w-full text-right px-3.5 py-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-800 dark:text-white flex items-center justify-between text-xs font-bold transition-colors cursor-pointer"
                     >
                       <div className="flex items-center gap-2">
-                        <span className="w-5 h-5 rounded-md bg-slate-800 text-emerald-400 flex items-center justify-center text-xs font-bold border border-slate-700">iCal</span>
+                        <span className="w-5 h-5 rounded-md bg-slate-100 dark:bg-slate-800 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xs font-bold border border-slate-200 dark:border-slate-700">iCal</span>
                         <span>Apple Calendar / ملف تقويم (.ics)</span>
                       </div>
                       <Download size={13} className="text-slate-400" />
@@ -683,10 +683,10 @@ export const MaintenanceAlertModal: React.FC<MaintenanceAlertModalProps> = ({
                     <button
                       type="button"
                       onClick={handleAddToOutlook}
-                      className="w-full text-right px-3.5 py-2.5 rounded-xl hover:bg-slate-800 text-white flex items-center justify-between text-xs font-bold transition-colors cursor-pointer"
+                      className="w-full text-right px-3.5 py-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-800 dark:text-white flex items-center justify-between text-xs font-bold transition-colors cursor-pointer"
                     >
                       <div className="flex items-center gap-2">
-                        <span className="w-5 h-5 rounded-md bg-slate-800 text-cyan-400 flex items-center justify-center text-xs font-bold border border-slate-700">O</span>
+                        <span className="w-5 h-5 rounded-md bg-slate-100 dark:bg-slate-800 text-cyan-600 dark:text-cyan-400 flex items-center justify-center text-xs font-bold border border-slate-200 dark:border-slate-700">O</span>
                         <span>Microsoft Outlook Web</span>
                       </div>
                       <ExternalLink size={13} className="text-slate-400" />
@@ -700,9 +700,9 @@ export const MaintenanceAlertModal: React.FC<MaintenanceAlertModalProps> = ({
             <button
               type="button"
               onClick={handleNavigateToService}
-              className="w-full py-2.5 px-4 rounded-xl sm:rounded-2xl bg-slate-800/40 hover:bg-slate-800/80 active:bg-slate-750 border border-slate-700/60 text-slate-300 hover:text-white text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs"
+              className="w-full py-2.5 px-4 rounded-xl sm:rounded-2xl bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800/40 dark:hover:bg-slate-800/80 border border-slate-200 dark:border-slate-700/60 text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs"
             >
-              <Wrench size={14} className="text-slate-400" />
+              <Wrench size={14} className="text-slate-500 dark:text-slate-400" />
               <span>
                 {filterDriverVehicle
                   ? (language === 'ar' ? 'عرض سجل الفحص الميداني والصيانة' : 'View Vehicle Maintenance Record')
@@ -718,9 +718,9 @@ export const MaintenanceAlertModal: React.FC<MaintenanceAlertModalProps> = ({
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: 'auto' }}
                 exit={{ opacity: 0, height: 0 }}
-                className="p-3 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-bold flex items-center gap-2"
+                className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-500/20 border border-emerald-200 dark:border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-xs font-bold flex items-center gap-2"
               >
-                <Check size={16} className="shrink-0 text-emerald-400" />
+                <Check size={16} className="shrink-0 text-emerald-600 dark:text-emerald-400" />
                 <span className="flex-1">{calendarAddedToast}</span>
               </motion.div>
             )}
@@ -728,9 +728,9 @@ export const MaintenanceAlertModal: React.FC<MaintenanceAlertModalProps> = ({
         </div>
 
         {/* Footer Note (pinned at bottom of modal) */}
-        <div className="shrink-0 px-4 py-2.5 sm:px-5 sm:py-3 border-t border-white/10 flex items-center justify-between text-[11px] text-slate-400 font-medium bg-slate-900/90 gap-2 flex-wrap">
-          <span className="flex items-center gap-1.5 text-purple-300 font-bold">
-            <CheckCircle2 size={13} className="text-purple-400 shrink-0" />
+        <div className="shrink-0 px-4 py-2.5 sm:px-5 sm:py-3 border-t border-slate-200/80 dark:border-white/10 flex items-center justify-between text-[11px] text-slate-600 dark:text-slate-400 font-medium bg-slate-50/90 dark:bg-slate-900/90 gap-2 flex-wrap">
+          <span className="flex items-center gap-1.5 text-purple-700 dark:text-purple-300 font-bold">
+            <CheckCircle2 size={13} className="text-purple-600 dark:text-purple-400 shrink-0" />
             <span>
               {language === 'ar' 
                 ? 'الحالات: بنفسجي متدرج (غير مقروء) • إطار بنفسجي (مقروء) • أبيض (لا توجد تنبيهات)' 
@@ -742,7 +742,7 @@ export const MaintenanceAlertModal: React.FC<MaintenanceAlertModalProps> = ({
               <button
                 type="button"
                 onClick={onResetUnread}
-                className="px-2.5 py-1 bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white rounded-lg transition-colors cursor-pointer text-[10.5px] font-bold border border-white/10"
+                className="px-2.5 py-1 bg-white hover:bg-slate-100 dark:bg-white/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white rounded-lg transition-colors cursor-pointer text-[10.5px] font-bold border border-slate-200 dark:border-white/10"
                 title={language === 'ar' ? 'إعادة ضبط التنبيهات كغير مقروءة لاختبار الزر المتدرج' : 'Reset alerts as unread to test gradient state'}
               >
                 {language === 'ar' ? 'تعيين كغير مقروء' : 'Mark as Unread'}
@@ -751,7 +751,7 @@ export const MaintenanceAlertModal: React.FC<MaintenanceAlertModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="px-3 py-1 bg-purple-600/30 hover:bg-purple-600/50 text-purple-200 border border-purple-500/30 rounded-lg transition-colors cursor-pointer font-bold text-xs"
+              className="px-3 py-1 bg-purple-100 hover:bg-purple-200/80 dark:bg-purple-600/30 dark:hover:bg-purple-600/50 text-purple-800 dark:text-purple-200 border border-purple-200 dark:border-purple-500/30 rounded-lg transition-colors cursor-pointer font-bold text-xs"
             >
               {language === 'ar' ? 'إغلاق' : 'Close'}
             </button>

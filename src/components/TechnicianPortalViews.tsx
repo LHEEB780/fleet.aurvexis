@@ -77,6 +77,47 @@ export interface ToolAuditItem {
   checked: boolean;
 }
 
+const VehicleThumbnail: React.FC<{ vehicle?: Vehicle; size?: 'sm' | 'md' }> = ({ vehicle, size = 'md' }) => {
+  const [imgError, setImgError] = useState(false);
+
+  const getVehicleThumbUrl = () => {
+    if (!vehicle) {
+      return 'https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&q=80&w=300';
+    }
+    if (vehicle.image) return vehicle.image;
+    const descriptor = `${vehicle.name || ''} ${vehicle.type || ''}`.toLowerCase();
+    if (descriptor.includes('حفار') || descriptor.includes('رافعة') || descriptor.includes('معدة') || descriptor.includes('komatsu') || descriptor.includes('cat')) {
+      return 'https://images.unsplash.com/photo-1578575437130-527eed3abbec?auto=format&fit=crop&q=80&w=300';
+    }
+    if (descriptor.includes('حافلة') || descriptor.includes('bus')) {
+      return 'https://images.unsplash.com/photo-1570125909232-eb263c188f7e?auto=format&fit=crop&q=80&w=300';
+    }
+    if (descriptor.includes('شاحنة') || descriptor.includes('truck') || descriptor.includes('مرسيدس')) {
+      return 'https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&q=80&w=300';
+    }
+    return 'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&q=80&w=300';
+  };
+
+  const src = getVehicleThumbUrl();
+  const boxClass = size === 'sm' ? 'w-9 h-9 rounded-xl' : 'w-11 h-11 rounded-xl';
+
+  return (
+    <div className={`${boxClass} bg-emerald-50 dark:bg-emerald-950/40 border border-slate-200/80 dark:border-slate-700/80 flex items-center justify-center shrink-0 overflow-hidden shadow-2xs`}>
+      {!imgError && src ? (
+        <img
+          src={src}
+          alt={vehicle?.name || 'Vehicle'}
+          className="w-full h-full object-cover"
+          referrerPolicy="no-referrer"
+          onError={() => setImgError(true)}
+        />
+      ) : (
+        <Truck size={size === 'sm' ? 15 : 18} className="text-emerald-600 dark:text-emerald-400" />
+      )}
+    </div>
+  );
+};
+
 interface TechnicianPortalViewsProps {
   activeSection: string;
   onNavigateToSection: (section: string) => void;
@@ -219,6 +260,8 @@ export default function TechnicianPortalViews({
   const [inProgressPriorityFilter, setInProgressPriorityFilter] = useState<'all' | 'high' | 'medium' | 'low'>('all');
   const [completedSearchQuery, setCompletedSearchQuery] = useState('');
   const [completedCategoryFilter, setCompletedCategoryFilter] = useState<string>('all');
+  const [completedDateFrom, setCompletedDateFrom] = useState('');
+  const [completedDateTo, setCompletedDateTo] = useState('');
   const [partsSearchTerm, setPartsSearchTerm] = useState('');
   const [partsCategoryFilter, setPartsCategoryFilter] = useState<string>('all');
   const [targetOrderForPartId, setTargetOrderForPartId] = useState<string>('');
@@ -469,19 +512,34 @@ export default function TechnicianPortalViews({
   }, [techOrders, inProgressStatusFilter, inProgressPriorityFilter]);
 
   // Filtered Completed Archive
+  const hasCompletedFilters = Boolean(
+    completedSearchQuery.trim() ||
+    completedCategoryFilter !== 'all' ||
+    completedDateFrom ||
+    completedDateTo
+  );
+
   const filteredCompletedOrders = useMemo(() => {
     return myCompletedOrders.filter((o) => {
       if (completedCategoryFilter !== 'all' && o.category !== completedCategoryFilter) return false;
+      if (completedDateFrom || completedDateTo) {
+        const rawDate = o.lastUpdate || o.date || '';
+        const normalizedMatch = rawDate.match(/^\d{4}-\d{2}-\d{2}/);
+        const orderDate = normalizedMatch ? normalizedMatch[0] : (o.date || '').slice(0, 10);
+        if (!orderDate) return false;
+        if (completedDateFrom && orderDate < completedDateFrom) return false;
+        if (completedDateTo && orderDate > completedDateTo) return false;
+      }
       if (completedSearchQuery.trim()) {
         const q = completedSearchQuery.toLowerCase();
         const vehicle = vehicles.find((v) => v.id === o.vehicleId);
         const matchOrder = o.orderNumber.toLowerCase().includes(q) || o.description.toLowerCase().includes(q) || (o.techNotes || '').toLowerCase().includes(q);
         const matchVeh = vehicle ? vehicle.name.toLowerCase().includes(q) || vehicle.plateNumber.toLowerCase().includes(q) : false;
-        return matchOrder || matchVeh;
+        if (!matchOrder && !matchVeh) return false;
       }
       return true;
     });
-  }, [myCompletedOrders, completedCategoryFilter, completedSearchQuery, vehicles]);
+  }, [myCompletedOrders, completedCategoryFilter, completedDateFrom, completedDateTo, completedSearchQuery, vehicles]);
 
   const totalCompletedSeconds = useMemo(
     () => myCompletedOrders.reduce((sum, o) => sum + (o.actualWorkTime || 0), 0),
@@ -666,8 +724,8 @@ export default function TechnicianPortalViews({
 
                     <div className="flex flex-wrap gap-2 items-center pt-1">
                       {vehicle && (
-                        <div className="flex items-center gap-1.5 text-[10px] text-slate-500 dark:text-slate-400 font-bold bg-slate-50 dark:bg-slate-900/60 px-2 py-1 rounded-lg border border-slate-100 dark:border-slate-800">
-                          <Truck size={11} className="text-slate-400 shrink-0" />
+                        <div className="flex items-center gap-2 text-[10px] text-slate-500 dark:text-slate-400 font-bold bg-slate-50 dark:bg-slate-900/60 px-2 py-1 rounded-xl border border-slate-100 dark:border-slate-800">
+                          <VehicleThumbnail vehicle={vehicle} size="sm" />
                           <span className="text-slate-700 dark:text-slate-200">{vehicle.name}</span>
                         </div>
                       )}
@@ -1103,13 +1161,7 @@ export default function TechnicianPortalViews({
               className="flex items-center justify-between gap-3 p-3 bg-slate-50 dark:bg-slate-950 hover:bg-emerald-50/40 dark:hover:bg-emerald-950/25 transition-all cursor-pointer select-none"
             >
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-11 h-11 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-100 dark:border-emerald-900/30 flex items-center justify-center shrink-0 overflow-hidden">
-                  {vehicle.image ? (
-                    <img src={vehicle.image} alt={vehicle.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
-                  ) : (
-                    <Truck size={18} className="text-emerald-500" />
-                  )}
-                </div>
+                <VehicleThumbnail vehicle={vehicle} size="md" />
                 <div className="space-y-0.5 min-w-0">
                   <span className="text-[10px] font-bold text-slate-400 block leading-none">
                     {isAr ? 'المركبة المكلفة:' : 'Assigned Vehicle:'}
@@ -1952,8 +2004,8 @@ export default function TechnicianPortalViews({
 
                             {vehicle && (
                               <div className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-100 dark:border-slate-800">
-                                <div className="flex items-center gap-2 min-w-0">
-                                  <Truck size={15} className="text-rose-500 shrink-0" />
+                                <div className="flex items-center gap-2.5 min-w-0">
+                                  <VehicleThumbnail vehicle={vehicle} size="sm" />
                                   <span className="text-xs font-black text-slate-800 dark:text-slate-200 truncate">{vehicle.name}</span>
                                 </div>
                                 <span className="text-[10.5px] font-mono font-black text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900 px-2 py-0.5 rounded border border-slate-200 dark:border-slate-800">
@@ -2074,7 +2126,13 @@ export default function TechnicianPortalViews({
                 </div>
               </div>
               <span className="px-3 py-1.5 rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-xs font-black tabular-nums self-start sm:self-auto">
-                {isAr ? `${myCompletedOrders.length} صيانة منجزة` : `${myCompletedOrders.length} Completed`}
+                {hasCompletedFilters
+                  ? isAr
+                    ? `${filteredCompletedOrders.length} من ${myCompletedOrders.length} صيانة`
+                    : `${filteredCompletedOrders.length} of ${myCompletedOrders.length} Completed`
+                  : isAr
+                    ? `${myCompletedOrders.length} صيانة منجزة`
+                    : `${myCompletedOrders.length} Completed`}
               </span>
             </div>
 
@@ -2117,7 +2175,7 @@ export default function TechnicianPortalViews({
                 />
               </div>
 
-              <div className="flex items-center gap-1 overflow-x-auto bg-slate-100 dark:bg-slate-950 p-1 rounded-xl border border-slate-200/70 dark:border-slate-800">
+              <div className="flex flex-wrap items-center gap-1 bg-slate-100 dark:bg-slate-950 p-1 rounded-xl border border-slate-200/70 dark:border-slate-800">
                 {[
                   { id: 'all', ar: 'الكل', en: 'All' },
                   { id: 'mechanical', ar: 'ميكانيك', en: 'Mechanical' },
@@ -2140,17 +2198,79 @@ export default function TechnicianPortalViews({
                 ))}
               </div>
             </div>
+
+            {/* Date Range Filter */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:items-center gap-2.5 pt-2 border-t border-slate-100 dark:border-slate-800/80">
+              <div className="flex items-center gap-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 flex-1">
+                <Calendar size={14} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
+                <label className="text-[11px] font-black text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                  {isAr ? 'من تاريخ' : 'From'}
+                </label>
+                <input
+                  type="date"
+                  value={completedDateFrom}
+                  max={completedDateTo || undefined}
+                  onChange={(e) => setCompletedDateFrom(e.target.value)}
+                  className="w-full bg-transparent text-xs font-bold text-slate-800 dark:text-slate-100 outline-none tabular-nums"
+                />
+              </div>
+
+              <div className="flex items-center gap-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 flex-1">
+                <Calendar size={14} className="text-purple-600 dark:text-purple-400 shrink-0" />
+                <label className="text-[11px] font-black text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                  {isAr ? 'إلى تاريخ' : 'To'}
+                </label>
+                <input
+                  type="date"
+                  value={completedDateTo}
+                  min={completedDateFrom || undefined}
+                  onChange={(e) => setCompletedDateTo(e.target.value)}
+                  className="w-full bg-transparent text-xs font-bold text-slate-800 dark:text-slate-100 outline-none tabular-nums"
+                />
+              </div>
+
+              {(completedDateFrom || completedDateTo) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCompletedDateFrom('');
+                    setCompletedDateTo('');
+                  }}
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-500/15 text-[11px] font-black transition-all cursor-pointer sm:col-span-2 lg:col-span-1 shrink-0"
+                >
+                  <X size={13} />
+                  <span>{isAr ? 'مسح التاريخ' : 'Clear Dates'}</span>
+                </button>
+              )}
+            </div>
           </div>
 
           {filteredCompletedOrders.length === 0 ? (
-            <div className="bg-white dark:bg-slate-900 p-10 rounded-3xl text-center border border-dashed border-slate-200 dark:border-slate-800 space-y-2">
+            <div className="bg-white dark:bg-slate-900 p-10 rounded-3xl text-center border border-dashed border-slate-200 dark:border-slate-800 space-y-3">
               <Info size={28} className="text-slate-400 mx-auto" />
               <h3 className="text-xs font-black text-slate-800 dark:text-slate-200">
                 {isAr ? 'لا توجد سجلات مطابقة لبحثك' : 'No completed logs match your query'}
               </h3>
               <p className="text-[11px] text-slate-400">
-                {isAr ? 'جرب تغيير كلمات البحث أو تصنيف الصيانة.' : 'Try adjusting your search or category filter.'}
+                {isAr
+                  ? 'جرب تغيير كلمات البحث أو تصنيف الصيانة أو نطاق التاريخ.'
+                  : 'Try adjusting your search, category filter, or date range.'}
               </p>
+              {hasCompletedFilters && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCompletedSearchQuery('');
+                    setCompletedCategoryFilter('all');
+                    setCompletedDateFrom('');
+                    setCompletedDateTo('');
+                  }}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-[11px] font-black hover:bg-slate-200 dark:hover:bg-slate-700 transition-all cursor-pointer"
+                >
+                  <RotateCcw size={13} />
+                  <span>{isAr ? 'إعادة ضبط الفلاتر' : 'Reset Filters'}</span>
+                </button>
+              )}
             </div>
           ) : (
             <div className="space-y-3">
@@ -2192,12 +2312,21 @@ export default function TechnicianPortalViews({
 
                       <h4 className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100">{order.description}</h4>
 
-                      <div className="flex items-center justify-between gap-2 flex-wrap text-[11px] text-slate-500 font-bold">
-                        <span className="flex items-center gap-1.5">
-                          <Truck size={13} className="text-emerald-600 shrink-0" />
-                          <span>{vehicle ? `${vehicle.name} (${vehicle.plateNumber})` : `#${order.vehicleId}`}</span>
-                        </span>
-                        <div className="flex items-center gap-2">
+                      <div className="flex items-center justify-between gap-2.5 flex-wrap text-[11px] text-slate-500 font-bold pt-1">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <VehicleThumbnail vehicle={vehicle} size="md" />
+                          <div className="min-w-0">
+                            <span className="block text-xs font-black text-slate-800 dark:text-slate-200 truncate">
+                              {vehicle ? vehicle.name : `#${order.vehicleId}`}
+                            </span>
+                            {vehicle?.plateNumber && (
+                              <span className="inline-block text-[10px] font-mono font-bold text-slate-500 dark:text-slate-400">
+                                {vehicle.plateNumber}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
                           {elapsed > 0 && (
                             <span className="flex items-center gap-1 text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 px-2 py-0.5 rounded font-mono tabular-nums text-[10px]">
                               <Clock size={10} />
