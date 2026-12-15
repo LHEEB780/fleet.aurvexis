@@ -159,7 +159,7 @@ export function getPartImage(item: InventoryItem): string {
 }
 
 // Default enriched inventory items
-const initialInventoryItems: InventoryItem[] = [
+export const initialInventoryItems: InventoryItem[] = [
   {
     id: 'i1',
     name: 'فلتر زيت تويوتا هايلوكس الأصلي',
@@ -765,6 +765,7 @@ export default function Inventory({ user }: InventoryProps) {
   // Persist inventory state safely without crashing React
   useEffect(() => {
     safeSetItem('fleet_inventory_v2', JSON.stringify(items));
+    window.dispatchEvent(new CustomEvent('inventory-updated'));
   }, [items]);
 
   useEffect(() => {

@@ -45,6 +45,7 @@ import { SignaturePad } from './SignaturePad';
 import CameraCapture from './CameraCapture';
 import SmartDiagnostic from './SmartDiagnostic';
 import VoiceNoteField from './VoiceNoteField';
+import { getPartImage } from './Inventory';
 import { safeSetItem } from '../utils/storage';
 
 export interface CatalogResult {
@@ -116,6 +117,80 @@ const VehicleThumbnail: React.FC<{ vehicle?: Vehicle; size?: 'sm' | 'md' }> = ({
       )}
     </div>
   );
+};
+
+const PartThumbnail: React.FC<{ item: InventoryItem }> = ({ item }) => {
+  const [imgError, setImgError] = useState(false);
+  const src = getPartImage(item);
+
+  return (
+    <div className="w-14 h-14 rounded-2xl bg-purple-50 dark:bg-purple-950/30 border border-slate-200/80 dark:border-slate-700/80 flex items-center justify-center shrink-0 overflow-hidden shadow-2xs">
+      {!imgError && src ? (
+        <img
+          src={src}
+          alt={item.name}
+          className="w-full h-full object-cover"
+          referrerPolicy="no-referrer"
+          onError={() => setImgError(true)}
+        />
+      ) : (
+        <Package size={20} className="text-purple-600 dark:text-purple-400" />
+      )}
+    </div>
+  );
+};
+
+const normalizeArabicText = (val: string) =>
+  val
+    .toLowerCase()
+    .replace(/[\u064B-\u065F\u0670]/g, '')
+    .replace(/[أإآ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/ة/g, 'ه')
+    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+const GENERIC_VEHICLE_TOKENS = new Set([
+  'شاحنه', 'شاحنات', 'مركبه', 'مركبات', 'سياره', 'سيارات', 'بيك', 'اب',
+  'جميع', 'الكل', 'الاسطول', 'الخفيف', 'الثقيل', 'الثقيله', 'خفيفه',
+  'معده', 'معدات', 'هندسيه', 'نقل', 'جماعي', 'ديزل', 'بنزين', 'اصلي',
+  'الاصلي', 'بريميوم', 'مع', 'في', 'من', 'و', 'mp4', 'fh4', 'fm', 'all',
+]);
+
+const isPartCompatibleWithVehicle = (item: InventoryItem, vehicle: Vehicle): boolean => {
+  const vehNorm = normalizeArabicText(vehicle.name || '');
+  if (!vehNorm) return false;
+
+  const vehTokens = vehNorm
+    .split(' ')
+    .filter((t) => t.length >= 3 && !GENERIC_VEHICLE_TOKENS.has(t));
+
+  const targets = item.compatibleVehicles || [];
+  if (targets.length === 0) {
+    const itemNameNorm = normalizeArabicText(item.name || '');
+    return vehTokens.some((t) => itemNameNorm.includes(t));
+  }
+
+  return targets.some((target) => {
+    const tNorm = normalizeArabicText(target);
+    if (!tNorm) return false;
+    if (
+      tNorm.includes('جميع مركبات') ||
+      tNorm.includes('كافه المركبات') ||
+      tNorm.includes('all vehicles')
+    ) {
+      return true;
+    }
+    if (tNorm.includes(vehNorm) || vehNorm.includes(tNorm)) return true;
+
+    const targetTokens = tNorm
+      .split(' ')
+      .filter((t) => t.length >= 3 && !GENERIC_VEHICLE_TOKENS.has(t));
+    return vehTokens.some((vt) =>
+      targetTokens.some((tt) => tt === vt || tt.includes(vt) || vt.includes(tt))
+    );
+  });
 };
 
 interface TechnicianPortalViewsProps {
@@ -264,12 +339,14 @@ export default function TechnicianPortalViews({
   const [completedDateTo, setCompletedDateTo] = useState('');
   const [partsSearchTerm, setPartsSearchTerm] = useState('');
   const [partsCategoryFilter, setPartsCategoryFilter] = useState<string>('all');
+  const [partsVehicleScope, setPartsVehicleScope] = useState<'tech-vehicles' | 'selected-order'>('tech-vehicles');
   const [targetOrderForPartId, setTargetOrderForPartId] = useState<string>('');
   const [supplyQuantities, setSupplyQuantities] = useState<Record<string, number>>({});
 
   // Normalize active section fallback
   const validSections = [
     'dashboard',
+    'tech-daily-tasks',
     'tech-in-progress',
     'tech-overdue',
     'tech-completed',
@@ -546,9 +623,45 @@ export default function TechnicianPortalViews({
     [myCompletedOrders]
   );
 
+  // Vehicles assigned to the technician's account
+  const techAssignedVehicles = useMemo(() => {
+    const sourceOrders =
+      techOrders.length > 0
+        ? techOrders
+        : orders.filter(
+            (o) => o.technicianId === '201' || o.technicianId === user.id || o.technicianId === 'u2'
+          );
+    const vehicleIds = Array.from(new Set(sourceOrders.map((o) => o.vehicleId).filter(Boolean)));
+    return vehicleIds
+      .map((id) => vehicles.find((v) => v.id === id))
+      .filter((v): v is Vehicle => Boolean(v));
+  }, [techOrders, orders, user.id, vehicles]);
+
+  const activeOrderForParts = useMemo(
+    () => techOrders.find((o) => o.id === (targetOrderForPartId || techOrders[0]?.id)) || null,
+    [techOrders, targetOrderForPartId]
+  );
+
+  const selectedOrderVehicle = useMemo(
+    () => (activeOrderForParts ? vehicles.find((v) => v.id === activeOrderForParts.vehicleId) || null : null),
+    [activeOrderForParts, vehicles]
+  );
+
+  const vehicleScopedInventory = useMemo(() => {
+    if (partsVehicleScope === 'selected-order' && selectedOrderVehicle) {
+      return inventory.filter((item) => isPartCompatibleWithVehicle(item, selectedOrderVehicle));
+    }
+    if (techAssignedVehicles.length > 0) {
+      return inventory.filter((item) =>
+        techAssignedVehicles.some((veh) => isPartCompatibleWithVehicle(item, veh))
+      );
+    }
+    return inventory;
+  }, [inventory, partsVehicleScope, selectedOrderVehicle, techAssignedVehicles]);
+
   // Filtered Inventory for tech-parts
   const filteredInventory = useMemo(() => {
-    return inventory.filter((item) => {
+    return vehicleScopedInventory.filter((item) => {
       if (partsCategoryFilter !== 'all' && item.category !== partsCategoryFilter) return false;
       if (partsSearchTerm.trim()) {
         const q = partsSearchTerm.toLowerCase();
@@ -560,11 +673,11 @@ export default function TechnicianPortalViews({
       }
       return true;
     });
-  }, [inventory, partsCategoryFilter, partsSearchTerm]);
+  }, [vehicleScopedInventory, partsCategoryFilter, partsSearchTerm]);
 
   const inventoryCategories = useMemo(
-    () => Array.from(new Set(inventory.map((i) => i.category))),
-    [inventory]
+    () => Array.from(new Set(vehicleScopedInventory.map((i) => i.category))),
+    [vehicleScopedInventory]
   );
 
   // Reusable Quick Daily To-Do List renderer (used in dashboard overview & in-progress)
@@ -1744,7 +1857,56 @@ export default function TechnicianPortalViews({
           {/* Overview Main Grid */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
             <div className="lg:col-span-2 space-y-5">
-              {renderQuickDailyTodoCard()}
+              {(() => {
+                const completedToday = todayTasks.filter((o) => o.status === 'completed').length;
+                const totalToday = todayTasks.length;
+                const remainingCount = totalToday - completedToday;
+                const progressPct = totalToday > 0 ? Math.round((completedToday / totalToday) * 100) : 100;
+
+                return (
+                  <div className="bg-white dark:bg-slate-900 p-5 rounded-3xl border border-slate-200/70 dark:border-slate-800 shadow-soft space-y-4">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div className="flex items-center gap-3">
+                        <div className="w-11 h-11 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                          <ClipboardList size={20} />
+                        </div>
+                        <div>
+                          <h3 className="text-sm font-black text-slate-900 dark:text-white">
+                            {isAr ? 'قائمة المهام اليومية السريعة' : 'Quick Daily Tasks'}
+                          </h3>
+                          <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                            {isAr
+                              ? `تم إنجاز ${completedToday} من أصل ${totalToday} مهام اليوم (${progressPct}%)`
+                              : `${completedToday} of ${totalToday} daily tasks completed (${progressPct}%)`}
+                          </p>
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => onNavigateToSection('tech-daily-tasks')}
+                        className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 text-white text-xs font-black cursor-pointer transition-all whitespace-nowrap shrink-0 self-start sm:self-center"
+                      >
+                        <ClipboardList size={14} />
+                        <span>{isAr ? 'فتح قائمة المهام السريعة' : 'Open Quick Daily Tasks'}</span>
+                      </button>
+                    </div>
+
+                    <div className="space-y-2">
+                      <div className="w-full h-2.5 bg-slate-100 dark:bg-slate-950 rounded-full overflow-hidden border border-slate-200/50 dark:border-slate-800">
+                        <div
+                          className="h-full rounded-full transition-all duration-500 bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-400"
+                          style={{ width: `${progressPct}%` }}
+                        />
+                      </div>
+                      <div className="flex items-center justify-between text-[11px] font-bold text-slate-500 dark:text-slate-400 tabular-nums">
+                        <span>{isAr ? `المتبقي للعمل: ${remainingCount}` : `Remaining: ${remainingCount}`}</span>
+                        <span className="text-emerald-600 dark:text-emerald-400 font-black">{progressPct}%</span>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()}
             </div>
 
             <div className="space-y-5">
@@ -1814,6 +1976,15 @@ export default function TechnicianPortalViews({
               </div>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* ===================================================================== */}
+      {/* VIEW 1B: QUICK DAILY TASKS (tech-daily-tasks)                         */}
+      {/* ===================================================================== */}
+      {currentSection === 'tech-daily-tasks' && (
+        <div className="space-y-5">
+          {renderQuickDailyTodoCard()}
         </div>
       )}
 
@@ -2438,16 +2609,14 @@ export default function TechnicianPortalViews({
       {/* ===================================================================== */}
       {currentSection === 'tech-diagnostic' && (
         <div className="space-y-6">
-          <div className="bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-3xl border border-slate-200/70 dark:border-slate-800 shadow-soft">
-            <SmartDiagnostic
-              vehicles={vehicles}
-              technicians={technicians}
-              inventory={inventory}
-              workshops={workshopsList}
-              onAddOrder={handleSmartDiagnosticOrder}
-              onCancel={() => onNavigateToSection('tech-in-progress')}
-            />
-          </div>
+          <SmartDiagnostic
+            vehicles={vehicles}
+            technicians={technicians}
+            inventory={inventory}
+            workshops={workshopsList}
+            onAddOrder={handleSmartDiagnosticOrder}
+            onCancel={() => onNavigateToSection('tech-in-progress')}
+          />
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
             {/* AI Catalog Advisor */}
@@ -2691,6 +2860,57 @@ export default function TechnicianPortalViews({
                 )}
               </div>
 
+              {/* Vehicle Scope & Compatibility Filter */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3 rounded-2xl bg-purple-50/60 dark:bg-purple-950/20 border border-purple-200/60 dark:border-purple-900/40">
+                <div className="min-w-0 space-y-0.5">
+                  <span className="text-[11px] font-black text-purple-900 dark:text-purple-200 block">
+                    {isAr ? 'القطع المرتبطة بمركبات حسابك:' : 'Parts filtered for your assigned vehicles:'}
+                  </span>
+                  <p className="text-[10.5px] font-bold text-slate-600 dark:text-slate-400 truncate">
+                    {partsVehicleScope === 'selected-order' && selectedOrderVehicle
+                      ? selectedOrderVehicle.name
+                      : techAssignedVehicles.length > 0
+                        ? techAssignedVehicles.map((v) => v.name).join(' · ')
+                        : isAr
+                          ? 'لا توجد مركبات مسندة حالياً'
+                          : 'No assigned vehicles'}
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-1 bg-white dark:bg-slate-900 p-1 rounded-xl border border-purple-200/60 dark:border-slate-800 shrink-0 self-start sm:self-center">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPartsVehicleScope('tech-vehicles');
+                      setPartsCategoryFilter('all');
+                    }}
+                    className={`px-2.5 py-1.5 rounded-lg text-[10.5px] font-black transition-all cursor-pointer whitespace-nowrap ${
+                      partsVehicleScope === 'tech-vehicles'
+                        ? 'bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 text-white'
+                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+                    }`}
+                  >
+                    {isAr ? `مركبات حسابي (${techAssignedVehicles.length})` : `My Vehicles (${techAssignedVehicles.length})`}
+                  </button>
+                  {selectedOrderVehicle && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPartsVehicleScope('selected-order');
+                        setPartsCategoryFilter('all');
+                      }}
+                      className={`px-2.5 py-1.5 rounded-lg text-[10.5px] font-black transition-all cursor-pointer whitespace-nowrap ${
+                        partsVehicleScope === 'selected-order'
+                          ? 'bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 text-white'
+                          : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+                      }`}
+                    >
+                      {isAr ? 'مركبة الأمر المختار' : 'Order Vehicle'}
+                    </button>
+                  )}
+                </div>
+              </div>
+
               {/* Search & Category Filter */}
               <div className="flex flex-col sm:flex-row gap-2.5">
                 <div className="relative flex-1">
@@ -2718,10 +2938,10 @@ export default function TechnicianPortalViews({
               </div>
 
               {/* Parts List */}
-              <div className="divide-y divide-slate-100 dark:divide-slate-800 max-h-[520px] overflow-y-auto pr-1">
+              <div className="divide-y divide-slate-100 dark:divide-slate-800 max-h-[560px] overflow-y-auto">
                 {filteredInventory.length === 0 ? (
                   <div className="py-10 text-center text-xs text-slate-400 font-bold">
-                    {isAr ? 'لا توجد قطع مطابقة لبحثك' : 'No matching spare parts found'}
+                    {isAr ? 'لا توجد قطع متوافقة مع المركبات المحددة أو بحثك' : 'No matching vehicle parts found'}
                   </div>
                 ) : (
                   filteredInventory.map((item) => {
@@ -2729,32 +2949,53 @@ export default function TechnicianPortalViews({
                     const isLow = item.quantity > 0 && item.quantity <= item.minQuantity;
                     const activeOrderId = targetOrderForPartId || techOrders[0]?.id || '';
                     const qtyReq = supplyQuantities[item.id] || 1;
+                    const matchedVehicles = techAssignedVehicles.filter((v) =>
+                      isPartCompatibleWithVehicle(item, v)
+                    );
 
                     return (
-                      <div key={item.id} className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div className="space-y-1 min-w-0 flex-1">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <span className="text-xs font-black text-slate-900 dark:text-white">{item.name}</span>
-                            <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500">
-                              {item.partNumber}
-                            </span>
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-purple-500/10 text-purple-700 dark:text-purple-300">
-                              {item.category}
-                            </span>
-                          </div>
-                          <div className="flex items-center gap-3 text-[11px] font-bold">
-                            <span className={`tabular-nums ${isOut ? 'text-rose-600' : isLow ? 'text-amber-600' : 'text-emerald-600 dark:text-emerald-400'}`}>
-                              {isAr ? `الرصيد المتاح: ${item.quantity}` : `Available: ${item.quantity}`}
-                            </span>
-                            {item.shelfLocation && (
-                              <span className="text-slate-400">
-                                {isAr ? `الموقع: ${item.shelfLocation}` : `Loc: ${item.shelfLocation}`}
+                      <div key={item.id} className="py-3.5 flex flex-col gap-3 min-w-0">
+                        <div className="flex items-start gap-3 min-w-0">
+                          <PartThumbnail item={item} />
+
+                          <div className="space-y-1 min-w-0 flex-1">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span className="text-xs font-black text-slate-900 dark:text-white leading-snug break-words">
+                                {item.name}
                               </span>
+                              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500">
+                                {item.partNumber}
+                              </span>
+                              <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-purple-500/10 text-purple-700 dark:text-purple-300">
+                                {item.category}
+                              </span>
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-bold">
+                              <span className={`tabular-nums ${isOut ? 'text-rose-600' : isLow ? 'text-amber-600' : 'text-emerald-600 dark:text-emerald-400'}`}>
+                                {isAr ? `الرصيد المتاح: ${item.quantity}` : `Available: ${item.quantity}`}
+                              </span>
+                              {item.shelfLocation && (
+                                <span className="text-slate-400">
+                                  {isAr ? `الموقع: ${item.shelfLocation}` : `Loc: ${item.shelfLocation}`}
+                                </span>
+                              )}
+                            </div>
+
+                            {matchedVehicles.length > 0 && (
+                              <div className="flex items-center gap-1.5 text-[10.5px] font-bold text-indigo-700 dark:text-indigo-300">
+                                <Truck size={11} className="shrink-0" />
+                                <span className="truncate">
+                                  {isAr
+                                    ? `متوافق مع: ${matchedVehicles.map((v) => v.name).join('، ')}`
+                                    : `Fits: ${matchedVehicles.map((v) => v.name).join(', ')}`}
+                                </span>
+                              </div>
                             )}
                           </div>
                         </div>
 
-                        <div className="flex items-center gap-2 shrink-0">
+                        <div className="flex flex-wrap items-center gap-2 sm:justify-end">
                           {!isOut && activeOrderId ? (
                             <button
                               type="button"

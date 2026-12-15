@@ -58,9 +58,9 @@ import { motion, AnimatePresence } from 'motion/react';
 import { 
   vehicles as staticVehicles, 
   maintenanceOrders as staticOrders, 
-  technicians as staticTechnicians,
-  inventory as staticInventory
+  technicians as staticTechnicians
 } from '../data';
+import { initialInventoryItems } from './Inventory';
 import { User, MaintenanceOrder, Vehicle, Technician, InventoryItem } from '../types';
 import { useLanguage } from '../services/LanguageContext';
 import { FleetMap } from './FleetMap';
@@ -1813,8 +1813,48 @@ export default function Dashboard({ user, activeTechSection = 'dashboard', onNav
 
   const [inventory, setInventory] = useState<InventoryItem[]>(() => {
     const saved = localStorage.getItem('fleet_inventory_v2');
-    return saved ? JSON.parse(saved) : staticInventory;
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return parsed.map((item: InventoryItem) => {
+            const preset = initialInventoryItems.find((p) => p.id === item.id);
+            if (!preset) return item;
+            return {
+              ...preset,
+              ...item,
+              image: item.image || preset.image,
+              compatibleVehicles:
+                Array.isArray(item.compatibleVehicles) && item.compatibleVehicles.length > 0
+                  ? item.compatibleVehicles
+                  : preset.compatibleVehicles,
+              shelfLocation: item.shelfLocation || preset.shelfLocation,
+            };
+          });
+        }
+      } catch {}
+    }
+    return initialInventoryItems;
   });
+
+  useEffect(() => {
+    const syncInventory = () => {
+      const saved = localStorage.getItem('fleet_inventory_v2');
+      if (!saved) return;
+      try {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setInventory(parsed);
+        }
+      } catch {}
+    };
+    window.addEventListener('inventory-updated', syncInventory);
+    window.addEventListener('storage', syncInventory);
+    return () => {
+      window.removeEventListener('inventory-updated', syncInventory);
+      window.removeEventListener('storage', syncInventory);
+    };
+  }, []);
 
   const [expandedVehicleOrderId, setExpandedVehicleOrderId] = useState<string | null>(null);
   const [isVehiclePartsCatalogOpen, setIsVehiclePartsCatalogOpen] = useState(false);

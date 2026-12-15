@@ -963,6 +963,7 @@ export default function App() {
       // Never redirect standalone/administrative portals and modal views
       const standaloneTabs = [
         'dashboard',
+        'tech-daily-tasks',
         'tech-in-progress',
         'tech-overdue',
         'tech-completed',
@@ -1359,6 +1360,7 @@ export default function App() {
   const renderContent = () => {
     switch (activeTab) {
       case 'dashboard':
+      case 'tech-daily-tasks':
       case 'tech-in-progress':
       case 'tech-overdue':
       case 'tech-completed':

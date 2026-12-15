@@ -22,6 +22,7 @@ import {
   Truck,
   Building2,
   ClipboardCheck,
+  ClipboardList,
   FileText
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
@@ -139,7 +140,9 @@ export default function RoleWorkspacePortal({
       (o) => isMine(o) && o.status === 'completed'
     ).length;
 
-    return { inProgress, overdue, completed };
+    const dailyRemaining = inProgress;
+
+    return { dailyRemaining, inProgress, overdue, completed };
   }, [user.id]);
 
   const [techCounts, setTechCounts] = useState(() => computeTechCounts());
@@ -287,6 +290,15 @@ export default function RoleWorkspacePortal({
       labelEn: 'Daily Overview',
       group: 'overview',
       icon: <LayoutDashboard size={16} />,
+    },
+    {
+      id: 'tech-daily-tasks',
+      labelAr: 'قائمة المهام السريعة',
+      labelEn: 'Quick Daily Tasks',
+      group: 'tasks',
+      icon: <ClipboardList size={16} />,
+      badgeCount: techCounts.dailyRemaining,
+      badgeTone: 'emerald',
     },
     {
       id: 'tech-in-progress',
