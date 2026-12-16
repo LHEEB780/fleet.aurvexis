@@ -61,7 +61,15 @@ import {
   technicians as staticTechnicians
 } from '../data';
 import { initialInventoryItems } from './Inventory';
-import { User, MaintenanceOrder, Vehicle, Technician, InventoryItem } from '../types';
+import { User, MaintenanceOrder, Vehicle, Technician, InventoryItem, ToolCustodyItem } from '../types';
+import {
+  TECH_CUSTODY_STORAGE_KEY,
+  TECH_CUSTODY_UPDATED_EVENT,
+  loadAllCustodyTools,
+  saveAllCustodyTools,
+  resolveTechnicianIdForUser,
+  getCustodyToolsForTechnician
+} from '../utils/toolCustody';
 import { useLanguage } from '../services/LanguageContext';
 import { FleetMap } from './FleetMap';
 import { TechnicalPerformanceReport } from './TechnicalPerformanceReport';
@@ -2117,13 +2125,35 @@ export default function Dashboard({ user, activeTechSection = 'dashboard', onNav
   const [expandedTasks, setExpandedTasks] = useState<Record<string, boolean>>({});
   const [showOverdueModal, setShowOverdueModal] = useState(false);
   const [overdueFilterActive, setOverdueFilterActive] = useState(false);
-  // Toolbox Verification Check list
-  const [toolsAudit, setToolsAudit] = useState([
-    { id: '1', name: 'مفك براغي هيدروليكي معاير أوتوماتيكياً', checked: true },
-    { id: '2', name: 'جهاز تشخيص الحساسات اللاسلكي OBD3', checked: true },
-    { id: '3', name: 'رافعة بلي لقمة المغناطيس', checked: false },
-    { id: '4', name: 'طقم كشاف تسريب الفريون بالأشعة البنفسجية', checked: true },
-  ]);
+  // Toolbox Verification / Custody Checklist synced with Management Handovers
+  const [allCustodyTools, setAllCustodyTools] = useState<ToolCustodyItem[]>(() => loadAllCustodyTools());
+
+  useEffect(() => {
+    const syncCustody = () => {
+      setAllCustodyTools(loadAllCustodyTools());
+    };
+    const handleStorage = (e: StorageEvent) => {
+      if (!e.key || e.key === TECH_CUSTODY_STORAGE_KEY) {
+        syncCustody();
+      }
+    };
+    window.addEventListener(TECH_CUSTODY_UPDATED_EVENT, syncCustody);
+    window.addEventListener('storage', handleStorage);
+    return () => {
+      window.removeEventListener(TECH_CUSTODY_UPDATED_EVENT, syncCustody);
+      window.removeEventListener('storage', handleStorage);
+    };
+  }, []);
+
+  const currentTechnicianId = useMemo(
+    () => resolveTechnicianIdForUser(user, technicians),
+    [user, technicians]
+  );
+
+  const toolsAudit = useMemo(
+    () => getCustodyToolsForTechnician(currentTechnicianId, allCustodyTools),
+    [currentTechnicianId, allCustodyTools]
+  );
 
   // Quick Guide State
   const [selectedQuickGuideOpId, setSelectedQuickGuideOpId] = useState<string | null>(null);
@@ -2427,7 +2457,9 @@ export default function Dashboard({ user, activeTechSection = 'dashboard', onNav
 
   // Toggle tool audit
   const handleToggleTool = (toolId: string) => {
-    setToolsAudit(prev => prev.map(t => t.id === toolId ? { ...t, checked: !t.checked } : t));
+    const updated = allCustodyTools.map(t => t.id === toolId ? { ...t, checked: !t.checked } : t);
+    setAllCustodyTools(updated);
+    saveAllCustodyTools(updated);
   };
 
   // Quick request material

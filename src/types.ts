@@ -144,6 +144,21 @@ export interface Technician {
   skills?: string[];
 }
 
+export interface ToolCustodyItem {
+  id: string;
+  technicianId: string;
+  name: string;
+  serialNumber?: string;
+  category?: string;
+  quantity?: number;
+  condition?: string;
+  image?: string;
+  handoverDate?: string;
+  handedOverBy?: string;
+  notes?: string;
+  checked: boolean;
+}
+
 export type UserRole = 'admin' | 'super_admin' | 'technician' | 'viewer' | 'driver';
 
 export interface User {

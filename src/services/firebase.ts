@@ -249,6 +249,11 @@ const SYNC_CONFIGS: SyncConfig[] = [
     getLabel: (item: any) => item.name || item.id
   },
   {
+    collectionName: 'tech_custody',
+    storageKeys: ['fleet_tech_custody_tools_v1'],
+    getLabel: (item: any) => item.name ? `${item.name} (${item.id})` : item.id
+  },
+  {
     collectionName: 'inventory',
     storageKeys: ['fleet_inventory_v2'],
     getLabel: (item: any) => item.name ? `${item.name} (${item.id})` : item.id

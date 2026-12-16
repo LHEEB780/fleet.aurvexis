@@ -23,6 +23,7 @@ import {
   Building2,
   ClipboardCheck,
   ClipboardList,
+  BookOpen,
   FileText
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
@@ -335,11 +336,18 @@ export default function RoleWorkspacePortal({
       icon: <Sparkles size={16} />,
     },
     {
-      id: 'tech-parts',
-      labelAr: 'قطع الغيار وعهدة الممر',
-      labelEn: 'Parts & Bay Tools',
+      id: 'tech-catalogs',
+      labelAr: 'كتالوجات الصيانة الذكي',
+      labelEn: 'Smart Maint. Catalogs',
       group: 'tools',
-      icon: <Package size={16} />,
+      icon: <BookOpen size={16} />,
+    },
+    {
+      id: 'tech-parts',
+      labelAr: 'عهدة الأدوات والمعدات',
+      labelEn: 'Tools & Equipment Custody',
+      group: 'tools',
+      icon: <Wrench size={16} />,
     },
   ];
 

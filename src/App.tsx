@@ -854,6 +854,7 @@ export default function App() {
       'fleet_vehicles_v2',
       'fleet_maintenance_orders_v2',
       'fleet_technicians_v2',
+      'fleet_tech_custody_tools_v1',
       'fleet_inventory_v2',
       'fleet_safety_inspections',
       'saas_brand_name',
@@ -968,6 +969,7 @@ export default function App() {
         'tech-overdue',
         'tech-completed',
         'tech-diagnostic',
+        'tech-catalogs',
         'tech-parts',
         'saas-billing',
         'marketing-admin',
@@ -1365,6 +1367,7 @@ export default function App() {
       case 'tech-overdue':
       case 'tech-completed':
       case 'tech-diagnostic':
+      case 'tech-catalogs':
       case 'tech-parts':
         return (
           <Dashboard 

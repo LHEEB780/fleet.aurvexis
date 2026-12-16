@@ -61,6 +61,7 @@ export default function FirebaseSync({ user }: { user?: User }) {
       'fleet_vehicles_v2',
       'fleet_maintenance_orders_v2',
       'fleet_technicians_v2',
+      'fleet_tech_custody_tools_v1',
       'fleet_inventory_v2',
       'fleet_safety_inspections',
       'saas_brand_name',

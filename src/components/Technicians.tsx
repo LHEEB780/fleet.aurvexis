@@ -27,16 +27,25 @@ import {
   Upload,
   Image,
   ShieldCheck,
-  Sparkles
+  Sparkles,
+  Package,
+  Camera
 } from 'lucide-react';
 import { technicians as initialTechnicians, maintenanceOrders } from '../data';
-import { Technician, User } from '../types';
+import { Technician, ToolCustodyItem, User } from '../types';
 import { motion, AnimatePresence } from 'motion/react';
 import { PieChart, Pie, Cell } from 'recharts';
 import { getRealAvatarByName } from './Drivers';
 import { useLanguage } from '../services/LanguageContext';
 import ContextualHelp from './ContextualHelp';
 import { TechnicianQuickTasks } from './TechnicianQuickTasks';
+import { compressImage } from '../utils/storage';
+import {
+  TECH_CUSTODY_STORAGE_KEY,
+  TECH_CUSTODY_UPDATED_EVENT,
+  loadAllCustodyTools,
+  saveAllCustodyTools
+} from '../utils/toolCustody';
 
 const SEED_PHOTO_MAP: Record<string, string> = {
   Aiden: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=200&h=200',
@@ -173,6 +182,110 @@ export default function Technicians({ user }: { user?: User }) {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [selectedTech, setSelectedTech] = useState<Technician | null>(null);
   const [editingTech, setEditingTech] = useState<Technician | null>(null);
+
+  // Tool Custody & Thumbnail Handover State
+  const [allCustodyTools, setAllCustodyTools] = useState<ToolCustodyItem[]>(() => loadAllCustodyTools());
+  const [custodyModalTechId, setCustodyModalTechId] = useState<string | null>(null);
+  const [custodyToast, setCustodyToast] = useState<string | null>(null);
+  const [newCustodyForm, setNewCustodyForm] = useState({
+    name: '',
+    serialNumber: '',
+    category: 'معدات كهروميكانيكية',
+    quantity: 1,
+    condition: 'ممتازة',
+    handoverDate: SYSTEM_ANCHOR_DATE,
+    notes: '',
+    image: '',
+  });
+
+  useEffect(() => {
+    const syncCustody = () => setAllCustodyTools(loadAllCustodyTools());
+    const onStorage = (e: StorageEvent) => {
+      if (!e.key || e.key === TECH_CUSTODY_STORAGE_KEY) syncCustody();
+    };
+    window.addEventListener(TECH_CUSTODY_UPDATED_EVENT, syncCustody);
+    window.addEventListener('storage', onStorage);
+    return () => {
+      window.removeEventListener(TECH_CUSTODY_UPDATED_EVENT, syncCustody);
+      window.removeEventListener('storage', onStorage);
+    };
+  }, []);
+
+  const showCustodyToast = (msg: string) => {
+    setCustodyToast(msg);
+    setTimeout(() => {
+      setCustodyToast(prev => (prev === msg ? null : prev));
+    }, 3200);
+  };
+
+  const handleCustodyThumbnailUpload = async (
+    file: File | undefined,
+    targetToolId?: string
+  ) => {
+    if (!file) return;
+    try {
+      const compressed = await compressImage(file, 320, 320, 0.72);
+      if (!compressed) return;
+      if (targetToolId) {
+        const updated = allCustodyTools.map((t) =>
+          t.id === targetToolId
+            ? {
+                ...t,
+                image: compressed,
+                handedOverBy: user?.name || t.handedOverBy || 'الإدارة',
+              }
+            : t
+        );
+        setAllCustodyTools(updated);
+        saveAllCustodyTools(updated);
+        showCustodyToast('تم رفع وحفظ الصورة المصغرة لقطعة العهدة بنجاح.');
+      } else {
+        setNewCustodyForm((prev) => ({ ...prev, image: compressed }));
+      }
+    } catch (err) {
+      console.warn('Failed to process custody tool thumbnail:', err);
+    }
+  };
+
+  const handleHandoverNewCustodyTool = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!custodyModalTechId || !newCustodyForm.name.trim()) return;
+    const item: ToolCustodyItem = {
+      id: `cust-${custodyModalTechId}-${Date.now()}`,
+      technicianId: custodyModalTechId,
+      name: newCustodyForm.name.trim(),
+      serialNumber: newCustodyForm.serialNumber.trim() || `TL-${Math.floor(1000 + Math.random() * 9000)}`,
+      category: newCustodyForm.category,
+      quantity: Math.max(1, Number(newCustodyForm.quantity) || 1),
+      condition: newCustodyForm.condition,
+      image: newCustodyForm.image || undefined,
+      handoverDate: newCustodyForm.handoverDate || SYSTEM_ANCHOR_DATE,
+      handedOverBy: user?.name || 'الإدارة',
+      notes: newCustodyForm.notes.trim() || undefined,
+      checked: true,
+    };
+    const updated = [item, ...allCustodyTools];
+    setAllCustodyTools(updated);
+    saveAllCustodyTools(updated);
+    setNewCustodyForm({
+      name: '',
+      serialNumber: '',
+      category: 'معدات كهروميكانيكية',
+      quantity: 1,
+      condition: 'ممتازة',
+      handoverDate: SYSTEM_ANCHOR_DATE,
+      notes: '',
+      image: '',
+    });
+    showCustodyToast(`تم تسليم "${item.name}" لعهدة الفني بنجاح.`);
+  };
+
+  const handleRemoveCustodyTool = (toolId: string) => {
+    const updated = allCustodyTools.filter((t) => t.id !== toolId);
+    setAllCustodyTools(updated);
+    saveAllCustodyTools(updated);
+    showCustodyToast('تم إنهاء العهدة وإرجاع القطعة للمخزن.');
+  };
 
   // Form states for new technician
   const [newTechForm, setNewTechForm] = useState({
@@ -442,6 +555,16 @@ export default function Technicians({ user }: { user?: User }) {
             />
           </div>
 
+          {/* HANDOVER CUSTODY BUTTON */}
+          <button
+            type="button"
+            onClick={() => setCustodyModalTechId(techList[0]?.id || '201')}
+            className="px-4 py-2.5 bg-white/15 hover:bg-white/25 text-white font-black text-xs rounded-xl transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer border border-white/20 whitespace-nowrap"
+          >
+            <Package size={15} />
+            <span>تسليم عهدة وصور</span>
+          </button>
+
           {/* ADD TECHNICIAN BUTTON */}
           <button 
             onClick={() => setIsFormOpen(true)}
@@ -704,7 +827,17 @@ export default function Technicians({ user }: { user?: User }) {
 
                         {/* Actions */}
                         <td className="py-3 px-6 text-center" onClick={(e) => e.stopPropagation()}>
-                          <div className="flex items-center justify-center gap-1.5">
+                          <div className="flex items-center justify-center gap-1.5 flex-wrap">
+                            <button
+                              type="button"
+                              onClick={() => setCustodyModalTechId(tech.id)}
+                              className="px-2.5 py-1 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 rounded-lg text-[9.5px] font-black transition-all cursor-pointer inline-flex items-center gap-1 border border-indigo-200/60 dark:border-indigo-800/50"
+                            >
+                              <Package size={10} />
+                              <span>
+                                العهدة ({allCustodyTools.filter((c) => c.technicianId === tech.id).length})
+                              </span>
+                            </button>
                             <button
                               type="button"
                               onClick={() => setSelectedTech(tech)}
@@ -896,16 +1029,23 @@ export default function Technicians({ user }: { user?: User }) {
 
                   {/* Foot actionable trigger */}
                   <div className="p-3 bg-slate-50/70 dark:bg-slate-900/20 border-t border-slate-100/60 dark:border-slate-800/40 space-y-2">
-                    <button 
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setSelectedTech(tech);
-                      }}
-                      className="w-full text-center text-slate-650 dark:text-slate-300 hover:bg-purple-50 hover:text-purple-600 dark:hover:bg-purple-900/30 py-1.5 rounded-xl text-[10.5px] font-extrabold transition-all duration-200 cursor-pointer block border border-slate-200/40 dark:border-slate-800"
-                    >
-                      عرض الملف والتحكم الفني
-                    </button>
+                    <div className="grid grid-cols-2 gap-2" onClick={(e) => e.stopPropagation()}>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedTech(tech)}
+                        className="text-center text-slate-650 dark:text-slate-300 hover:bg-purple-50 hover:text-purple-600 dark:hover:bg-purple-900/30 py-1.5 px-2 rounded-xl text-[10px] font-extrabold transition-all duration-200 cursor-pointer border border-slate-200/40 dark:border-slate-800"
+                      >
+                        عرض الملف الفني
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setCustodyModalTechId(tech.id)}
+                        className="text-center bg-indigo-50 hover:bg-indigo-100 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300 py-1.5 px-2 rounded-xl text-[10px] font-black transition-all duration-200 cursor-pointer border border-indigo-200/50 dark:border-indigo-800/50 flex items-center justify-center gap-1"
+                      >
+                        <Package size={11} />
+                        <span>العهدة ({allCustodyTools.filter((c) => c.technicianId === tech.id).length})</span>
+                      </button>
+                    </div>
 
                     <div className="grid grid-cols-2 gap-2" onClick={(e) => e.stopPropagation()}>
                       <button
@@ -1529,6 +1669,61 @@ export default function Technicians({ user }: { user?: User }) {
                     </div>
                   </div>
 
+                  {/* Technician Tools & Equipment Custody Strip inside Drawer */}
+                  <div className="bg-purple-50/50 dark:bg-purple-950/20 p-3.5 rounded-2xl border border-purple-200/60 dark:border-purple-900/40 space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <Package size={15} className="text-purple-600 dark:text-purple-400" />
+                        <h4 className="text-xs font-black text-slate-800 dark:text-slate-200">
+                          عهدة الأدوات والمعدات ({allCustodyTools.filter((c) => c.technicianId === selectedTech.id).length})
+                        </h4>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const targetId = selectedTech.id;
+                          setSelectedTech(null);
+                          setCustodyModalTechId(targetId);
+                        }}
+                        className="px-2.5 py-1 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 text-white rounded-lg text-[10px] font-black cursor-pointer flex items-center gap-1"
+                      >
+                        <Camera size={11} />
+                        <span>تسليم عهدة ورفع صور</span>
+                      </button>
+                    </div>
+                    <div className="flex items-center gap-2 overflow-x-auto pb-1">
+                      {allCustodyTools.filter((c) => c.technicianId === selectedTech.id).length === 0 ? (
+                        <span className="text-[10px] text-slate-400 font-bold">
+                          لا توجد قطع أو أدوات مسجلة بذمة هذا الفني حالياً.
+                        </span>
+                      ) : (
+                        allCustodyTools
+                          .filter((c) => c.technicianId === selectedTech.id)
+                          .map((tool) => (
+                            <div
+                              key={tool.id}
+                              className="flex items-center gap-2 bg-white dark:bg-slate-900 px-2.5 py-1.5 rounded-xl border border-slate-200/70 dark:border-slate-800 shrink-0"
+                            >
+                              {tool.image ? (
+                                <img
+                                  src={tool.image}
+                                  alt={tool.name}
+                                  className="w-8 h-8 rounded-lg object-cover border border-purple-200 dark:border-purple-800"
+                                />
+                              ) : (
+                                <div className="w-8 h-8 rounded-lg bg-purple-50 dark:bg-purple-950/40 text-purple-600 flex items-center justify-center">
+                                  <Wrench size={13} />
+                                </div>
+                              )}
+                              <span className="text-[10px] font-black text-slate-700 dark:text-slate-200 max-w-[120px] truncate">
+                                {tool.name}
+                              </span>
+                            </div>
+                          ))
+                      )}
+                    </div>
+                  </div>
+
                   {/* Technician Specific Quick Tasks & Notes */}
                   <div className="pt-1">
                     <TechnicianQuickTasks 
@@ -1803,6 +1998,346 @@ export default function Technicians({ user }: { user?: User }) {
                     </button>
                   </div>
 
+                </div>
+              </motion.div>
+            </div>
+          );
+        })()}
+      </AnimatePresence>
+
+      {/* CUSTODY HANDOVER & THUMBNAIL UPLOAD MODAL (تسليم عهدة الأدوات والمعدات ورفع الصور المصغرة) */}
+      <AnimatePresence>
+        {custodyModalTechId && (() => {
+          const targetTech = techList.find((t) => t.id === custodyModalTechId) || techList[0];
+          const techCustodyList = allCustodyTools.filter((t) => t.technicianId === (targetTech?.id || custodyModalTechId));
+
+          return (
+            <div
+              className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/75 backdrop-blur-xs"
+              onClick={() => setCustodyModalTechId(null)}
+            >
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95, y: 15 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.95, y: 15 }}
+                onClick={(e) => e.stopPropagation()}
+                className="bg-white dark:bg-[#0f1422] w-full max-w-3xl rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+              >
+                {/* Modal Purple Header */}
+                <div className="bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 p-4 sm:p-5 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    {targetTech && (
+                      <img
+                        src={targetTech.avatar}
+                        alt={targetTech.name}
+                        className="w-11 h-11 rounded-2xl object-cover border-2 border-white/25 shrink-0"
+                      />
+                    )}
+                    <div className="min-w-0">
+                      <h3 className="text-sm sm:text-base font-black text-white truncate">
+                        تسليم وإدارة عهدة الأدوات والمعدات
+                      </h3>
+                      <p className="text-[11px] text-purple-200 font-bold truncate">
+                        توثيق تسليم القطع ورفع الصور المصغرة لذمة الفني ({techCustodyList.length} عهدة مسجلة)
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 shrink-0">
+                    <select
+                      value={targetTech?.id || custodyModalTechId}
+                      onChange={(e) => setCustodyModalTechId(e.target.value)}
+                      className="px-3 py-1.5 rounded-xl bg-white/15 border border-white/25 text-white text-xs font-black outline-none cursor-pointer"
+                    >
+                      {techList.map((t) => (
+                        <option key={t.id} value={t.id} className="text-slate-900">
+                          {t.name}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      onClick={() => setCustodyModalTechId(null)}
+                      className="p-2 rounded-xl bg-white/15 hover:bg-white/25 text-white cursor-pointer"
+                    >
+                      <X size={16} />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Toast Feedback */}
+                {custodyToast && (
+                  <div className="mx-4 mt-3 px-4 py-2.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-xs font-black flex items-center gap-2">
+                    <CheckCircle2 size={15} />
+                    <span>{custodyToast}</span>
+                  </div>
+                )}
+
+                <div className="p-4 sm:p-5 overflow-y-auto space-y-5">
+                  {/* Handover New Custody Item Form */}
+                  <form
+                    onSubmit={handleHandoverNewCustodyTool}
+                    className="bg-slate-50 dark:bg-slate-900/60 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 space-y-3.5"
+                  >
+                    <div className="flex items-center gap-2">
+                      <Package size={15} className="text-purple-600 dark:text-purple-400" />
+                      <h4 className="text-xs font-black text-slate-900 dark:text-white">
+                        تسليم قطعة أو أداة جديدة لذمة {targetTech?.name}
+                      </h4>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div className="sm:col-span-2 space-y-1">
+                        <label className="text-[10.5px] font-black text-slate-600 dark:text-slate-300 block">
+                          اسم القطعة / الأداة *
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          value={newCustodyForm.name}
+                          onChange={(e) => setNewCustodyForm((p) => ({ ...p, name: e.target.value }))}
+                          placeholder="مثال: جهاز فحص البطارية الرقمي أو طقم مفاتيح عزم"
+                          className="w-full p-2.5 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-xs font-bold outline-none focus:border-purple-500 dark:text-white"
+                        />
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="text-[10.5px] font-black text-slate-600 dark:text-slate-300 block">
+                          الرقم التسلسلي / الكود
+                        </label>
+                        <input
+                          type="text"
+                          value={newCustodyForm.serialNumber}
+                          onChange={(e) => setNewCustodyForm((p) => ({ ...p, serialNumber: e.target.value }))}
+                          placeholder="TL-2026-01"
+                          className="w-full p-2.5 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-xs font-mono font-bold outline-none focus:border-purple-500 dark:text-white"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                      <div className="space-y-1">
+                        <label className="text-[10.5px] font-black text-slate-600 dark:text-slate-300 block">
+                          التصنيف
+                        </label>
+                        <select
+                          value={newCustodyForm.category}
+                          onChange={(e) => setNewCustodyForm((p) => ({ ...p, category: e.target.value }))}
+                          className="w-full p-2.5 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-xs font-bold outline-none dark:text-white"
+                        >
+                          <option value="معدات كهروميكانيكية">معدات كهروميكانيكية</option>
+                          <option value="أجهزة فحص إلكتروني">أجهزة فحص إلكتروني</option>
+                          <option value="معدات رفع وسحب">معدات رفع وسحب</option>
+                          <option value="أدوات يدوية متخصصة">أدوات يدوية متخصصة</option>
+                          <option value="أدوات التبريد والفحص">أدوات التبريد والفحص</option>
+                        </select>
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="text-[10.5px] font-black text-slate-600 dark:text-slate-300 block">
+                          الحالة عند التسليم
+                        </label>
+                        <select
+                          value={newCustodyForm.condition}
+                          onChange={(e) => setNewCustodyForm((p) => ({ ...p, condition: e.target.value }))}
+                          className="w-full p-2.5 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-xs font-bold outline-none dark:text-white"
+                        >
+                          <option value="جديدة">جديدة</option>
+                          <option value="ممتازة">ممتازة</option>
+                          <option value="مستعملة بحالة جيدة">مستعملة بحالة جيدة</option>
+                        </select>
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="text-[10.5px] font-black text-slate-600 dark:text-slate-300 block">
+                          الكمية
+                        </label>
+                        <input
+                          type="number"
+                          min={1}
+                          max={50}
+                          value={newCustodyForm.quantity}
+                          onChange={(e) =>
+                            setNewCustodyForm((p) => ({
+                              ...p,
+                              quantity: Math.max(1, parseInt(e.target.value, 10) || 1),
+                            }))
+                          }
+                          className="w-full p-2.5 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-xs font-mono font-black outline-none dark:text-white"
+                        />
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="text-[10.5px] font-black text-slate-600 dark:text-slate-300 block">
+                          تاريخ التسليم
+                        </label>
+                        <input
+                          type="date"
+                          value={newCustodyForm.handoverDate}
+                          onChange={(e) => setNewCustodyForm((p) => ({ ...p, handoverDate: e.target.value }))}
+                          className="w-full p-2.5 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-xs font-mono font-bold outline-none dark:text-white"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Thumbnail Upload Box */}
+                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 bg-white dark:bg-slate-950 p-3 rounded-2xl border border-dashed border-purple-300 dark:border-purple-800">
+                      <div className="w-16 h-16 rounded-2xl bg-purple-50 dark:bg-purple-950/40 border border-purple-200/70 dark:border-purple-800/70 flex items-center justify-center overflow-hidden shrink-0">
+                        {newCustodyForm.image ? (
+                          <img
+                            src={newCustodyForm.image}
+                            alt="معاينة الصورة المصغرة"
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <Image size={22} className="text-purple-500" />
+                        )}
+                      </div>
+
+                      <div className="flex-1 min-w-0 space-y-1">
+                        <span className="text-xs font-black text-slate-800 dark:text-slate-100 block">
+                          صورة مصغرة للقطعة (اختيار من الجهاز أو الكاميرا)
+                        </span>
+                        <span className="text-[10.5px] text-slate-400 font-semibold block">
+                          يتم ضغط الصورة تلقائياً وحفظها ضمن سجل عهدة الفني لعرضها في بوابته.
+                        </span>
+                      </div>
+
+                      <div className="flex items-center gap-2 shrink-0">
+                        <label className="px-3.5 py-2 bg-purple-50 hover:bg-purple-100 dark:bg-purple-950/50 dark:hover:bg-purple-900/60 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800 rounded-xl text-xs font-black cursor-pointer inline-flex items-center gap-1.5 transition-colors">
+                          <Upload size={13} />
+                          <span>{newCustodyForm.image ? 'تغيير الصورة' : 'رفع صورة مصغرة'}</span>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={(e) => {
+                              handleCustodyThumbnailUpload(e.target.files?.[0]);
+                              e.target.value = '';
+                            }}
+                          />
+                        </label>
+                        {newCustodyForm.image && (
+                          <button
+                            type="button"
+                            onClick={() => setNewCustodyForm((p) => ({ ...p, image: '' }))}
+                            className="p-2 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 text-rose-600 cursor-pointer"
+                            title="إزالة الصورة"
+                          >
+                            <Trash2 size={13} />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col sm:flex-row gap-2.5">
+                      <input
+                        type="text"
+                        value={newCustodyForm.notes}
+                        onChange={(e) => setNewCustodyForm((p) => ({ ...p, notes: e.target.value }))}
+                        placeholder="ملاحظات التسليم أو الملحقات المرفقة (اختياري)..."
+                        className="flex-1 p-2.5 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-xs font-semibold outline-none focus:border-purple-500 dark:text-white"
+                      />
+                      <button
+                        type="submit"
+                        className="px-5 py-2.5 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 text-white rounded-xl text-xs font-black cursor-pointer inline-flex items-center justify-center gap-1.5 shrink-0 shadow-sm"
+                      >
+                        <Check size={14} />
+                        <span>اعتماد وتسليم العهدة</span>
+                      </button>
+                    </div>
+                  </form>
+
+                  {/* Existing Custody Tools List with Direct Thumbnail Upload */}
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <h4 className="text-xs font-black text-slate-800 dark:text-slate-100">
+                        القطع المسلمة حالياً بذمة {targetTech?.name}
+                      </h4>
+                      <span className="text-[10.5px] font-bold text-slate-400">
+                        يمكنك رفع أو تحديث الصورة المصغرة لأي قطعة مباشرة
+                      </span>
+                    </div>
+
+                    {techCustodyList.length === 0 ? (
+                      <div className="py-8 text-center text-xs text-slate-400 font-bold border border-dashed border-slate-200 dark:border-slate-800 rounded-2xl">
+                        لا توجد عهد مسجلة بذمة هذا الفني بعد. استخدم النموذج أعلاه لتسليم أول قطعة.
+                      </div>
+                    ) : (
+                      <div className="space-y-2.5">
+                        {techCustodyList.map((item) => (
+                          <div
+                            key={item.id}
+                            className="p-3 rounded-2xl bg-slate-50/70 dark:bg-slate-900/50 border border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                          >
+                            <div className="flex items-center gap-3 min-w-0">
+                              <div className="w-14 h-14 rounded-2xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-center overflow-hidden shrink-0">
+                                {item.image ? (
+                                  <img
+                                    src={item.image}
+                                    alt={item.name}
+                                    className="w-full h-full object-cover"
+                                  />
+                                ) : (
+                                  <Wrench size={18} className="text-purple-500 opacity-75" />
+                                )}
+                              </div>
+                              <div className="min-w-0 space-y-1">
+                                <div className="flex items-center gap-1.5 flex-wrap">
+                                  <span className="text-xs font-black text-slate-900 dark:text-white">
+                                    {item.name}
+                                  </span>
+                                  {item.serialNumber && (
+                                    <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-500">
+                                      {item.serialNumber}
+                                    </span>
+                                  )}
+                                </div>
+                                <div className="flex items-center gap-2 flex-wrap text-[10px] font-bold text-slate-400">
+                                  {item.category && <span>{item.category}</span>}
+                                  {item.condition && <span>• {item.condition}</span>}
+                                  {item.handoverDate && <span className="font-mono">• {item.handoverDate}</span>}
+                                  <span
+                                    className={`px-1.5 py-0.5 rounded ${
+                                      item.checked
+                                        ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                                        : 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
+                                    }`}
+                                  >
+                                    {item.checked ? 'متوفرة بالممر' : 'عهدة خارجية'}
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+
+                            <div className="flex items-center gap-2 shrink-0">
+                              <label className="px-3 py-1.5 bg-white hover:bg-purple-50 dark:bg-slate-950 dark:hover:bg-purple-950/40 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800 rounded-xl text-[10.5px] font-black cursor-pointer inline-flex items-center gap-1 transition-colors">
+                                <Camera size={12} />
+                                <span>{item.image ? 'تحديث الصورة' : 'رفع صورة'}</span>
+                                <input
+                                  type="file"
+                                  accept="image/*"
+                                  className="hidden"
+                                  onChange={(e) => {
+                                    handleCustodyThumbnailUpload(e.target.files?.[0], item.id);
+                                    e.target.value = '';
+                                  }}
+                                />
+                              </label>
+                              <button
+                                type="button"
+                                onClick={() => handleRemoveCustodyTool(item.id)}
+                                className="px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/30 text-rose-600 dark:text-rose-400 border border-rose-200/70 dark:border-rose-900/40 rounded-xl text-[10.5px] font-black cursor-pointer inline-flex items-center gap-1"
+                              >
+                                <Trash2 size={12} />
+                                <span>إرجاع</span>
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 </div>
               </motion.div>
             </div>
