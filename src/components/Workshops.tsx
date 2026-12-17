@@ -632,8 +632,8 @@ export default function Workshops({ user }: { user?: User }) {
         <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
           <div className="space-y-1 flex-1">
             <div className="flex items-center gap-2">
-              <div className="w-9 h-9 sm:w-10 sm:h-10 bg-purple-500/15 border border-purple-500/20 text-purple-300 rounded-xl flex items-center justify-center shrink-0 shadow-inner">
-                <Building2 size={18} className="animate-pulse text-purple-300 shrink-0" />
+              <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-purple-400/30 via-fuchsia-500/20 to-indigo-500/30 border border-white/25 text-white flex items-center justify-center shrink-0 shadow-sm">
+                <Building2 size={21} className="shrink-0" />
               </div>
               <div>
                 <div className="flex items-center gap-2 flex-wrap">

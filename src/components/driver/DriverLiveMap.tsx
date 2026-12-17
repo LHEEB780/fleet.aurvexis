@@ -516,65 +516,66 @@ export default function DriverLiveMap({
       className={isFullscreen ? "fixed inset-0 z-[99999] w-screen h-screen bg-slate-950 overflow-hidden m-0 p-0 rounded-none flex flex-col" : "space-y-4"} 
       dir={dir}
     >
-      {/* Top Map Engine Selector & Mission Status Bar */}
-      <div className={`bg-white dark:bg-[#0f1422] p-3 sm:p-4 rounded-3xl border border-slate-100 dark:border-slate-850/80 shadow-2xs space-y-3 ${isFullscreen ? 'hidden' : ''}`}>
-        
-        {/* Row 1: Trip Header, Live Fleet Status & Speed Badge */}
-        <div className="flex items-center justify-between gap-3 flex-wrap">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 bg-purple-500/10 text-purple-600 dark:text-purple-400 rounded-2xl flex items-center justify-center shrink-0 border border-purple-500/20">
-              <Navigation size={20} className={isSimulatingDrive ? 'animate-spin-slow' : ''} />
+      {/* Brand Purple Gradient Opening Header */}
+      {!isFullscreen && (
+        <div className="bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 p-4 sm:p-5 rounded-3xl text-white shadow-lg relative overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+          <div className="absolute top-0 right-0 w-28 h-28 bg-white/5 rounded-full translate-x-10 -translate-y-10 pointer-events-none" />
+          <div className="absolute bottom-0 left-0 w-20 h-20 bg-black/15 rounded-full -translate-x-6 translate-y-6 pointer-events-none" />
+
+          <div className="relative z-10 flex items-start sm:items-center gap-3 min-w-0">
+            <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-purple-400/30 via-fuchsia-500/20 to-indigo-500/30 border border-white/25 text-white flex items-center justify-center shrink-0 shadow-sm">
+              <Navigation size={21} className={isSimulatingDrive ? 'animate-pulse' : ''} />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-sm font-black text-slate-900 dark:text-white">
+                <h2 className="text-base sm:text-lg font-black text-white leading-snug">
                   {language === 'ar' ? 'خريطة التتبع والملاحة الحية' : 'Live Driver GPS Navigation'}
                 </h2>
-                <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black ${
-                  isSimulatingDrive 
-                    ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30' 
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700'
+                <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black border ${
+                  isSimulatingDrive
+                    ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400/35'
+                    : 'bg-white/15 text-purple-100 border-white/20'
                 }`}>
-                  <span className={`w-1.5 h-1.5 rounded-full ${isSimulatingDrive ? 'bg-emerald-500 animate-ping' : 'bg-slate-400'}`} />
+                  <span className={`w-1.5 h-1.5 rounded-full ${isSimulatingDrive ? 'bg-emerald-400 animate-ping' : 'bg-purple-200'}`} />
                   <span>{isSimulatingDrive ? (language === 'ar' ? 'متصل ومتحرك' : 'Live In Motion') : (language === 'ar' ? 'متوقف / جاهز' : 'Standby / Parked')}</span>
                 </span>
               </div>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium truncate mt-0.5">
-                {activeTrip 
+              <p className="text-xs text-purple-100/90 font-medium truncate mt-0.5">
+                {activeTrip
                   ? (language === 'ar' ? `المسار المحدد: ${activeTrip.origin} ➔ ${activeTrip.destination}` : `Designated Route: ${activeTrip.originEn} ➔ ${activeTrip.destinationEn}`)
                   : (language === 'ar' ? 'المسار المحدد: مستودع الرياض المركزي ➔ موقع التسليم' : 'Designated Route: Riyadh Depot ➔ Project Destination')}
               </p>
             </div>
           </div>
 
-          {/* Quick HUD Speedometer */}
-          <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 dark:bg-slate-900/90 rounded-2xl border border-slate-200/80 dark:border-slate-800 text-xs font-mono font-black text-slate-700 dark:text-slate-200">
-            <Gauge size={15} className="text-purple-500" />
+          <div className="relative z-10 flex items-center gap-1.5 px-3.5 py-2 bg-white/15 rounded-2xl border border-white/20 text-xs font-mono font-black text-white shrink-0 self-start sm:self-center">
+            <Gauge size={15} className="text-purple-200" />
             <span>{currentSpeed} KM/H</span>
           </div>
         </div>
+      )}
 
-        {/* Row 2: Ergonomic Buttons Toolbar with Optimal Mobile & Desktop Layout */}
-        <div className="pt-2.5 border-t border-slate-150/70 dark:border-slate-800/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+      {/* Top Map Engine Selector & Mission Status Bar */}
+      <div className={`bg-white dark:bg-[#0f1422] p-2 sm:p-2.5 rounded-2xl border border-slate-100 dark:border-slate-850/80 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${isFullscreen ? 'hidden' : ''}`}>
           
           {/* 1. Dual Engine Tabs (OpenStreetMap vs Waze Live) */}
-          <div className="grid grid-cols-2 p-1 bg-slate-100 dark:bg-slate-900/90 rounded-2xl border border-slate-200/80 dark:border-slate-800 gap-1 w-full sm:w-auto">
+          <div className="grid grid-cols-2 p-1 bg-slate-100 dark:bg-slate-900/90 rounded-xl border border-slate-200/80 dark:border-slate-800 gap-1 w-full sm:w-auto">
             {/* OpenStreetMap Button */}
             <button
               type="button"
               onClick={() => setSelectedMapEngine('osm')}
-              className={`flex items-center justify-center gap-1.5 py-2 px-3 sm:px-3.5 rounded-xl text-xs font-black transition-all cursor-pointer ${
+              className={`h-9 flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 rounded-lg text-[11px] font-black transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                 selectedMapEngine === 'osm'
-                  ? 'bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 text-white shadow-md shadow-purple-950/35 ring-1 ring-purple-700/40'
+                  ? 'bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 text-white shadow-sm ring-1 ring-purple-700/40'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-800/60'
               }`}
             >
-              <Globe size={15} className={selectedMapEngine === 'osm' ? 'text-white' : 'text-purple-500'} />
-              <span>{language === 'ar' ? 'مسار الشاحنة (OSM)' : 'Truck Route (OSM)'}</span>
-              <span className={`text-[9px] px-1.5 py-0.2 rounded font-mono ${
+              <Globe size={14} className={`shrink-0 ${selectedMapEngine === 'osm' ? 'text-white' : 'text-purple-500'}`} />
+              <span>{language === 'ar' ? 'مسار الشاحنة' : 'Truck Route'}</span>
+              <span className={`hidden sm:inline text-[9px] px-1.5 py-0.5 rounded font-mono leading-none ${
                 selectedMapEngine === 'osm' ? 'bg-white/20 text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
               }`}>
-                0 ر.س
+                OSM
               </span>
             </button>
 
@@ -582,45 +583,44 @@ export default function DriverLiveMap({
             <button
               type="button"
               onClick={() => setSelectedMapEngine('waze')}
-              className={`flex items-center justify-center gap-1.5 py-2 px-3 sm:px-3.5 rounded-xl text-xs font-black transition-all cursor-pointer ${
+              className={`h-9 flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 rounded-lg text-[11px] font-black transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                 selectedMapEngine === 'waze'
-                  ? 'bg-gradient-to-r from-[#0099ff] to-[#0077cc] text-white shadow-md shadow-[#0088cc]/30 ring-1 ring-cyan-400/30'
+                  ? 'bg-gradient-to-r from-[#0099ff] to-[#0077cc] text-white shadow-sm ring-1 ring-cyan-400/30'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-800/60'
               }`}
             >
-              <Car size={15} className={selectedMapEngine === 'waze' ? 'text-white' : 'text-[#0088cc]'} />
-              <span>{language === 'ar' ? 'ملاحة ويز (Waze)' : 'Waze Live'}</span>
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              <Car size={14} className={`shrink-0 ${selectedMapEngine === 'waze' ? 'text-white' : 'text-[#0088cc]'}`} />
+              <span>{language === 'ar' ? 'ملاحة ويز' : 'Waze Live'}</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
             </button>
           </div>
 
           {/* 2. Fast Actions Group: SOS Emergency & Fullscreen Buttons */}
-          <div className="flex items-center gap-2 w-full sm:w-auto">
-            {/* SOS Emergency Button - High Visibility Beacon Style */}
+          <div className="flex items-center gap-1.5 w-full sm:w-auto shrink-0">
+            {/* SOS Emergency Button */}
             <button
               type="button"
               onClick={() => setSosModalOpen(true)}
-              className="flex-1 sm:flex-initial px-4 py-2.5 bg-gradient-to-r from-rose-600 via-rose-500 to-red-600 hover:from-rose-500 hover:to-red-500 active:scale-95 text-white font-black text-xs rounded-2xl transition-all shadow-md shadow-rose-600/30 border border-rose-400/40 flex items-center justify-center gap-2 cursor-pointer"
+              className="flex-1 sm:flex-initial h-9 px-3 sm:px-3.5 bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 active:scale-95 text-white font-black text-[11px] rounded-xl transition-all shadow-sm border border-rose-400/35 flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
               title={language === 'ar' ? 'طلب نجدة واستغاثة طارئة' : 'Emergency SOS Dispatch'}
             >
-              <ShieldAlert size={16} className="text-white animate-bounce" />
-              <span>{language === 'ar' ? 'طوارئ واستغاثة SOS' : 'Emergency SOS'}</span>
+              <ShieldAlert size={14} className="text-white shrink-0" />
+              <span>{language === 'ar' ? 'طوارئ SOS' : 'Emergency SOS'}</span>
             </button>
 
             {/* Fullscreen Expand Button */}
             <button
               type="button"
               onClick={() => setIsFullscreen(true)}
-              className="px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 active:scale-95 text-slate-800 dark:text-slate-200 font-black text-xs rounded-2xl border border-slate-200/80 dark:border-slate-700 shadow-xs flex items-center justify-center gap-1.5 cursor-pointer transition-all"
+              className="h-9 px-3 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 active:scale-95 text-slate-700 dark:text-slate-200 font-black text-[11px] rounded-xl border border-slate-200/80 dark:border-slate-700 shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer transition-all whitespace-nowrap shrink-0"
               title={language === 'ar' ? 'تكبير الخريطة لكامل الشاشة' : 'Expand Fullscreen'}
             >
-              <Maximize2 size={15} className="text-purple-600 dark:text-purple-400" />
-              <span className="hidden xs:inline">{language === 'ar' ? 'ملء الشاشة' : 'Fullscreen'}</span>
+              <Maximize2 size={14} className="text-purple-600 dark:text-purple-400 shrink-0" />
+              <span>{language === 'ar' ? 'ملء الشاشة' : 'Fullscreen'}</span>
             </button>
           </div>
 
         </div>
-      </div>
 
       {/* Main Map Frame */}
       <div 

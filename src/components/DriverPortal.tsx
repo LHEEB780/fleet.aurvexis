@@ -792,8 +792,9 @@ export default function DriverPortal({
       </div>
       )}
 
-      {/* Driver Welcome Hero Banner - Corporate FleetAurvexis Purple/Violet Gradient */}
-      <div className={embeddedMode ? '' : 'max-w-6xl mx-auto px-4 mt-6'}>
+      {/* Driver Welcome Hero Banner - Shown only on Driver Dashboard ('home') */}
+      {activeSubTab === 'home' && (
+      <div className={embeddedMode ? 'mb-6' : 'max-w-6xl mx-auto px-4 mt-6'}>
         <div className="bg-gradient-to-r from-[#0F172A] via-[#1E1B4B] to-[#0F172A] rounded-[2rem] sm:rounded-[2.5rem] p-5 sm:p-6 text-white shadow-xl relative overflow-hidden border border-purple-500/30">
           <div className="absolute top-0 right-0 w-64 h-64 bg-purple-500/15 rounded-full blur-3xl -translate-y-12 translate-x-12 pointer-events-none" />
           <div className="absolute bottom-0 left-0 w-64 h-64 bg-indigo-600/20 rounded-full blur-3xl translate-y-12 -translate-x-12 pointer-events-none" />
@@ -870,6 +871,7 @@ export default function DriverPortal({
           </div>
         </div>
       </div>
+      )}
 
       {/* Driver Portal 7 Sub-Navigation Tabs Bar (hidden in embeddedMode since sidebar hosts all 7 tabs) */}
       {!embeddedMode && (
@@ -1287,19 +1289,28 @@ export default function DriverPortal({
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
-              className="max-w-xl mx-auto bg-white dark:bg-[#0f1422] p-6 rounded-[2.5rem] border border-slate-100 dark:border-slate-850/80 shadow-sm text-right"
+              className="space-y-5 text-right"
             >
-              <div className="flex items-center gap-2.5 pb-4 border-b border-slate-100 dark:border-slate-850 mb-5">
-                <div className="p-2.5 bg-emerald-500/10 text-emerald-500 rounded-xl">
-                  <ClipboardCheck size={20} />
+              {/* Brand Purple Gradient Opening Header */}
+              <div className="bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 p-4 sm:p-5 rounded-3xl text-white shadow-lg relative overflow-hidden flex items-start sm:items-center gap-3">
+                <div className="absolute top-0 right-0 w-28 h-28 bg-white/5 rounded-full translate-x-10 -translate-y-10 pointer-events-none" />
+                <div className="absolute bottom-0 left-0 w-20 h-20 bg-black/15 rounded-full -translate-x-6 translate-y-6 pointer-events-none" />
+                <div className="relative z-10 w-11 h-11 rounded-2xl bg-gradient-to-br from-purple-400/30 via-fuchsia-500/20 to-indigo-500/30 border border-white/25 text-white flex items-center justify-center shrink-0 shadow-sm">
+                  <ClipboardCheck size={21} />
                 </div>
-                <div>
-                  <h3 className="text-xs font-black text-slate-900 dark:text-white">
-                    {language === 'ar' ? 'استمارة فحص واستلام المركبة الميدانية' : 'Vehicle Handover & Custody Inspection'}
-                  </h3>
-                  <p className="text-[10px] text-slate-450 dark:text-slate-500 font-semibold">{language === 'ar' ? 'تأكد من سلامة المعايير قبل الانطلاق في نوبة العمل أو عند إعادتها' : 'Inspect critical points prior to dispatching or return'}</p>
+                <div className="relative z-10 min-w-0">
+                  <h2 className="text-base sm:text-lg font-black text-white leading-snug">
+                    {language === 'ar' ? 'فحص واستلام الآلية الميداني' : 'Vehicle Handover & Custody Inspection'}
+                  </h2>
+                  <p className="text-xs text-purple-100/90 font-medium leading-relaxed mt-0.5">
+                    {language === 'ar'
+                      ? 'تأكد من سلامة المعايير الفنية قبل الانطلاق في نوبة العمل أو عند تسليم المركبة'
+                      : 'Inspect critical points prior to dispatching or return'}
+                  </p>
                 </div>
               </div>
+
+              <div className="max-w-xl mx-auto bg-white dark:bg-[#0f1422] p-6 rounded-[2.5rem] border border-slate-100 dark:border-slate-850/80 shadow-sm">
 
               {checklistSubmitted ? (
                 <div className="py-8 text-center space-y-3">
@@ -1450,6 +1461,7 @@ export default function DriverPortal({
 
                 </form>
               )}
+              </div>
             </motion.div>
           )}
 
@@ -1460,19 +1472,28 @@ export default function DriverPortal({
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
-              className="max-w-xl mx-auto bg-white dark:bg-[#0f1422] p-6 rounded-[2.5rem] border border-slate-100 dark:border-slate-850/80 shadow-sm text-right"
+              className="space-y-5 text-right"
             >
-              <div className="flex items-center gap-2.5 pb-4 border-b border-slate-100 dark:border-slate-850 mb-5">
-                <div className="p-2.5 bg-rose-500/10 text-rose-500 rounded-xl">
-                  <AlertTriangle size={18} />
+              {/* Brand Purple Gradient Opening Header */}
+              <div className="bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 p-4 sm:p-5 rounded-3xl text-white shadow-lg relative overflow-hidden flex items-start sm:items-center gap-3">
+                <div className="absolute top-0 right-0 w-28 h-28 bg-white/5 rounded-full translate-x-10 -translate-y-10 pointer-events-none" />
+                <div className="absolute bottom-0 left-0 w-20 h-20 bg-black/15 rounded-full -translate-x-6 translate-y-6 pointer-events-none" />
+                <div className="relative z-10 w-11 h-11 rounded-2xl bg-gradient-to-br from-purple-400/30 via-fuchsia-500/20 to-indigo-500/30 border border-white/25 text-white flex items-center justify-center shrink-0 shadow-sm">
+                  <Wrench size={21} />
                 </div>
-                <div>
-                  <h3 className="text-xs font-black text-slate-900 dark:text-white">
-                    {language === 'ar' ? 'الإبلاغ الفوري عن عطل أو طلب صيانة' : 'Report Roadside Fault / Maintenance Ticket'}
-                  </h3>
-                  <p className="text-[10px] text-slate-450 dark:text-slate-500 font-semibold">{language === 'ar' ? 'أرسل بلاغ عطل فني مباشر لغرفة عمليات الصيانة والورش فور حدوثه' : 'Submit instant fault notifications to workshops room'}</p>
+                <div className="relative z-10 min-w-0">
+                  <h2 className="text-base sm:text-lg font-black text-white leading-snug">
+                    {language === 'ar' ? 'الإبلاغ الفوري عن عطل فني' : 'Report Roadside Fault / Maintenance Ticket'}
+                  </h2>
+                  <p className="text-xs text-purple-100/90 font-medium leading-relaxed mt-0.5">
+                    {language === 'ar'
+                      ? 'أرسل بلاغ عطل فني مباشر لغرفة عمليات الصيانة والورش فور حدوثه'
+                      : 'Submit instant fault notifications to workshops room'}
+                  </p>
                 </div>
               </div>
+
+              <div className="max-w-xl mx-auto bg-white dark:bg-[#0f1422] p-6 rounded-[2.5rem] border border-slate-100 dark:border-slate-850/80 shadow-sm">
 
               {reportSubmitted ? (
                 <div className="py-8 text-center space-y-3">
@@ -1669,6 +1690,7 @@ export default function DriverPortal({
 
                 </form>
               )}
+              </div>
             </motion.div>
           )}
 
@@ -1681,6 +1703,29 @@ export default function DriverPortal({
               exit={{ opacity: 0, y: -10 }}
               className="space-y-6 text-right"
             >
+              {/* Brand Purple Gradient Opening Header */}
+              <div className="bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 p-4 sm:p-5 rounded-3xl text-white shadow-lg relative overflow-hidden flex items-start sm:items-center justify-between gap-3">
+                <div className="absolute top-0 right-0 w-28 h-28 bg-white/5 rounded-full translate-x-10 -translate-y-10 pointer-events-none" />
+                <div className="absolute bottom-0 left-0 w-20 h-20 bg-black/15 rounded-full -translate-x-6 translate-y-6 pointer-events-none" />
+                <div className="relative z-10 flex items-start sm:items-center gap-3 min-w-0">
+                  <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-purple-400/30 via-fuchsia-500/20 to-indigo-500/30 border border-white/25 text-white flex items-center justify-center shrink-0 shadow-sm">
+                    <FileText size={21} />
+                  </div>
+                  <div className="min-w-0">
+                    <h2 className="text-base sm:text-lg font-black text-white leading-snug">
+                      {language === 'ar' ? 'سجل الأنشطة والفحوصات السابقة' : 'Activity Logs & Inspection History'}
+                    </h2>
+                    <p className="text-xs text-purple-100/90 font-medium leading-relaxed mt-0.5">
+                      {language === 'ar'
+                        ? 'أرشيف كامل لمحاضر فحص واستلام المركبة وبلاغات الأعطال ومتابعتها مع الورشة'
+                        : 'Complete archive of vehicle handover inspections and reported roadside faults'}
+                    </p>
+                  </div>
+                </div>
+                <span className="relative z-10 px-3 py-1.5 bg-white/15 border border-white/25 rounded-xl text-xs font-black shrink-0 hidden sm:inline-flex">
+                  {submittedHandovers.length + submittedFaults.length} {language === 'ar' ? 'سجلات' : 'Logs'}
+                </span>
+              </div>
               
               {/* 1. Handovers checklist logs */}
               <div className="bg-white dark:bg-[#0f1422] p-5 rounded-3xl border border-slate-100 dark:border-slate-850/80 shadow-2xs">

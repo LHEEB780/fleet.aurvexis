@@ -678,19 +678,24 @@ export function AdminLegalManager({
   return (
     <div className="space-y-6" dir="rtl">
       {/* Top Banner & Stats */}
-      <div className="bg-gradient-to-r from-slate-900 via-purple-950 to-slate-900 text-white rounded-2xl p-6 shadow-xl border border-purple-900/40 relative overflow-hidden">
+      <div className="bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 text-white rounded-3xl p-6 shadow-xl border border-purple-700/35 relative overflow-hidden">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 relative z-10">
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/20 text-purple-300 text-xs font-semibold border border-purple-500/30">
-              <Shield size={13} />
-              <span>نظام حوكمة الشؤون القانونية والامتثال السحابي</span>
+          <div className="flex items-start gap-3.5">
+            <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-purple-400/30 via-fuchsia-500/20 to-indigo-500/30 border border-white/25 text-white flex items-center justify-center shrink-0 shadow-sm mt-1">
+              <Scale size={21} />
             </div>
-            <h2 className="text-xl sm:text-2xl font-bold tracking-tight">
-              إدارة الوثائق القانونية، السياسات، وحقوق الخصوصية (Legal & Compliance)
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
-              تحكم كامل في نصوص شروط الخدمة، سياسات الخصوصية، ملفات تعريف الارتباط، وتدقيق الامتثال مع معايير PDPL و GDPR دون المساس بهوية النظام.
-            </p>
+            <div className="space-y-1">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/20 text-purple-200 text-xs font-semibold border border-purple-400/30">
+                <Shield size={13} />
+                <span>نظام حوكمة الشؤون القانونية والامتثال السحابي</span>
+              </div>
+              <h2 className="text-xl sm:text-2xl font-bold tracking-tight">
+                إدارة الوثائق القانونية، السياسات، وحقوق الخصوصية (Legal & Compliance)
+              </h2>
+              <p className="text-xs sm:text-sm text-purple-100/85 max-w-2xl leading-relaxed">
+                تحكم كامل في نصوص شروط الخدمة، سياسات الخصوصية، ملفات تعريف الارتباط، وتدقيق الامتثال مع معايير PDPL و GDPR دون المساس بهوية النظام.
+              </p>
+            </div>
           </div>
 
           <div className="flex items-center gap-3">

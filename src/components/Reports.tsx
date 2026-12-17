@@ -1262,15 +1262,18 @@ export default function Reports({ user, isDarkMode }: ReportsProps) {
     <div className="space-y-6 text-right" dir="rtl">
       
       {/* Upper Control Bar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <div className="w-10 h-10 rounded-xl bg-violet-50 dark:bg-violet-950/20 text-violet-600 dark:text-violet-400 flex items-center justify-center">
-              <BarChart3 size={20} className="animate-pulse" />
-            </div>
-            <div>
-              <div className="flex items-center gap-1.5 flex-wrap">
-                <h1 id="reports-main-title" className="text-xl font-black text-slate-900 dark:text-white">ذكاء الأعمال والتقارير الشاملة</h1>
+      <div className="bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 p-5 sm:p-6 rounded-3xl text-white shadow-lg border border-purple-700/35 relative overflow-hidden flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="absolute top-0 right-0 w-40 h-40 bg-white/5 rounded-full translate-x-12 -translate-y-12 pointer-events-none" />
+        <div className="absolute bottom-0 left-0 w-32 h-32 bg-black/15 rounded-full -translate-x-10 translate-y-10 pointer-events-none" />
+
+        <div className="relative z-10 flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-purple-400/30 via-fuchsia-500/20 to-indigo-500/30 border border-white/25 text-white flex items-center justify-center shrink-0 shadow-sm">
+            <BarChart3 size={21} />
+          </div>
+          <div>
+            <div className="flex items-center gap-2 flex-wrap">
+              <h1 id="reports-main-title" className="text-lg sm:text-xl font-black text-white">ذكاء الأعمال والتقارير الشاملة</h1>
+              <span className="text-slate-800 dark:text-slate-200">
                 <ContextualHelp 
                   id="reports"
                   titleAr="مركز ذكاء الأعمال والتقارير الشاملة"
@@ -1295,21 +1298,21 @@ export default function Reports({ user, isDarkMode }: ReportsProps) {
                   ]}
                   language={language}
                 />
-              </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                {language === 'ar' 
-                  ? 'مؤشرات أداء الأسطول التراكمية، تتبع النفقات التشغيلية، ومطابقتها دقيقة للقطع اللوجستية كلياً.'
-                  : 'Cumulative fleet performance metrics, operational expenditure tracking, and accurate inventory reconciliation.'}
-              </p>
+              </span>
             </div>
+            <p className="text-xs text-purple-100/85 mt-0.5 leading-relaxed">
+              {language === 'ar' 
+                ? 'مؤشرات أداء الأسطول التراكمية، تتبع النفقات التشغيلية، ومطابقتها دقيقة للقطع اللوجستية كلياً.'
+                : 'Cumulative fleet performance metrics, operational expenditure tracking, and accurate inventory reconciliation.'}
+            </p>
           </div>
         </div>
 
         {/* Action Triggers: Export, Print */}
-        <div className="flex items-center gap-2 self-stretch md:self-auto flex-wrap md:flex-nowrap">
+        <div className="relative z-10 flex items-center gap-2 self-stretch lg:self-auto flex-wrap md:flex-nowrap">
           <button
             onClick={handleExportCSV}
-            className="flex-1 md:flex-none flex items-center justify-center gap-1.5 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-black shadow-sm transition-all active:scale-95 cursor-pointer"
+            className="flex-1 md:flex-none flex items-center justify-center gap-1.5 px-3.5 py-2 bg-emerald-500/90 hover:bg-emerald-500 text-white rounded-xl text-xs font-black shadow-sm transition-all active:scale-95 cursor-pointer border border-emerald-400/30"
           >
             <FileSpreadsheet size={15} />
             <span>{language === 'ar' ? 'تصدير البيانات (CSV)' : 'Export CSV'}</span>
@@ -1317,7 +1320,7 @@ export default function Reports({ user, isDarkMode }: ReportsProps) {
 
           <button
             onClick={handleExportPDF}
-            className="flex-1 md:flex-none flex items-center justify-center gap-1.5 px-3.5 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-black shadow-sm transition-all active:scale-95 cursor-pointer"
+            className="flex-1 md:flex-none flex items-center justify-center gap-1.5 px-3.5 py-2 bg-rose-500/90 hover:bg-rose-500 text-white rounded-xl text-xs font-black shadow-sm transition-all active:scale-95 cursor-pointer border border-rose-400/30"
           >
             <FileText size={15} />
             <span>{language === 'ar' ? 'تصدير تقرير PDF منظم' : 'Export Structured PDF'}</span>
@@ -1325,7 +1328,7 @@ export default function Reports({ user, isDarkMode }: ReportsProps) {
           
           <button
             onClick={() => window.print()}
-            className="flex-1 md:flex-none flex items-center justify-center gap-1.5 px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-800 dark:hover:bg-slate-700 rounded-xl text-xs font-black shadow-sm transition-all active:scale-95 cursor-pointer"
+            className="flex-1 md:flex-none flex items-center justify-center gap-1.5 px-3.5 py-2 bg-white/15 hover:bg-white/25 text-white rounded-xl text-xs font-black shadow-sm transition-all active:scale-95 cursor-pointer border border-white/20 backdrop-blur-xs"
           >
             <Printer size={15} />
             <span>{language === 'ar' ? 'طباعة الشاشة الحالية' : 'Print View'}</span>

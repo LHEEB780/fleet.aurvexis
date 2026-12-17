@@ -748,7 +748,9 @@ export default function Projects({ user }: ProjectsProps) {
             </div>
             
             <h1 className="text-2xl md:text-3xl font-black tracking-tight text-white flex items-center gap-3">
-              <Briefcase size={32} className="text-purple-300 animate-pulse" />
+              <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-purple-400/30 via-fuchsia-500/20 to-indigo-500/30 border border-white/25 text-white flex items-center justify-center shrink-0 shadow-sm">
+                <Briefcase size={22} />
+              </div>
               <span>{t.title}</span>
             </h1>
             

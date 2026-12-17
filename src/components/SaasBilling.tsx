@@ -641,53 +641,62 @@ export default function SaasBilling({ user }: { user?: User }) {
       </AnimatePresence>
 
       {/* Title & Controls Bar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 font-sans">
-        <div>
-          <div className="flex items-center gap-2 flex-wrap">
-            <h1 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <span className="bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 dark:from-purple-300 dark:via-violet-300 dark:to-indigo-300 bg-clip-text text-transparent">
-                {language === 'ar' ? 'إدارة الاشتراك والفوترة الموحدة' : 'Subscription & SaaS Billing Panel'}
-              </span>
-              <span className="text-[10px] bg-violet-500/10 text-violet-600 dark:text-violet-400 px-2 py-0.5 rounded-full font-black border border-violet-500/15 shrink-0 animate-pulse">
-                {language === 'ar' ? 'بوابة الفوترة والاشتراكات' : 'Billing Gateway'}
-              </span>
-            </h1>
-            <ContextualHelp 
-              id="saas-billing"
-              titleAr="بوابة الفوترة والاشتراكات"
-              titleEn="SaaS Billing & Subscriptions"
-              explanationAr="عرض ومراقبة سعة الباقات النشطة (عدد السائقين والمعدات المتاحة)، الترقية المباشرة للخطط الشهرية والسنوية، واستعراض سجل الفواتير كلياً."
-              explanationEn="A complete billing operations dashboard mapping current operational resource limits (fleets, drivers, workshops) to dynamic subscription upgrades."
-              benefitsAr={[
-                "متابعة حية لنسب استغلال الحصص والحدود المسموحة لحسابك الموحد.",
-                "الدفع والترقية الآمنة الفورية للخطة الاحترافية أو الشركات.",
-                "أرشفة وتنزيل الفواتير السابقة إلكترونيّاً بصيغة PDF مجهزة وطباعتها."
-              ]}
-              benefitsEn={[
-                "Displays dynamic resource meters alerting you when approaching account quota maximums.",
-                "Enables single-click upgrade authorizations to professional and corporate tiers safely.",
-                "Provides quick billing history table with downloadable transaction receipts."
-              ]}
-              tipsAr={[
-                "اختر الدفع السنوي لتوفير حتى 20% من التكلفة الإجمالية لباقات خدمات FleetAurvexis المتقدمة."
-              ]}
-              tipsEn={[
-                "Opting for Yearly Billing cycle directly waives 20% off all FleetAurvexis billing limits automatically."
-              ]}
-              language={language}
-            />
+      <div className="bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 p-5 sm:p-6 rounded-3xl text-white shadow-lg border border-purple-700/35 relative overflow-hidden flex flex-col lg:flex-row lg:items-center justify-between gap-4 font-sans">
+        <div className="absolute top-0 right-0 w-40 h-40 bg-white/5 rounded-full translate-x-12 -translate-y-12 pointer-events-none" />
+        <div className="absolute bottom-0 left-0 w-32 h-32 bg-black/15 rounded-full -translate-x-10 translate-y-10 pointer-events-none" />
+
+        <div className="relative z-10 flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-purple-400/30 via-fuchsia-500/20 to-indigo-500/30 border border-white/25 text-white flex items-center justify-center shrink-0 shadow-sm">
+            <CreditCard size={21} />
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            راقب حجم استهلاك الموارد المتاحة في مؤسستك، تحكم بالخطط المتاحة، وراجع الفواتير والمدفوعات فوريًا.
-          </p>
+          <div>
+            <div className="flex items-center gap-2 flex-wrap">
+              <h1 className="text-lg sm:text-xl font-black text-white flex items-center gap-2">
+                <span>
+                  {language === 'ar' ? 'إدارة الاشتراك والفوترة الموحدة' : 'Subscription & SaaS Billing Panel'}
+                </span>
+              </h1>
+              <span className="text-slate-800 dark:text-slate-200">
+                <ContextualHelp 
+                  id="saas-billing"
+                  titleAr="بوابة الفوترة والاشتراكات"
+                  titleEn="SaaS Billing & Subscriptions"
+                  explanationAr="عرض ومراقبة سعة الباقات النشطة (عدد السائقين والمعدات المتاحة)، الترقية المباشرة للخطط الشهرية والسنوية، واستعراض سجل الفواتير كلياً."
+                  explanationEn="A complete billing operations dashboard mapping current operational resource limits (fleets, drivers, workshops) to dynamic subscription upgrades."
+                  benefitsAr={[
+                    "متابعة حية لنسب استغلال الحصص والحدود المسموحة لحسابك الموحد.",
+                    "الدفع والترقية الآمنة الفورية للخطة الاحترافية أو الشركات.",
+                    "أرشفة وتنزيل الفواتير السابقة إلكترونيّاً بصيغة PDF مجهزة وطباعتها."
+                  ]}
+                  benefitsEn={[
+                    "Displays dynamic resource meters alerting you when approaching account quota maximums.",
+                    "Enables single-click upgrade authorizations to professional and corporate tiers safely.",
+                    "Provides quick billing history table with downloadable transaction receipts."
+                  ]}
+                  tipsAr={[
+                    "اختر الدفع السنوي لتوفير حتى 20% من التكلفة الإجمالية لباقات خدمات FleetAurvexis المتقدمة."
+                  ]}
+                  tipsEn={[
+                    "Opting for Yearly Billing cycle directly waives 20% off all FleetAurvexis billing limits automatically."
+                  ]}
+                  language={language}
+                />
+              </span>
+            </div>
+            <p className="text-xs text-purple-100/85 mt-1 leading-relaxed">
+              {language === 'ar'
+                ? 'راقب حجم استهلاك الموارد المتاحة في مؤسستك، تحكم بالخطط المتاحة، وراجع الفواتير والمدفوعات فوريًا.'
+                : 'Monitor resource consumption quotas, manage subscription tiers, and review invoices instantly.'}
+            </p>
+          </div>
         </div>
 
         {/* Action Controls: Currency Selector + Billing Plan toggler */}
-        <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5 self-stretch sm:self-auto shrink-0 w-full sm:w-auto">
+        <div className="relative z-10 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5 self-stretch sm:self-auto shrink-0 w-full sm:w-auto">
           {/* Currency Selector (SAR, AED, USD, IQD, JOD) */}
-          <div className="flex items-center gap-1 p-1 bg-white dark:bg-[#0f1422] border border-slate-150 dark:border-slate-800 rounded-2xl select-none shadow-xs max-w-full overflow-hidden">
-            <span className="text-[10px] font-bold text-slate-400 px-2 flex items-center gap-1 shrink-0">
-              <Coins size={12} className="text-amber-500 shrink-0" />
+          <div className="flex items-center gap-1 p-1 bg-white/10 border border-white/20 rounded-2xl select-none backdrop-blur-xs max-w-full overflow-hidden">
+            <span className="text-[10px] font-bold text-purple-100 px-2 flex items-center gap-1 shrink-0">
+              <Coins size={12} className="text-amber-300 shrink-0" />
               <span className="hidden xs:inline">{language === 'ar' ? 'العملة:' : 'Currency:'}</span>
             </span>
 
@@ -702,8 +711,8 @@ export default function SaasBilling({ user }: { user?: User }) {
                     onClick={() => handleSelectCurrency(c.id)}
                     className={`px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-xl text-xs font-black transition-all flex items-center gap-1 cursor-pointer shrink-0 active:scale-95 ${
                       isActive
-                        ? 'bg-amber-500 text-white shadow-xs font-black'
-                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60'
+                        ? 'bg-amber-400 text-slate-950 shadow-xs font-black'
+                        : 'text-purple-100 hover:text-white hover:bg-white/15'
                     }`}
                     title={`${c.nameAr} (${c.code}) - ${c.rateVsUsd === 1 ? 'العملة المرجعية' : `1 USD = ${c.rateVsUsd} ${c.code}`}`}
                   >
@@ -719,13 +728,13 @@ export default function SaasBilling({ user }: { user?: User }) {
           </div>
 
           {/* Billing Plan toggler */}
-          <div className="flex items-center justify-center gap-1.5 p-1 bg-white dark:bg-[#0f1422] border border-slate-150 dark:border-slate-800 rounded-2xl select-none shadow-xs w-full sm:w-auto">
+          <div className="flex items-center justify-center gap-1.5 p-1 bg-white/10 border border-white/20 rounded-2xl select-none backdrop-blur-xs w-full sm:w-auto">
             <button
               onClick={() => setBillingCycle('yearly')}
               className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                 billingCycle === 'yearly'
-                  ? 'bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 text-white shadow-md shadow-purple-950/35 border border-purple-700/35'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  ? 'bg-white text-purple-950 shadow-md'
+                  : 'text-purple-100 hover:text-white hover:bg-white/10'
               }`}
             >
               <span>دفع سنوي 🎉</span>
@@ -735,8 +744,8 @@ export default function SaasBilling({ user }: { user?: User }) {
               onClick={() => setBillingCycle('monthly')}
               className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-xl text-xs font-black transition-all flex items-center justify-center cursor-pointer ${
                 billingCycle === 'monthly'
-                  ? 'bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 text-white shadow-md shadow-purple-950/35 border border-purple-700/35'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  ? 'bg-white text-purple-950 shadow-md'
+                  : 'text-purple-100 hover:text-white hover:bg-white/10'
               }`}
             >
               دفع شهري 🗓️

@@ -2077,7 +2077,9 @@ export default function Inventory({ user }: InventoryProps) {
               
               <div className="flex items-center gap-2 flex-wrap">
                 <h1 className="text-2xl md:text-3xl font-black tracking-tight text-white flex items-center gap-3">
-                  <Warehouse size={32} className="text-purple-300 animate-pulse" />
+                  <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-purple-400/30 via-fuchsia-500/20 to-indigo-500/30 border border-white/25 text-white flex items-center justify-center shrink-0 shadow-sm">
+                    <Warehouse size={22} />
+                  </div>
                   <span>{language === 'ar' ? 'إدارة منشآت المخازن والقطع' : 'Spare Parts & Inventory Warehouse'}</span>
                 </h1>
                 <ContextualHelp 

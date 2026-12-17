@@ -505,6 +505,9 @@ export default function Technicians({ user }: { user?: User }) {
             <span>متابعة وتوزيع كفاءة الكادر الفني للورش</span>
           </span>
           <div className="flex items-center gap-3 flex-wrap">
+            <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-purple-400/30 via-fuchsia-500/20 to-indigo-500/30 border border-white/25 text-white flex items-center justify-center shrink-0 shadow-sm">
+              <Users size={21} />
+            </div>
             <h1 className="text-xl md:text-2xl font-black text-white tracking-tight flex items-center gap-2.5">
               <span>{language === 'ar' ? 'إدارة الفنيين والعاملين' : 'Technicians & Staff Panel'}</span>
             </h1>

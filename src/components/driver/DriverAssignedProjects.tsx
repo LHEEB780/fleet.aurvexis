@@ -49,24 +49,29 @@ export default function DriverAssignedProjects({
   return (
     <div className="space-y-6" dir={dir}>
       
-      {/* Top Banner */}
-      <div className="bg-white dark:bg-[#0f1422] p-5 rounded-3xl border border-slate-100 dark:border-slate-850 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="p-3 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 rounded-2xl">
-            <Building2 size={22} />
+      {/* Brand Purple Gradient Opening Header */}
+      <div className="bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 p-4 sm:p-5 rounded-3xl text-white shadow-lg relative overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="absolute top-0 right-0 w-28 h-28 bg-white/5 rounded-full translate-x-10 -translate-y-10 pointer-events-none" />
+        <div className="absolute bottom-0 left-0 w-20 h-20 bg-black/15 rounded-full -translate-x-6 translate-y-6 pointer-events-none" />
+
+        <div className="relative z-10 flex items-start sm:items-center gap-3 min-w-0">
+          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-purple-400/30 via-fuchsia-500/20 to-indigo-500/30 border border-white/25 text-white flex items-center justify-center shrink-0 shadow-sm">
+            <Building2 size={21} />
           </div>
-          <div>
-            <h2 className="text-sm font-black text-slate-900 dark:text-white">
+          <div className="min-w-0">
+            <h2 className="text-base sm:text-lg font-black text-white leading-snug">
               {language === 'ar' ? 'المشاريع اللوجستية المسندة وأوامر العمل' : 'Assigned Projects & Field Work Orders'}
             </h2>
-            <p className="text-[10.5px] text-slate-400 font-semibold mt-0.5">
-              {language === 'ar' ? 'استعرض المشاريع الإنشائية والتوريدية المخصصة لمركبتك مع تفاصيل مهام كل موقع' : 'View active construction & supply projects allocated to your vehicle'}
+            <p className="text-xs text-purple-100/90 font-medium leading-relaxed mt-0.5">
+              {language === 'ar'
+                ? 'استعرض المشاريع الإنشائية والتوريدية المخصصة لمركبتك مع تفاصيل مهام كل موقع'
+                : 'View active construction & supply projects allocated to your vehicle'}
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <span className="px-3 py-1.5 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 rounded-xl text-xs font-black">
+        <div className="relative z-10 flex items-center gap-2 shrink-0 self-start sm:self-center">
+          <span className="px-3.5 py-1.5 bg-white/15 text-white border border-white/25 rounded-xl text-xs font-black backdrop-blur-xs">
             {projects.length} {language === 'ar' ? 'مشاريع نشطة' : 'Active Projects'}
           </span>
         </div>

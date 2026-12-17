@@ -52,7 +52,8 @@ import {
   UploadCloud,
   History,
   Phone,
-  FileText
+  FileText,
+  LayoutDashboard
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
@@ -2622,39 +2623,48 @@ export default function Dashboard({ user, activeTechSection = 'dashboard', onNav
               </span>
             </div>
 
-            <h1 className="text-lg sm:text-xl font-black text-white flex items-center justify-start gap-2 flex-wrap">
-              <span>{language === 'ar' ? 'بوابة المراقبة الفنية وتقارير جودة وصحة الأسطول' : 'Technical Monitoring & Fleet Health Portal'}</span>
-              <ContextualHelp 
-                id="viewer-dash"
-                titleAr="بوابة المراقبة والتدقيق الفني"
-                titleEn="Fleet Quality & Audit Controls"
-                explanationAr="بوابة حصرية مخصصة لمراقبي الجودة ومديري التشغيل لاستعراض ومتابعة المؤشرات والتقارير الفنية للورش والآليات وقراءات MTBF ومعايير جودة العمليات."
-                explanationEn="A specialized portal crafted for quality assurance officers to investigate status summaries, trace overall equipment effectiveness (OEE), and review MTBF indices."
-                benefitsAr={[
-                  "تتبع حي لموقع المركبات وحالتها الميدانية الحالية عبر الخرائط الجغرافية الفورية.",
-                  "مراجعة إحصائيات ضغط العمل للورش والطاقة الاستيعابية لمربعات الصيانة.",
-                  "تقييم دقيق لمؤشرات جودة الإصلاح من المرة الأولى وعمل مقارنات شهرية لتأكيد التحسن."
-                ]}
-                benefitsEn={[
-                  "Trace instant geographical locations and live health indicators of assets.",
-                  "Verify real-time workloads and active bays bottleneck distributions.",
-                  "Monitor long-term FTR metrics and contrast performance across monthly intervals."
-                ]}
-                tipsAr={[
-                  "انقر فوق أي أيقونة أو خلية بالخرائط المباشرة أو الرسوم البيانية لتحديث الفلاتر التفاعلية الجارية."
-                ]}
-                tipsEn={[
-                  "Extract deep diagnostic insights by combining multiple graphical filters on the fly."
-                ]}
-                language={language}
-              />
-            </h1>
+            <div className="flex items-start gap-3.5">
+              <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-purple-400/30 via-fuchsia-500/20 to-indigo-500/30 border border-white/25 text-white flex items-center justify-center shrink-0 shadow-sm mt-0.5">
+                <Eye size={21} />
+              </div>
+              <div className="space-y-1 flex-1 min-w-0">
+                <h1 className="text-lg sm:text-xl font-black text-white flex items-center justify-start gap-2 flex-wrap">
+                  <span>{language === 'ar' ? 'بوابة المراقبة الفنية وتقارير جودة وصحة الأسطول' : 'Technical Monitoring & Fleet Health Portal'}</span>
+                  <span className="text-slate-800 dark:text-slate-200">
+                    <ContextualHelp 
+                      id="viewer-dash"
+                      titleAr="بوابة المراقبة والتدقيق الفني"
+                      titleEn="Fleet Quality & Audit Controls"
+                      explanationAr="بوابة حصرية مخصصة لمراقبي الجودة ومديري التشغيل لاستعراض ومتابعة المؤشرات والتقارير الفنية للورش والآليات وقراءات MTBF ومعايير جودة العمليات."
+                      explanationEn="A specialized portal crafted for quality assurance officers to investigate status summaries, trace overall equipment effectiveness (OEE), and review MTBF indices."
+                      benefitsAr={[
+                        "تتبع حي لموقع المركبات وحالتها الميدانية الحالية عبر الخرائط الجغرافية الفورية.",
+                        "مراجعة إحصائيات ضغط العمل للورش والطاقة الاستيعابية لمربعات الصيانة.",
+                        "تقييم دقيق لمؤشرات جودة الإصلاح من المرة الأولى وعمل مقارنات شهرية لتأكيد التحسن."
+                      ]}
+                      benefitsEn={[
+                        "Trace instant geographical locations and live health indicators of assets.",
+                        "Verify real-time workloads and active bays bottleneck distributions.",
+                        "Monitor long-term FTR metrics and contrast performance across monthly intervals."
+                      ]}
+                      tipsAr={[
+                        "انقر فوق أي أيقونة أو خلية بالخرائط المباشرة أو الرسوم البيانية لتحديث الفلاتر التفاعلية الجارية."
+                      ]}
+                      tipsEn={[
+                        "Extract deep diagnostic insights by combining multiple graphical filters on the fly."
+                      ]}
+                      language={language}
+                    />
+                  </span>
+                </h1>
 
-            <p className="text-xs text-white/90 font-medium leading-relaxed max-w-3xl">
-              {language === 'ar'
-                ? `أهلاً بك، ${user.name} (${user.title}). يمنحك هذا الموديل وصولاً مستنداً فائقاً لمتابعة المؤشرات والتقارير الفنية للورش والآليات وقراءات MTBF.`
-                : `Welcome, ${user.name} (${user.title}). This portal grants you advanced read-only access to investigate real-time telemetry, shop floor activities, and MTBF indices.`}
-            </p>
+                <p className="text-xs text-white/90 font-medium leading-relaxed max-w-3xl">
+                  {language === 'ar'
+                    ? `أهلاً بك، ${user.name} (${user.title}). يمنحك هذا الموديل وصولاً مستنداً فائقاً لمتابعة المؤشرات والتقارير الفنية للورش والآليات وقراءات MTBF.`
+                    : `Welcome, ${user.name} (${user.title}). This portal grants you advanced read-only access to investigate real-time telemetry, shop floor activities, and MTBF indices.`}
+                </p>
+              </div>
+            </div>
           </div>
 
           <div className="relative z-10 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
@@ -3016,41 +3026,48 @@ export default function Dashboard({ user, activeTechSection = 'dashboard', onNav
         <div className="absolute top-0 right-0 w-48 h-48 bg-white/5 rounded-full translate-x-16 -translate-y-16 pointer-events-none" />
         <div className="absolute bottom-0 left-0 w-36 h-36 bg-black/5 rounded-full -translate-x-12 translate-y-12 pointer-events-none" />
 
-        <div className="relative z-10 space-y-1.5 flex-1">
-          <div className="flex items-center gap-2 flex-wrap justify-start">
-            <h1 className="text-lg sm:text-xl font-black text-white flex items-center justify-start gap-2 flex-wrap">
-              <span>{language === 'ar' ? 'لوحة المعلومات والتحكم العام' : 'Dashboard Panel'}</span>
-              <ContextualHelp 
-                id="dashboard"
-                titleAr="لوحة تحكم الأسطول المركزية"
-                titleEn="Central Fleet Dashboard"
-                explanationAr="لوحة تحليلات شاملة تتيح مراقبة وتتبع حالة كافة مركبات ومعدات الأسطول، وحساب الجاهزية التشغيلية اليومية، وتوفر الورش الفنية في الوقت الحقيقي."
-                explanationEn="A complete analytical cockpit to inspect and control the status of all fleet vehicles, instantly calculated operational availability, and workshop load in real-time."
-                benefitsAr={[
-                  "رؤية 360 درجة لجميع تفاصيل الصيانة والتكلفة الإجمالية في شاشة واحدة.",
-                  "معالجة سريعة لطلبات الخدمة المعلقة وتتبع ذكي لمؤشرات استهلاك الوقود والانبعاثات.",
-                  "مراقبة الإنتاجية الإجمالية للمشغلين والفنيين والورش بشكل فوري."
-                ]}
-                benefitsEn={[
-                  "Full 360-degree control over active work tickets and spare inventory values under a single view.",
-                  "Fast-track processing for waiting tasks with native real-time status telemetry.",
-                  "Monitor technician allocation levels and average repair cycles."
-                ]}
-                tipsAr={[
-                  "انقر على بطاقات الأرقام الكبيرة في الأعلى لتصفية الأسطول حسب الحالة والتركيز السريع على التنبيهات النشطة."
-                ]}
-                tipsEn={[
-                  "Click on any top metric card to instantly filter elements and isolate high-priority fleet warnings."
-                ]}
-                language={language}
-              />
-            </h1>
+        <div className="relative z-10 flex items-center gap-3.5 flex-1">
+          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-purple-400/30 via-fuchsia-500/20 to-indigo-500/30 border border-white/25 text-white flex items-center justify-center shrink-0 shadow-sm">
+            <LayoutDashboard size={21} />
           </div>
-          <p className="text-xs text-white/95 font-medium leading-relaxed max-w-3xl">
-            {language === 'ar' 
-              ? `مرحباً ${user.name}، إليك حالة وطاقة حركة الأسطول اليوم.` 
-              : `Hello ${user.name}, here is the current fleet activity status.`}
-          </p>
+          <div className="space-y-1 flex-1 min-w-0">
+            <div className="flex items-center gap-2 flex-wrap justify-start">
+              <h1 className="text-lg sm:text-xl font-black text-white flex items-center justify-start gap-2 flex-wrap">
+                <span>{language === 'ar' ? 'لوحة المعلومات والتحكم العام' : 'Dashboard Panel'}</span>
+                <span className="text-slate-800 dark:text-slate-200">
+                  <ContextualHelp 
+                    id="dashboard"
+                    titleAr="لوحة تحكم الأسطول المركزية"
+                    titleEn="Central Fleet Dashboard"
+                    explanationAr="لوحة تحليلات شاملة تتيح مراقبة وتتبع حالة كافة مركبات ومعدات الأسطول، وحساب الجاهزية التشغيلية اليومية، وتوفر الورش الفنية في الوقت الحقيقي."
+                    explanationEn="A complete analytical cockpit to inspect and control the status of all fleet vehicles, instantly calculated operational availability, and workshop load in real-time."
+                    benefitsAr={[
+                      "رؤية 360 درجة لجميع تفاصيل الصيانة والتكلفة الإجمالية في شاشة واحدة.",
+                      "معالجة سريعة لطلبات الخدمة المعلقة وتتبع ذكي لمؤشرات استهلاك الوقود والانبعاثات.",
+                      "مراقبة الإنتاجية الإجمالية للمشغلين والفنيين والورش بشكل فوري."
+                    ]}
+                    benefitsEn={[
+                      "Full 360-degree control over active work tickets and spare inventory values under a single view.",
+                      "Fast-track processing for waiting tasks with native real-time status telemetry.",
+                      "Monitor technician allocation levels and average repair cycles."
+                    ]}
+                    tipsAr={[
+                      "انقر على بطاقات الأرقام الكبيرة في الأعلى لتصفية الأسطول حسب الحالة والتركيز السريع على التنبيهات النشطة."
+                    ]}
+                    tipsEn={[
+                      "Click on any top metric card to instantly filter elements and isolate high-priority fleet warnings."
+                    ]}
+                    language={language}
+                  />
+                </span>
+              </h1>
+            </div>
+            <p className="text-xs text-white/95 font-medium leading-relaxed max-w-3xl">
+              {language === 'ar' 
+                ? `مرحباً ${user.name}، إليك حالة وطاقة حركة الأسطول اليوم.` 
+                : `Hello ${user.name}, here is the current fleet activity status.`}
+            </p>
+          </div>
         </div>
 
         <div className="relative z-10 flex items-center gap-3 shrink-0">

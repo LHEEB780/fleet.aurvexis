@@ -2518,37 +2518,23 @@ export default function AppLayout({
             >
               {/* Page Sub-Header (Scrolls Naturally, Not Sticky) */}
               {activeTab !== 'maintenance-bot' && activeTab !== 'help-center' && (
-                <div className={`rounded-3xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4 transition-all duration-300 shadow-xs ${
-                  activeTab === 'external-maintenance'
-                    ? 'bg-gradient-to-br from-indigo-950 via-purple-900 to-slate-950 text-white border border-purple-700/40 shadow-lg shadow-purple-950/25'
-                    : 'bg-white dark:bg-[#0f1422] border border-slate-100 dark:border-slate-800/80'
-                }`}>
-                  <div className="flex items-center gap-3">
-                    <div className={`p-2.5 rounded-xl shrink-0 ${
-                      activeTab === 'external-maintenance'
-                        ? 'bg-white/20 dark:bg-purple-500/25 text-white border border-white/20 shadow-xs backdrop-blur-xs'
-                        : 'bg-brand-blue-500/10 text-brand-blue-600 dark:text-[#38bdf8]'
-                    }`}>
-                      {TAB_LABELS[activeTab]?.icon || <LayoutDashboard size={18} />}
+                <div className="bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 text-white border border-purple-700/40 rounded-3xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4 transition-all duration-300 shadow-lg shadow-purple-950/20 relative overflow-hidden">
+                  <div className="absolute top-0 right-0 w-36 h-36 bg-white/5 rounded-full translate-x-12 -translate-y-12 pointer-events-none" />
+                  <div className="absolute bottom-0 left-0 w-28 h-28 bg-black/15 rounded-full -translate-x-10 translate-y-10 pointer-events-none" />
+                  <div className="relative z-10 flex items-center gap-3.5">
+                    <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-purple-400/30 via-fuchsia-500/20 to-indigo-500/30 border border-white/25 text-white flex items-center justify-center shrink-0 shadow-sm [&>svg]:w-5 [&>svg]:h-5">
+                      {TAB_LABELS[activeTab]?.icon || <LayoutDashboard size={20} />}
                     </div>
                     <div>
-                      <h1 className={`text-base sm:text-lg font-black leading-tight ${
-                        activeTab === 'external-maintenance'
-                          ? 'text-white drop-shadow-xs'
-                          : 'text-slate-900 dark:text-white'
-                      }`}>
+                      <h1 className="text-base sm:text-lg font-black leading-tight text-white drop-shadow-xs">
                         {language === 'ar' ? TAB_LABELS[activeTab]?.ar : TAB_LABELS[activeTab]?.en}
                       </h1>
-                      <p className={`text-[10px] font-bold mt-0.5 ${
-                        activeTab === 'external-maintenance'
-                          ? 'text-purple-200 dark:text-purple-300/90'
-                          : 'text-slate-500 dark:text-slate-400'
-                      }`}>
+                      <p className="text-[11px] font-bold mt-0.5 text-purple-100/85">
                         {language === 'ar' ? 'بوابة التشغيل الشاملة والتحكم بالأسطول' : 'Comprehensive Operations & Fleet Control Portal'}
                       </p>
                     </div>
                   </div>
-                  <div className="w-full md:w-auto overflow-x-auto min-w-0 md:overflow-visible">
+                  <div className="relative z-10 w-full md:w-auto overflow-x-auto min-w-0 md:overflow-visible">
                     <Breadcrumbs activeTab={activeTab} setActiveTab={setActiveTab} language={language} variant="inline" />
                   </div>
                 </div>

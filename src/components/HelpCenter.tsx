@@ -965,9 +965,14 @@ export default function HelpCenter({ user, onNavigateToTab, onOpenTutorials }: H
             <span>{isRtl ? 'مركز المساعدة ودليل تشغيل الأسطول' : 'Fleet Support Hub & User Knowledge Base'}</span>
           </div>
 
-          <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-white leading-tight drop-shadow-md">
-            {isRtl ? 'كيف يمكننا مساعدتك اليوم؟' : 'How can we help you succeed today?'}
-          </h1>
+          <div className="flex items-center justify-center gap-3">
+            <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-purple-400/30 via-fuchsia-500/20 to-indigo-500/30 border border-white/25 text-white flex items-center justify-center shrink-0 shadow-sm">
+              <LifeBuoy size={22} />
+            </div>
+            <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-white leading-tight drop-shadow-md">
+              {isRtl ? 'كيف يمكننا مساعدتك اليوم؟' : 'How can we help you succeed today?'}
+            </h1>
+          </div>
           <p className="text-xs sm:text-sm text-purple-100/90 max-w-xl mx-auto leading-relaxed font-medium">
             {isRtl 
               ? 'تصفح شروحات الاستخدام التفاعلية، حلول المشاكل الشائعة، أو تواصل مباشرة مع فريق الدعم الفني المتخصص.'

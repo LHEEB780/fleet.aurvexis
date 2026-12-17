@@ -2855,31 +2855,24 @@ export default function VideoTutorialsModal({
       }`}
     >
       {/* Top Header Bar */}
-      <div className={`px-4 sm:px-6 py-3 border-b flex items-center justify-between gap-3 shrink-0 transition-colors ${
-        isDarkMode ? 'border-slate-800/90 bg-slate-950/90' : 'border-slate-200 bg-slate-50/95'
-      }`}>
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-950 via-purple-900 to-slate-950 border border-purple-700/35 flex items-center justify-center text-white shadow-md shadow-purple-950/35 shrink-0">
-            <Video size={19} className="text-white" />
+      <div className="px-4 sm:px-6 py-4 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 text-white border-b border-purple-700/40 flex items-center justify-between gap-3 shrink-0 transition-colors relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-36 h-36 bg-white/5 rounded-full translate-x-12 -translate-y-12 pointer-events-none" />
+        <div className="absolute bottom-0 left-0 w-28 h-28 bg-black/15 rounded-full -translate-x-10 translate-y-10 pointer-events-none" />
+
+        <div className="relative z-10 flex items-center gap-3.5 min-w-0">
+          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-purple-400/30 via-fuchsia-500/20 to-indigo-500/30 border border-white/25 flex items-center justify-center text-white shadow-sm shrink-0">
+            <Video size={20} className="text-white" />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <h2 className={`text-base sm:text-lg font-black tracking-tight truncate ${
-                isDarkMode ? 'text-white' : 'text-slate-900'
-              }`}>
+              <h2 className="text-base sm:text-lg font-black tracking-tight truncate text-white">
                 {lang === 'ar' ? 'أكاديمية الشروحات والفيديوهات الميدانية' : 'Video & Practical Tutorials Academy'}
               </h2>
-              <span className={`hidden md:inline-flex text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-full border ${
-                isDarkMode 
-                  ? 'bg-purple-500/20 text-purple-300 border-purple-500/30' 
-                  : 'bg-indigo-50 text-indigo-700 border-indigo-200'
-              }`}>
+              <span className="hidden md:inline-flex text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-full border bg-white/15 text-purple-100 border-white/25">
                 {brandName} Masterclass
               </span>
             </div>
-            <p className={`text-xs truncate hidden sm:block ${
-              isDarkMode ? 'text-slate-400' : 'text-slate-500'
-            }`}>
+            <p className="text-xs truncate hidden sm:block text-purple-100/85">
               {lang === 'ar' 
                 ? 'أدلة مرئية تطبيقية وشروحات خطوة بخطوة لإتقان إدارة الأسطول والورش الذكية' 
                 : 'Interactive video walkthroughs and operational manuals for total fleet mastery'}
@@ -2887,13 +2880,13 @@ export default function VideoTutorialsModal({
           </div>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="relative z-10 flex items-center gap-2 shrink-0">
           {/* Add New Tutorial Button (Only for Admins / CMS) */}
           {isAdmin && (
             <button
               id="btn-add-new-tutorial-topbar"
               onClick={() => handleOpenCreateTutorialModal()}
-              className="px-3 sm:px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 text-white border border-purple-700/35 shadow-sm shadow-purple-950/30 cursor-pointer"
+              className="px-3 sm:px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition bg-white/15 hover:bg-white/25 text-white border border-white/25 shadow-sm cursor-pointer backdrop-blur-xs"
               title={lang === 'ar' ? 'إضافة شرح أو فيديو جديد للمكتبة' : 'Add New Video Tutorial'}
             >
               <PlusCircle size={14} />
@@ -2907,10 +2900,8 @@ export default function VideoTutorialsModal({
             onClick={() => setIsMobileDrawerOpen(!isMobileDrawerOpen)}
             className={`lg:hidden px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition border cursor-pointer ${
               isMobileDrawerOpen
-                ? 'bg-purple-600 text-white border-purple-600 shadow-sm'
-                : (isDarkMode
-                    ? 'bg-slate-800 hover:bg-slate-700 text-purple-300 border-slate-700'
-                    : 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border-indigo-200 shadow-xs')
+                ? 'bg-white text-purple-950 border-white shadow-sm'
+                : 'bg-white/15 hover:bg-white/25 text-white border-white/25'
             }`}
             title={lang === 'ar' ? 'فهرس وقائمة الفيديوهات' : 'Videos Playlist'}
           >
@@ -2918,8 +2909,8 @@ export default function VideoTutorialsModal({
             <span>{lang === 'ar' ? 'فهرس الفيديوهات' : 'Videos'}</span>
             <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono ${
               isMobileDrawerOpen 
-                ? 'bg-white/20 text-white' 
-                : (isDarkMode ? 'bg-purple-900/60 text-purple-200' : 'bg-indigo-200 text-indigo-800')
+                ? 'bg-purple-900/15 text-purple-950' 
+                : 'bg-white/20 text-white'
             }`}>
               {allVideos.length}
             </span>
@@ -2929,18 +2920,14 @@ export default function VideoTutorialsModal({
           <button
             id="btn-toggle-video-theme"
             onClick={() => setInternalDarkMode(!isDarkMode)}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition border cursor-pointer ${
-              isDarkMode
-                ? 'bg-slate-800 hover:bg-slate-700 text-amber-300 border-slate-700'
-                : 'bg-white hover:bg-slate-100 text-slate-700 border-slate-200 shadow-xs'
-            }`}
+            className="px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition border bg-white/15 hover:bg-white/25 text-white border-white/25 cursor-pointer"
             title={isDarkMode 
               ? (lang === 'ar' ? 'التبديل إلى الوضع الفاتح' : 'Switch to Light Mode') 
               : (lang === 'ar' ? 'التبديل إلى الوضع المظلم' : 'Switch to Dark Mode')}
           >
             {isDarkMode ? (
               <>
-                <Sun size={14} className="text-amber-400" />
+                <Sun size={14} className="text-amber-300" />
                 <span className="hidden sm:inline">{lang === 'ar' ? 'وضع فاتح' : 'Light'}</span>
               </>
             ) : (

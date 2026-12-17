@@ -336,6 +336,35 @@ export default function ExternalMaintenance({ user }: ExternalMaintenanceProps) 
         )}
       </AnimatePresence>
 
+      {/* Opening Brand Purple Gradient Header Card */}
+      <div className="bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 p-5 sm:p-6 rounded-3xl text-white shadow-lg border border-purple-700/35 relative overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="absolute top-0 right-0 w-40 h-40 bg-white/5 rounded-full translate-x-12 -translate-y-12 pointer-events-none" />
+        <div className="absolute bottom-0 left-0 w-32 h-32 bg-black/15 rounded-full -translate-x-10 translate-y-10 pointer-events-none" />
+
+        <div className="relative z-10 flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-purple-400/30 via-fuchsia-500/20 to-indigo-500/30 border border-white/25 text-white flex items-center justify-center shrink-0 shadow-sm">
+            <Wrench size={21} />
+          </div>
+          <div>
+            <h1 className="text-lg sm:text-xl font-black text-white leading-tight">
+              إدارة الصيانة الخارجية والورش المتعاقدة
+            </h1>
+            <p className="text-xs text-purple-100/85 mt-1 leading-relaxed">
+              متابعة أوامر العمل المحالة للورش الخارجية، تدقيق فواتير الإصلاح والتسويات المالية، ومراقبة الاعتمادية والمرفقات.
+            </p>
+          </div>
+        </div>
+
+        <div className="relative z-10 flex items-center gap-2 shrink-0 self-start sm:self-center">
+          <span className="px-3 py-1.5 rounded-xl bg-white/15 border border-white/20 text-[11px] font-black text-white backdrop-blur-xs">
+            {activeExternalOrders} طلب قيد التنفيذ
+          </span>
+          <span className="px-3 py-1.5 rounded-xl bg-emerald-400/20 border border-emerald-300/30 text-[11px] font-black text-emerald-100">
+            {completedExternalOrders} منجز
+          </span>
+        </div>
+      </div>
+
       {/* Quick Guide Panel at top */}
       <div className="bg-gradient-to-br from-purple-500/10 via-brand-blue-500/5 to-transparent border border-purple-500/20 rounded-2xl p-5 shadow-xs relative overflow-hidden">
         {/* Abstract background graphics */}

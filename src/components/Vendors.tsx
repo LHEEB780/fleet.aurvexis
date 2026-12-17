@@ -706,19 +706,21 @@ export default function Vendors({ user }: VendorsProps) {
       )}
 
       {/* Header section with brand accent */}
-      <div className="relative p-6 md:p-8 bg-gradient-to-br from-brand-blue-900 via-brand-blue-800 to-slate-950 rounded-3xl text-white shadow-2xl border border-brand-blue-700/30 overflow-hidden">
-        <div className="absolute top-0 right-0 w-80 h-80 bg-brand-blue-500/15 rounded-full blur-[100px] -mr-20 -mt-20"></div>
-        <div className="absolute bottom-0 left-0 w-80 h-80 bg-brand-blue-600/10 rounded-full blur-[100px] -ml-20 -mb-20"></div>
+      <div className="relative p-6 md:p-8 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 rounded-3xl text-white shadow-2xl border border-purple-700/35 overflow-hidden">
+        <div className="absolute top-0 right-0 w-80 h-80 bg-purple-500/10 rounded-full blur-[100px] -mr-20 -mt-20"></div>
+        <div className="absolute bottom-0 left-0 w-80 h-80 bg-indigo-500/10 rounded-full blur-[100px] -ml-20 -mb-20"></div>
         
         <div className="relative flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 bg-brand-blue-500/15 border border-brand-blue-500/20 px-3 py-1 rounded-full text-[10px] font-black tracking-widest text-brand-blue-300 uppercase">
-              <Sparkles size={11} className="animate-spin text-brand-blue-400" />
+            <div className="inline-flex items-center gap-2 bg-purple-500/15 border border-purple-400/25 px-3 py-1 rounded-full text-[10px] font-black tracking-widest text-purple-200 uppercase">
+              <Sparkles size={11} className="animate-spin text-purple-300" />
               <span>إدارة سلسلة التوريد الذكية</span>
             </div>
             <div className="flex items-center gap-2.5 flex-wrap">
               <h1 className="text-2xl md:text-3xl font-black tracking-tight text-white flex items-center gap-3">
-                <Handshake size={32} className="text-brand-blue-300 animate-pulse" />
+                <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-purple-400/30 via-fuchsia-500/20 to-indigo-500/30 border border-white/25 text-white flex items-center justify-center shrink-0 shadow-sm">
+                  <Handshake size={22} />
+                </div>
                 <span>{language === 'ar' ? 'نظام إدارة الموردين والتوريد' : 'Supply Chain & Vendors Console'}</span>
               </h1>
               <ContextualHelp 

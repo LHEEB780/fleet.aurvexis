@@ -827,9 +827,14 @@ export default function DriverHandover({ user, language = 'ar' }: DriverHandover
             <Sparkles size={11} className="animate-pulse text-purple-400" />
             <span>الحوكمة والأمان الرقمي للآليات</span>
           </span>
-          <h1 className="text-xl md:text-2xl font-black text-white mt-1">
-            محاضر تسليم واستلام العجلات الفنية
-          </h1>
+          <div className="flex items-center gap-3 mt-1">
+            <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-purple-400/30 via-fuchsia-500/20 to-indigo-500/30 border border-white/25 text-white flex items-center justify-center shrink-0 shadow-sm">
+              <ClipboardCheck size={21} />
+            </div>
+            <h1 className="text-xl md:text-2xl font-black text-white">
+              محاضر تسليم واستلام العجلات الفنية
+            </h1>
+          </div>
           <p className="text-xs text-purple-200/80 mt-1.5 leading-normal max-w-xl">
             نظام ومحاضر فحص ونقل عهدة الآليات في المرفق قبل وبعد الصيانة بالتوقيع والتوثيق الإلكتروني لضمان جودة الاستلام وإثبات الأضرار.
           </p>

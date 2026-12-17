@@ -1126,7 +1126,10 @@ export default function Drivers({ user }: DriversProps) {
             <Sparkles size={11} className="animate-pulse text-purple-400" />
             <span>{language === 'ar' ? 'وحدة تفويض السائقين والحركة الميدانية 360' : 'Field Drivers & Movement Authorization 360'}</span>
           </div>
-          <div className="flex items-center gap-2 flex-wrap">
+          <div className="flex items-center gap-3 flex-wrap">
+            <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-purple-400/30 via-fuchsia-500/20 to-indigo-500/30 border border-white/25 text-white flex items-center justify-center shrink-0 shadow-sm">
+              <IdCard size={21} />
+            </div>
             <h2 className="text-xl font-black text-white">
               {language === 'ar' 
                 ? 'قاعدة تسجيل وإدارة السائقين والمفوضين بالحركة'

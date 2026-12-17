@@ -247,24 +247,27 @@ export default function FirebaseSync({ user }: { user?: User }) {
   return (
     <div className="space-y-6 text-right pb-12 font-sans" dir={isRtl ? "rtl" : "ltr"}>
       {/* Header section */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white dark:bg-[#121829] p-6 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-xs">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-2xl bg-purple-500/10 text-purple-500 flex items-center justify-center">
-              <Cloud size={20} />
-            </div>
-            <div className="text-right">
-              <h1 className="text-base md:text-lg font-black text-slate-900 dark:text-white">
-                {language === 'ar' ? 'بوابة الربط والمزامنة السحابية الذكية' : 'Smart Cloud Backup & Connection Portal'}
-              </h1>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 font-bold">
-                Google Firebase Firestore Workspace
-              </p>
-            </div>
+      <div className="bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 p-5 sm:p-6 rounded-3xl text-white shadow-lg border border-purple-700/35 relative overflow-hidden flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="absolute top-0 right-0 w-40 h-40 bg-white/5 rounded-full translate-x-12 -translate-y-12 pointer-events-none" />
+        <div className="absolute bottom-0 left-0 w-32 h-32 bg-black/15 rounded-full -translate-x-10 translate-y-10 pointer-events-none" />
+
+        <div className="relative z-10 flex items-start gap-3.5 flex-1">
+          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-purple-400/30 via-fuchsia-500/20 to-indigo-500/30 border border-white/25 text-white flex items-center justify-center shrink-0 shadow-sm mt-0.5">
+            <Cloud size={21} />
+          </div>
+          <div className="text-right space-y-1">
+            <h1 className="text-lg sm:text-xl font-black text-white leading-tight">
+              {language === 'ar' ? 'بوابة الربط والمزامنة السحابية الذكية' : 'Smart Cloud Backup & Connection Portal'}
+            </h1>
+            <p className="text-xs text-purple-100/85 leading-relaxed max-w-2xl">
+              {language === 'ar' 
+                ? 'بوابة المزامنة والنسخ الاحتياطي السحابي: تحكم بنسخ وتثبيت البيانات على منصة Google Cloud Firestore، لمزامنة كافة الأجهزة والورش في بيئة عمل تعاونية موحدة وآمنة.'
+                : 'Integrated Cloud Sync Engine: Back up and deploy workspace tables directly on Google Cloud Firestore, enabling live cross-device synchronizations across multiple field technicians.'}
+            </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 self-start md:self-center">
+        <div className="relative z-10 flex items-center gap-2 self-start md:self-center text-slate-800 dark:text-slate-200 shrink-0">
           <ContextualHelp 
             id="firebase-sync"
             titleAr="دليل مزامنة Firestore"
@@ -295,12 +298,6 @@ export default function FirebaseSync({ user }: { user?: User }) {
           />
         </div>
       </div>
-
-      <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-        {language === 'ar' 
-          ? 'بوابة المزامنة والنسخ الاحتياطي السحابي: تحكم بنسخ وتثبيت البيانات على منصة Google Cloud Firestore، لمزامنة كافة الأجهزة والورش في بيئة عمل تعاونية موحدة وآمنة.'
-          : 'Integrated Cloud Sync Engine: Back up and deploy workspace tables directly on Google Cloud Firestore, enabling live cross-device synchronizations across multiple field technicians.'}
-      </p>
 
       {/* FIRESTORE CLOUD CONNECTION & LIVE SYNCHRONIZATION DASHBOARD */}
       <div className="bg-slate-900 border border-slate-800 text-white rounded-3xl p-6 shadow-xl space-y-5 flex flex-col justify-between relative overflow-hidden" id="firestore-sync-dashboard">

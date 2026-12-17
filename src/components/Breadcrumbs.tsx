@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Home, ChevronLeft, ChevronRight, Folder, Truck, Users, LayoutDashboard, Wrench, BarChart3, IdCard, ClipboardCheck, Building2, Calendar, Warehouse, Handshake, ShieldCheck, CreditCard, Globe, Bot, Cloud, Video, HelpCircle } from 'lucide-react';
+import { Home, ChevronLeft, ChevronRight, Folder, Truck, Users, LayoutDashboard, Wrench, BarChart3, IdCard, ClipboardCheck, Building2, Calendar, Warehouse, Handshake, ShieldCheck, CreditCard, Globe, Bot, Cloud, Video, HelpCircle, Scale } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { MENU_ITEMS } from '../constants';
 
@@ -32,6 +32,7 @@ export const TAB_LABELS: Record<string, { ar: string; en: string; icon: React.Re
   inventory: { ar: 'إدارة المخزن والقطع', en: 'Inventory & Spare Parts', icon: <Warehouse size={14} /> },
   vendors: { ar: 'إدارة الموردين والتوريد', en: 'Vendors & Procurement', icon: <Handshake size={14} /> },
   'security-audit': { ar: 'صلاحيات الموظفين والامتثال', en: 'Permissions & Compliance', icon: <ShieldCheck size={14} /> },
+  'legal-admin': { ar: 'الشؤون القانونية والامتثال', en: 'Legal & Compliance', icon: <Scale size={14} /> },
   'firebase-sync': { ar: 'بوابة المزامنة والربط السحابي', en: 'Cloud Sync Portal (Firebase)', icon: <Cloud size={14} /> },
   'saas-billing': { ar: 'إدارة الاشتراك والفوترة', en: 'SaaS Billing & Plan', icon: <CreditCard size={14} /> },
   'video-tutorials': { ar: 'مكتبة الفيديوهات والشروحات', en: 'Video Tutorials & Academy', icon: <Video size={14} /> },
@@ -62,7 +63,7 @@ export default function Breadcrumbs({ activeTab, setActiveTab, language, variant
   return (
     <div 
       className={variant === 'inline'
-        ? "flex flex-wrap items-center justify-between gap-3 text-xs font-semibold leading-none text-slate-700 dark:text-slate-300 select-none text-right w-full"
+        ? "flex flex-wrap items-center justify-between gap-3 text-xs font-semibold leading-none text-white/90 select-none text-right w-full"
         : "bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800/80 rounded-2xl p-3 md:p-4 mb-6 shadow-xs flex flex-wrap items-center justify-between gap-4 text-xs font-semibold leading-none text-slate-700 dark:text-slate-300 select-none text-right"
       }
       dir={isRtl ? 'rtl' : 'ltr'}
@@ -73,10 +74,12 @@ export default function Breadcrumbs({ activeTab, setActiveTab, language, variant
         <button
           onClick={() => setActiveTab('dashboard')}
           className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg transition-all ${
-            activeTab === 'dashboard'
+            variant === 'inline'
+              ? activeTab === 'dashboard'
+                ? 'bg-white/20 text-white font-black border border-white/25'
+                : 'text-purple-100/85 hover:text-white hover:bg-white/10 cursor-pointer font-bold'
+              : activeTab === 'dashboard'
               ? 'bg-brand-blue-500/10 text-brand-blue-600 dark:text-[#38bdf8] font-black'
-              : activeTab === 'external-maintenance' && variant === 'inline'
-              ? 'text-purple-200 hover:text-white hover:bg-white/10 cursor-pointer font-bold'
               : 'text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-850 hover:text-slate-800 dark:hover:text-white cursor-pointer'
           }`}
           title={isRtl ? 'الذهاب للوحة التحكم الرئيسية' : 'Go to Home Dashboard'}
@@ -87,25 +90,25 @@ export default function Breadcrumbs({ activeTab, setActiveTab, language, variant
 
         {currentGroup && currentItem && activeTab !== 'dashboard' && (
           <>
-            <ArrowIcon size={12} className={`shrink-0 ${activeTab === 'external-maintenance' && variant === 'inline' ? 'text-purple-300/80' : 'text-slate-400'}`} />
+            <ArrowIcon size={12} className={`shrink-0 ${variant === 'inline' ? 'text-purple-300/80' : 'text-slate-400'}`} />
             
             {/* Group Label (Static or navigation helper) */}
             <div className={`flex items-center gap-1.5 px-2 py-1.5 font-medium ${
-              activeTab === 'external-maintenance' && variant === 'inline' ? 'text-purple-200/90' : 'text-slate-400 dark:text-slate-500'
+              variant === 'inline' ? 'text-purple-100/90' : 'text-slate-400 dark:text-slate-500'
             }`}>
               <Folder size={12} className="shrink-0" />
               <span>{isRtl ? GROUP_LABELS[currentGroup].ar : GROUP_LABELS[currentGroup].en}</span>
             </div>
 
-            <ArrowIcon size={12} className={`shrink-0 ${activeTab === 'external-maintenance' && variant === 'inline' ? 'text-purple-300/80' : 'text-slate-400'}`} />
+            <ArrowIcon size={12} className={`shrink-0 ${variant === 'inline' ? 'text-purple-300/80' : 'text-slate-400'}`} />
 
             {/* Current Item with Interactive Dropdown switcher to switch inline */}
             <div className="relative">
               <button
                 onClick={() => setDropdownOpen(!dropdownOpen)}
                 className={`flex items-center gap-1.5 px-3 py-1.5 font-extrabold rounded-lg transition-all cursor-pointer ${
-                  activeTab === 'external-maintenance' && variant === 'inline'
-                    ? 'bg-white/20 hover:bg-white/30 text-white border border-white/30 backdrop-blur-xs shadow-xs'
+                  variant === 'inline'
+                    ? 'bg-white/20 hover:bg-white/30 text-white border border-white/25 backdrop-blur-xs shadow-xs'
                     : 'bg-brand-blue-50/50 dark:bg-brand-blue-950/30 text-brand-blue-700 dark:text-[#38bdf8] border border-brand-blue-100/30 hover:border-brand-blue-300 dark:hover:border-slate-700'
                 }`}
               >

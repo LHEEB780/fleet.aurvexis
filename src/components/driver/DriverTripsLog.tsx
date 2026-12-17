@@ -73,6 +73,32 @@ export default function DriverTripsLog({
 
   return (
     <div className="space-y-6" dir={dir}>
+
+      {/* Brand Purple Gradient Opening Header */}
+      <div className="bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 p-4 sm:p-5 rounded-3xl text-white shadow-lg relative overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="absolute top-0 right-0 w-28 h-28 bg-white/5 rounded-full translate-x-10 -translate-y-10 pointer-events-none" />
+        <div className="absolute bottom-0 left-0 w-20 h-20 bg-black/15 rounded-full -translate-x-6 translate-y-6 pointer-events-none" />
+
+        <div className="relative z-10 flex items-start sm:items-center gap-3 min-w-0">
+          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-purple-400/30 via-fuchsia-500/20 to-indigo-500/30 border border-white/25 text-white flex items-center justify-center shrink-0 shadow-sm">
+            <Truck size={21} />
+          </div>
+          <div className="min-w-0">
+            <h2 className="text-base sm:text-lg font-black text-white leading-snug">
+              {language === 'ar' ? 'سجل الرحلات والمهام الميدانية' : 'Driver Trips & Missions Log'}
+            </h2>
+            <p className="text-xs text-purple-100/90 font-medium leading-relaxed mt-0.5">
+              {language === 'ar'
+                ? 'استعرض رحلتك الحالية والرحلات المجدولة من الإدارة وسجل إثبات التسليم الإلكتروني'
+                : 'Track your active route, dispatched missions, and electronic proof of delivery'}
+            </p>
+          </div>
+        </div>
+
+        <span className="relative z-10 px-3.5 py-1.5 bg-white/15 text-white border border-white/25 rounded-xl text-xs font-black shrink-0 self-start sm:self-center">
+          {trips.length} {language === 'ar' ? 'رحلات مسجلة' : 'Missions'}
+        </span>
+      </div>
       
       {/* Top Metrics Cards Banner */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">

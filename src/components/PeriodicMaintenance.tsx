@@ -1105,8 +1105,11 @@ export default function PeriodicMaintenance({ user }: { user?: User }) {
             <Sparkles size={11} className="animate-pulse text-purple-400" />
             <span>جدولة وهندسة الصيانة الوقائية للأسطول</span>
           </span>
-          <div className="flex items-center gap-2.5 flex-wrap">
-            <h1 className="text-xl md:text-2xl font-black text-white mt-1 flex items-center gap-2">
+          <div className="flex items-center gap-3 flex-wrap mt-1">
+            <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-purple-400/30 via-fuchsia-500/20 to-indigo-500/30 border border-white/25 text-white flex items-center justify-center shrink-0 shadow-sm">
+              <Calendar size={21} />
+            </div>
+            <h1 className="text-xl md:text-2xl font-black text-white flex items-center gap-2">
               <span>
                 {language === 'ar' ? 'لوحة وجدولة الصيانة الدورية الوقائية' : 'Preventive Maintenance Scheduler'}
               </span>

@@ -2996,42 +2996,47 @@ export function MarketingAdmin({
   return (
     <div className="space-y-6 @container">
       {/* HEADER BAR */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-150 dark:border-slate-800 p-6 rounded-3xl flex flex-col md:flex-row items-center justify-between gap-4 shadow-soft">
-        <div className="flex items-center gap-3.5 text-right w-full md:w-auto">
-          <span className="p-3 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 rounded-2xl border border-indigo-100/40 dark:border-slate-850">
-            <Globe2 size={24} className="animate-pulse" />
-          </span>
+      <div className="bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 text-white border border-purple-700/35 p-5 sm:p-6 rounded-3xl flex flex-col lg:flex-row items-center justify-between gap-4 shadow-lg relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-40 h-40 bg-white/5 rounded-full translate-x-12 -translate-y-12 pointer-events-none" />
+        <div className="absolute bottom-0 left-0 w-32 h-32 bg-black/15 rounded-full -translate-x-10 translate-y-10 pointer-events-none" />
+
+        <div className="relative z-10 flex items-center gap-3.5 text-right w-full lg:w-auto">
+          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-purple-400/30 via-fuchsia-500/20 to-indigo-500/30 border border-white/25 text-white flex items-center justify-center shrink-0 shadow-sm">
+            <Globe2 size={21} />
+          </div>
           <div className="space-y-0.5">
             <div className="flex items-center gap-2 flex-wrap">
-              <h2 className="text-sm font-black text-slate-800 dark:text-slate-100">
+              <h2 className="text-base sm:text-lg font-black text-white">
                 {language === 'ar' ? 'إدارة لوحة الهوية والموقع التسويقي (SaaS Controller)' : 'Marketing Site Control Panel'}
               </h2>
-              <ContextualHelp 
-                id="marketing-admin"
-                titleAr="متحكم الهوية والموقع التسويقي"
-                titleEn="SaaS Brand & Landing Controller"
-                explanationAr="وحدة تحكم متكاملة خاصة بالمشرفين لتغيير ومطابقة ألوان التطبيق الإجمالية، وتخصيص عنوان ووصف العلامة التجارية، بالإضافة إلى تتبع طلبات تواصل العملاء الواردة من الصفحة التسويقية العامة."
-                explanationEn="An elite administrative module to configure custom SaaS brand colors, manage reviews listed on public pages, and review active client leads."
-                benefitsAr={[
-                  "تعديل فوري للون الرئيسي الخاص بتطبيقك وشعار FleetAurvexis المخصص.",
-                  "عرض وتعديل الميزات وآراء ومراجعات ملاك الورش لتسريع المبيعات.",
-                  "سجل متكامل للـ Leads والعملاء مع ميزة تحديث ورصد حالتهم اللوجيستية."
-                ]}
-                benefitsEn={[
-                  "Dynamic theme adjustments updating primary style guides immediately across all tabs.",
-                  "Full content manager modifying features and company rating grids.",
-                  "Live lead response dashboard to fast-forward customer engagement."
-                ]}
-                tipsAr={[
-                  "يمكنك الضغط على زر العلامة التجارية المخصصة ومعاينتها لتفقد مدى ملائمة درجات الألوان المختارة قبل نشرها للعملاء."
-                ]}
-                tipsEn={[
-                  "Always verify the Brand Preview box to ensure colors comply with eye strain guidelines before publishing changes."
-                ]}
-                language={language}
-              />
+              <span className="text-slate-800 dark:text-slate-200">
+                <ContextualHelp 
+                  id="marketing-admin"
+                  titleAr="متحكم الهوية والموقع التسويقي"
+                  titleEn="SaaS Brand & Landing Controller"
+                  explanationAr="وحدة تحكم متكاملة خاصة بالمشرفين لتغيير ومطابقة ألوان التطبيق الإجمالية، وتخصيص عنوان ووصف العلامة التجارية، بالإضافة إلى تتبع طلبات تواصل العملاء الواردة من الصفحة التسويقية العامة."
+                  explanationEn="An elite administrative module to configure custom SaaS brand colors, manage reviews listed on public pages, and review active client leads."
+                  benefitsAr={[
+                    "تعديل فوري للون الرئيسي الخاص بتطبيقك وشعار FleetAurvexis المخصص.",
+                    "عرض وتعديل الميزات وآراء ومراجعات ملاك الورش لتسريع المبيعات.",
+                    "سجل متكامل للـ Leads والعملاء مع ميزة تحديث ورصد حالتهم اللوجيستية."
+                  ]}
+                  benefitsEn={[
+                    "Dynamic theme adjustments updating primary style guides immediately across all tabs.",
+                    "Full content manager modifying features and company rating grids.",
+                    "Live lead response dashboard to fast-forward customer engagement."
+                  ]}
+                  tipsAr={[
+                    "يمكنك الضغط على زر العلامة التجارية المخصصة ومعاينتها لتفقد مدى ملائمة درجات الألوان المختارة قبل نشرها للعملاء."
+                  ]}
+                  tipsEn={[
+                    "Always verify the Brand Preview box to ensure colors comply with eye strain guidelines before publishing changes."
+                  ]}
+                  language={language}
+                />
+              </span>
             </div>
-            <p className="text-[10.5px] text-slate-500 dark:text-slate-400 font-semibold leading-relaxed">
+            <p className="text-xs text-purple-100/85 font-medium leading-relaxed">
               {language === 'ar' 
                 ? 'تحكّم تام بكامل محتوى الصفحة الخارجية، الباقات، الميزات، وآراء العملاء مع معالجة طلبات الاشتراك الفورية.'
                 : 'Complete command over brand colors, landing segments, static reviews, partners, and incoming leads.'}
@@ -3040,21 +3045,21 @@ export function MarketingAdmin({
         </div>
 
         {/* TOP QUICK METRICS SUMMARY + QUICK SWITCHER & SAVING INDICATOR */}
-        <div className="flex flex-wrap md:flex-nowrap gap-3 items-center justify-start md:justify-end w-full md:w-auto select-none">
+        <div className="relative z-10 flex flex-wrap md:flex-nowrap gap-3 items-center justify-start lg:justify-end w-full lg:w-auto select-none">
           {/* VISUAL SAVE STATUS INDICATOR */}
-          <div className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-100/70 dark:border-slate-800/80 text-[10.5px] font-black h-10 select-none">
+          <div className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 border border-white/20 text-[10.5px] font-black h-10 select-none backdrop-blur-xs">
             {saveStatus === 'saving' && (
               <>
-                <span className="w-2 h-2 rounded-full bg-amber-500 animate-ping" />
-                <span className="text-amber-600 dark:text-amber-400">
+                <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
+                <span className="text-amber-200">
                   {language === 'ar' ? 'جاري الحفظ تلقائياً...' : 'Saving...'}
                 </span>
               </>
             )}
             {saveStatus === 'saved' && (
               <>
-                <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                <span className="text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+                <span className="w-2 h-2 rounded-full bg-emerald-400" />
+                <span className="text-emerald-200 flex items-center gap-1">
                   <Check size={11} strokeWidth={3} />
                   {language === 'ar' ? 'تم حفظ التغييرات' : 'Changes saved'}
                 </span>
@@ -3062,8 +3067,8 @@ export function MarketingAdmin({
             )}
             {saveStatus === 'idle' && (
               <>
-                <span className="w-2 h-2 rounded-full bg-slate-300 dark:bg-slate-600" />
-                <span className="text-slate-400 dark:text-slate-500">
+                <span className="w-2 h-2 rounded-full bg-purple-300/60" />
+                <span className="text-purple-100/80">
                   {language === 'ar' ? 'جميع التعديلات محفوظة' : 'All saved'}
                 </span>
               </>
@@ -3071,18 +3076,18 @@ export function MarketingAdmin({
           </div>
 
           {/* QUICK MODE SWITCHER */}
-          <div className="flex bg-slate-100 dark:bg-slate-950 p-1 rounded-2xl border border-slate-150/40 dark:border-slate-800/60 font-sans select-none items-center shrink-0 h-10">
+          <div className="flex bg-white/10 p-1 rounded-2xl border border-white/20 font-sans select-none items-center shrink-0 h-10 backdrop-blur-xs">
             <button 
               type="button" 
               onClick={() => onNavigateToTab?.('marketing-portal')}
-              className="px-3.5 py-1.5 hover:bg-white dark:hover:bg-slate-900 text-slate-505 dark:text-slate-400 hover:text-indigo-650 dark:hover:text-indigo-400 text-[10px] font-black rounded-xl transition-all flex items-center gap-1.5 cursor-pointer shadow-none hover:shadow-xs"
+              className="px-3.5 py-1.5 hover:bg-white/15 text-purple-100 hover:text-white text-[10px] font-black rounded-xl transition-all flex items-center gap-1.5 cursor-pointer"
               title={language === 'ar' ? 'معاينة العرض العام للموقع' : 'Preview public website view'}
             >
-              <Eye size={12} className="text-slate-405 dark:text-slate-500" />
+              <Eye size={12} className="text-purple-200" />
               <span>{language === 'ar' ? 'العرض العام للموقع' : 'Public Site'}</span>
             </button>
             <div 
-              className="px-3.5 py-1.5 bg-indigo-650 dark:bg-indigo-700 text-white text-[10px] font-black rounded-xl flex items-center gap-1.5 shadow-soft border border-indigo-500/10"
+              className="px-3.5 py-1.5 bg-white text-purple-950 text-[10px] font-black rounded-xl flex items-center gap-1.5 shadow-sm"
             >
               <PenTool size={11} />
               <span>{language === 'ar' ? 'وضع تحرير المحتوى' : 'Edit Mode'}</span>
@@ -3093,21 +3098,21 @@ export function MarketingAdmin({
           <button
             type="button"
             onClick={handleForceRefresh}
-            className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/20 dark:hover:bg-amber-950/40 border border-amber-200/50 dark:border-amber-900/30 text-amber-700 dark:text-amber-400 text-[10px] font-black h-10 cursor-pointer transition-all hover:scale-98"
+            className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/35 text-amber-100 text-[10px] font-black h-10 cursor-pointer transition-all hover:scale-98"
             title={language === 'ar' ? 'تحديث الكود الفوري وإفراغ الذاكرة المؤقتة للمتصفح للجوال والكمبيوتر' : 'Force clear cache and load latest code updates'}
           >
-            <RefreshCw size={11.5} className="animate-spin text-amber-600 dark:text-amber-400 duration-3000" />
+            <RefreshCw size={11.5} className="animate-spin text-amber-200 duration-3000" />
             <span>{language === 'ar' ? 'تحديث الكود المباشر' : 'Force Update'}</span>
           </button>
 
           <div className="hidden lg:flex gap-1.5 items-center">
-            <div className="px-3 py-1.5 h-10 bg-indigo-50/50 dark:bg-indigo-950/15 border border-indigo-100/30 dark:border-indigo-900/10 rounded-xl text-center flex flex-col justify-center min-w-[100px]">
-              <span className="text-[8px] text-indigo-505 dark:text-indigo-400 block font-bold leading-none mb-0.5">إجمالي الطلبات</span>
-              <span className="text-xs font-black text-indigo-700 dark:text-indigo-300 font-mono leading-none">{leads.length}</span>
+            <div className="px-3 py-1.5 h-10 bg-white/10 border border-white/20 rounded-xl text-center flex flex-col justify-center min-w-[100px] backdrop-blur-xs">
+              <span className="text-[8px] text-purple-100/80 block font-bold leading-none mb-0.5">إجمالي الطلبات</span>
+              <span className="text-xs font-black text-white font-mono leading-none">{leads.length}</span>
             </div>
-            <div className="px-3 py-1.5 h-10 bg-emerald-50/50 dark:bg-emerald-950/15 border border-emerald-100/30 dark:border-emerald-950/10 rounded-xl text-center flex flex-col justify-center min-w-[100px]">
-              <span className="text-[8px] text-emerald-800 dark:text-emerald-400 block font-bold leading-none mb-0.5">الباقات المكتملة</span>
-              <span className="text-xs font-black text-emerald-700 dark:text-emerald-400 font-mono leading-none">{leads.filter(l => l.status === 'won').length}</span>
+            <div className="px-3 py-1.5 h-10 bg-emerald-400/15 border border-emerald-300/30 rounded-xl text-center flex flex-col justify-center min-w-[100px] backdrop-blur-xs">
+              <span className="text-[8px] text-emerald-100 block font-bold leading-none mb-0.5">الباقات المكتملة</span>
+              <span className="text-xs font-black text-emerald-200 font-mono leading-none">{leads.filter(l => l.status === 'won').length}</span>
             </div>
           </div>
         </div>
