@@ -276,6 +276,7 @@ export default function DriverHandover({ user, language = 'ar' }: DriverHandover
 
   // Handle local File Upload (Base64 conversion)
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (user?.role === 'viewer') return;
     const files = e.target.files;
     if (!files) return;
 
@@ -295,10 +296,12 @@ export default function DriverHandover({ user, language = 'ar' }: DriverHandover
 
   // Drag and Drop simulation upload
   const handleDragOver = (e: React.DragEvent) => {
+    if (user?.role === 'viewer') return;
     e.preventDefault();
   };
 
   const handleDrop = (e: React.DragEvent) => {
+    if (user?.role === 'viewer') return;
     e.preventDefault();
     const files = e.dataTransfer.files;
     if (!files) return;
@@ -319,6 +322,7 @@ export default function DriverHandover({ user, language = 'ar' }: DriverHandover
 
   // Simulation damage selection helper
   const addDemoDamagePhoto = (url: string) => {
+    if (user?.role === 'viewer') return;
     setNewRecord(prev => ({
       ...prev,
       images: [...prev.images, url]
@@ -326,6 +330,7 @@ export default function DriverHandover({ user, language = 'ar' }: DriverHandover
   };
 
   const removePhoto = (index: number) => {
+    if (user?.role === 'viewer') return;
     setNewRecord(prev => ({
       ...prev,
       images: prev.images.filter((_, i) => i !== index)
@@ -334,6 +339,7 @@ export default function DriverHandover({ user, language = 'ar' }: DriverHandover
 
   // --- SIGNATURE CANVAS ENGINE ---
   const startDrawing = (e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>) => {
+    if (user?.role === 'viewer') return;
     const canvas = signatureCanvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -360,6 +366,7 @@ export default function DriverHandover({ user, language = 'ar' }: DriverHandover
   };
 
   const draw = (e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>) => {
+    if (user?.role === 'viewer') return;
     if (!isDrawing) return;
     e.preventDefault(); // Prevent scrolling on touch devices
 
@@ -385,6 +392,7 @@ export default function DriverHandover({ user, language = 'ar' }: DriverHandover
   };
 
   const stopDrawing = () => {
+    if (user?.role === 'viewer') return;
     if (!isDrawing) return;
     setIsDrawing(false);
     
@@ -400,6 +408,7 @@ export default function DriverHandover({ user, language = 'ar' }: DriverHandover
   };
 
   const clearSignature = () => {
+    if (user?.role === 'viewer') return;
     const canvas = signatureCanvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -414,6 +423,7 @@ export default function DriverHandover({ user, language = 'ar' }: DriverHandover
   // Submit and save handover document
   const handleSubmitHandover = (e: React.FormEvent) => {
     e.preventDefault();
+    if (user?.role === 'viewer') return;
     if (!newRecord.vehicleId || !newRecord.driverId) {
       alert('الرجاء اختيار المركبة والسائق لإتمام محضر الاستلام والمسؤولية القانونية.');
       return;
@@ -471,6 +481,7 @@ export default function DriverHandover({ user, language = 'ar' }: DriverHandover
   // Delete a record safely
   const handleDeleteRecord = (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
+    if (user?.role === 'viewer') return;
     if (confirm(language === 'ar' ? 'هل أنت متأكد من حذف هذا المحضر المؤرشف؟' : 'Are you sure you want to delete this archived handover report?')) {
       const updated = records.filter(r => r.id !== id);
       setRecords(updated);
@@ -840,25 +851,31 @@ export default function DriverHandover({ user, language = 'ar' }: DriverHandover
           </p>
         </div>
 
-        <button
-          onClick={() => {
-            setActiveSubTab(activeSubTab === 'list' ? 'create' : 'list');
-            setSelectedRecord(null);
-          }}
-          className="px-4 py-2.5 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 text-white font-black text-xs rounded-2xl transition-all hover:scale-[1.02] flex items-center justify-center gap-2 self-start md:self-auto cursor-pointer shadow-lg shadow-purple-950/25 border border-purple-700/40 relative z-10 shrink-0"
-        >
-          {activeSubTab === 'list' ? (
-            <>
-              <Plus size={15} />
-              <span>تحرير محضر فحص وتسليم جديد</span>
-            </>
-          ) : (
-            <>
-              <ChevronLeft size={15} />
-              <span>العودة لجدول الأرشيف الموحد</span>
-            </>
-          )}
-        </button>
+        {user?.role !== 'viewer' ? (
+          <button
+            onClick={() => {
+              setActiveSubTab(activeSubTab === 'list' ? 'create' : 'list');
+              setSelectedRecord(null);
+            }}
+            className="px-4 py-2.5 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 text-white font-black text-xs rounded-2xl transition-all hover:scale-[1.02] flex items-center justify-center gap-2 self-start md:self-auto cursor-pointer shadow-lg shadow-purple-950/25 border border-purple-700/40 relative z-10 shrink-0"
+          >
+            {activeSubTab === 'list' ? (
+              <>
+                <Plus size={15} />
+                <span>تحرير محضر فحص وتسليم جديد</span>
+              </>
+            ) : (
+              <>
+                <ChevronLeft size={15} />
+                <span>العودة لجدول الأرشيف الموحد</span>
+              </>
+            )}
+          </button>
+        ) : (
+          <div className="px-3.5 py-2 bg-white/10 text-purple-100 font-black text-[11px] rounded-2xl border border-white/15 relative z-10 shrink-0">
+            وضع المراقبة والقراءة فقط
+          </div>
+        )}
       </div>
 
       {/* Statistics board focused on Quality Control */}
@@ -920,7 +937,7 @@ export default function DriverHandover({ user, language = 'ar' }: DriverHandover
 
       {/* MAIN VIEWPORT PANELS */}
       <AnimatePresence mode="wait">
-        {activeSubTab === 'list' ? (
+        {(activeSubTab === 'list' || user?.role === 'viewer') ? (
           <motion.div
             key="list-panel"
             initial={{ opacity: 0, y: 15 }}
@@ -979,12 +996,14 @@ export default function DriverHandover({ user, language = 'ar' }: DriverHandover
                 <p className="text-xs text-slate-450 dark:text-slate-500 mt-2 max-w-sm mx-auto leading-normal">
                   قم بتحرير أول محضر رسمي لتسليم عهدة أو فك تسلّم لمطابقة الأضرار قبل أو بعد إدخالها ورش الأساطيل.
                 </p>
-                <button
-                  onClick={() => setActiveSubTab('create')}
-                  className="mt-4 px-4 py-2 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 text-white font-black text-xs rounded-xl shadow-xs cursor-pointer shadow-purple-950/20 border border-purple-700/35"
-                >
-                  تحرير أول محضر إلكتروني الآن
-                </button>
+                {user?.role !== 'viewer' && (
+                  <button
+                    onClick={() => setActiveSubTab('create')}
+                    className="mt-4 px-4 py-2 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 text-white font-black text-xs rounded-xl shadow-xs cursor-pointer shadow-purple-950/20 border border-purple-700/35"
+                  >
+                    تحرير أول محضر إلكتروني الآن
+                  </button>
+                )}
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" dir="rtl">
@@ -1061,13 +1080,15 @@ export default function DriverHandover({ user, language = 'ar' }: DriverHandover
                           >
                             <Printer size={13} />
                           </button>
-                          <button
-                            onClick={(e) => handleDeleteRecord(record.id, e)}
-                            className="p-1 text-slate-400 hover:text-rose-500 hover:bg-slate-50 dark:hover:bg-slate-950 rounded-lg transition-colors"
-                            title="حذف المحضر"
-                          >
-                            <Trash2 size={13} />
-                          </button>
+                          {user?.role !== 'viewer' && (
+                            <button
+                              onClick={(e) => handleDeleteRecord(record.id, e)}
+                              className="p-1 text-slate-400 hover:text-rose-500 hover:bg-slate-50 dark:hover:bg-slate-950 rounded-lg transition-colors"
+                              title="حذف المحضر"
+                            >
+                              <Trash2 size={13} />
+                            </button>
+                          )}
                         </div>
                       </div>
                     </div>

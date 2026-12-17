@@ -178,6 +178,7 @@ export default function VehicleHistory({ vehicle, onClose, user }: VehicleHistor
   });
 
   const handleRefillTires = () => {
+    if (user?.role === 'viewer') return;
     setIsRefilling(true);
     setTimeout(() => {
       setTireStats(prev => {
@@ -192,6 +193,7 @@ export default function VehicleHistory({ vehicle, onClose, user }: VehicleHistor
   };
 
   const handleCalibrateSensors = () => {
+    if (user?.role === 'viewer') return;
     setIsCalibrating(true);
     setTimeout(() => {
       setTireStats(prev => {
@@ -208,6 +210,7 @@ export default function VehicleHistory({ vehicle, onClose, user }: VehicleHistor
   };
 
   const handleRotateTires = () => {
+    if (user?.role === 'viewer') return;
     setIsRotating(true);
     setTimeout(() => {
       setTireStats(prev => ({
@@ -491,6 +494,7 @@ export default function VehicleHistory({ vehicle, onClose, user }: VehicleHistor
 
   // Sync state back to localStorage on modification 
   const persistOrders = (updated: RichMaintenanceOrder[]) => {
+    if (user?.role === 'viewer') return;
     setOrders(updated);
     localStorage.setItem('fleet_maintenance_orders_v2', JSON.stringify(updated));
   };
@@ -657,6 +661,7 @@ export default function VehicleHistory({ vehicle, onClose, user }: VehicleHistor
 
   // Action: Simulated upload triggering
   const triggerFileUpload = (type: 'invoice' | 'photo' | 'video') => {
+    if (user?.role === 'viewer') return;
     setUploadingType(type);
     if (fileInputRef.current) {
       fileInputRef.current.click();
@@ -664,6 +669,7 @@ export default function VehicleHistory({ vehicle, onClose, user }: VehicleHistor
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (user?.role === 'viewer') return;
     const file = e.target.files?.[0];
     if (!file || !uploadingType || !activeOrder) return;
 
@@ -756,6 +762,7 @@ export default function VehicleHistory({ vehicle, onClose, user }: VehicleHistor
   // Action: Add Part to this active maintenance order
   const handleAddPartSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (user?.role === 'viewer') return;
     if (!activeOrder || !newPart.name) return;
 
     const partModel: SupplierPart = {
@@ -819,6 +826,7 @@ export default function VehicleHistory({ vehicle, onClose, user }: VehicleHistor
 
   // Action: Delete attachment 
   const handleDeleteAttachment = (attId: string) => {
+    if (user?.role === 'viewer') return;
     if (!window.confirm('هل أنت متأكد من حذف هذا المرفق القانوني نهائياً؟')) return;
     if (!activeOrder) return;
 
@@ -1333,53 +1341,59 @@ export default function VehicleHistory({ vehicle, onClose, user }: VehicleHistor
                       </div>
 
                       {/* Interactive Live Actions */}
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <button
-                          type="button"
-                          onClick={handleRefillTires}
-                          disabled={isRefilling}
-                          className={`px-3 py-1.5 text-[11px] font-black rounded-xl border transition-all cursor-pointer flex items-center gap-1.5 ${
-                            isRefilling
-                              ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed dark:bg-slate-800 dark:border-slate-700'
-                              : 'bg-brand-blue-50 hover:bg-brand-blue-100 text-brand-blue-700 border-brand-blue-200 dark:bg-brand-blue-500/15 dark:hover:bg-brand-blue-500/25 dark:text-brand-blue-200 dark:border-brand-blue-500/30'
-                          }`}
-                        >
-                          <RefreshCw size={12} className={isRefilling ? 'animate-spin' : ''} />
-                          <span>{isRefilling ? 'جاري الضخ...' : 'ضخ نيتروجين'}</span>
-                        </button>
+                      {user?.role !== 'viewer' ? (
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <button
+                            type="button"
+                            onClick={handleRefillTires}
+                            disabled={isRefilling}
+                            className={`px-3 py-1.5 text-[11px] font-black rounded-xl border transition-all cursor-pointer flex items-center gap-1.5 ${
+                              isRefilling
+                                ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed dark:bg-slate-800 dark:border-slate-700'
+                                : 'bg-brand-blue-50 hover:bg-brand-blue-100 text-brand-blue-700 border-brand-blue-200 dark:bg-brand-blue-500/15 dark:hover:bg-brand-blue-500/25 dark:text-brand-blue-200 dark:border-brand-blue-500/30'
+                            }`}
+                          >
+                            <RefreshCw size={12} className={isRefilling ? 'animate-spin' : ''} />
+                            <span>{isRefilling ? 'جاري الضخ...' : 'ضخ نيتروجين'}</span>
+                          </button>
 
-                        <button
-                          type="button"
-                          onClick={handleCalibrateSensors}
-                          disabled={isCalibrating}
-                          className={`px-3 py-1.5 text-[11px] font-black rounded-xl border transition-all cursor-pointer flex items-center gap-1.5 ${
-                            isCalibrating
-                              ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed dark:bg-slate-800'
-                              : calibrationSuccess
-                                ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
-                                : 'bg-slate-50 hover:bg-slate-100 dark:bg-[#182238] dark:hover:bg-[#24324d] text-slate-700 dark:text-slate-100 border-slate-200 dark:border-[#263552]'
-                          }`}
-                        >
-                          <Check size={12} className={isCalibrating ? 'animate-pulse' : ''} />
-                          <span>{isCalibrating ? 'جاري المعايرة...' : calibrationSuccess ? 'تمت المعايرة' : 'معايرة الحساسات'}</span>
-                        </button>
+                          <button
+                            type="button"
+                            onClick={handleCalibrateSensors}
+                            disabled={isCalibrating}
+                            className={`px-3 py-1.5 text-[11px] font-black rounded-xl border transition-all cursor-pointer flex items-center gap-1.5 ${
+                              isCalibrating
+                                ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed dark:bg-slate-800'
+                                : calibrationSuccess
+                                  ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
+                                  : 'bg-slate-50 hover:bg-slate-100 dark:bg-[#182238] dark:hover:bg-[#24324d] text-slate-700 dark:text-slate-100 border-slate-200 dark:border-[#263552]'
+                            }`}
+                          >
+                            <Check size={12} className={isCalibrating ? 'animate-pulse' : ''} />
+                            <span>{isCalibrating ? 'جاري المعايرة...' : calibrationSuccess ? 'تمت المعايرة' : 'معايرة الحساسات'}</span>
+                          </button>
 
-                        <button
-                          type="button"
-                          onClick={handleRotateTires}
-                          disabled={isRotating}
-                          className={`px-3 py-1.5 text-[11px] font-black rounded-xl border transition-all cursor-pointer flex items-center gap-1.5 ${
-                            isRotating
-                              ? 'bg-slate-100 text-slate-400 cursor-not-allowed dark:bg-slate-800'
-                              : rotationSuccess
-                                ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
-                                : 'bg-slate-50 hover:bg-slate-100 dark:bg-[#182238] dark:hover:bg-[#24324d] text-slate-700 dark:text-slate-100 border-slate-200 dark:border-[#263552]'
-                          }`}
-                        >
-                          <RefreshCw size={12} className={isRotating ? 'animate-spin' : ''} />
-                          <span>{isRotating ? 'جاري التدوير...' : rotationSuccess ? 'تم التدوير' : 'تدوير الإطارات'}</span>
-                        </button>
-                      </div>
+                          <button
+                            type="button"
+                            onClick={handleRotateTires}
+                            disabled={isRotating}
+                            className={`px-3 py-1.5 text-[11px] font-black rounded-xl border transition-all cursor-pointer flex items-center gap-1.5 ${
+                              isRotating
+                                ? 'bg-slate-100 text-slate-400 cursor-not-allowed dark:bg-slate-800'
+                                : rotationSuccess
+                                  ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
+                                  : 'bg-slate-50 hover:bg-slate-100 dark:bg-[#182238] dark:hover:bg-[#24324d] text-slate-700 dark:text-slate-100 border-slate-200 dark:border-[#263552]'
+                            }`}
+                          >
+                            <RefreshCw size={12} className={isRotating ? 'animate-spin' : ''} />
+                            <span>{isRotating ? 'جاري التدوير...' : rotationSuccess ? 'تم التدوير' : 'تدوير الإطارات'}</span>
+                          </button>
+                        </div>
+                      ) : (
+                        <span className="px-3 py-1 rounded-xl bg-slate-100 dark:bg-[#182238] text-slate-500 dark:text-slate-300 text-[10.5px] font-black border border-slate-200 dark:border-[#24324d]">
+                          وضع الفحص والمراقبة فقط 👁️
+                        </span>
+                      )}
                     </div>
 
                     {/* Interactive Tire Inspection Grid Panel */}
@@ -2700,6 +2714,7 @@ export default function VehicleHistory({ vehicle, onClose, user }: VehicleHistor
                   <VehiclePeriodicTab 
                     vehicleId={vehicle.id} 
                     onRecordAdded={() => setReloadTrigger(prev => prev + 1)} 
+                    readOnly={user?.role === 'viewer'}
                   />
                 </motion.div>
               )}

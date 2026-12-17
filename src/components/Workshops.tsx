@@ -293,6 +293,7 @@ export default function Workshops({ user }: { user?: User }) {
   const [integrityStatus, setIntegrityStatus] = useState<'clean' | 'repaired' | 'idle'>('idle');
 
   const runIntegrityDiagnostic = () => {
+    if (user?.role === 'viewer') return;
     const logs: string[] = [];
     logs.push(`[${new Date().toLocaleTimeString()}] جاري بدء فحص سلامة بيانات مسارات الورش ومعدلات الإشغال...`);
     
@@ -345,6 +346,7 @@ export default function Workshops({ user }: { user?: User }) {
   };
 
   const simulateCorruptData = () => {
+    if (user?.role === 'viewer') return;
     // محاكاة إدخال بيانات تالفة (سعة صفر، ومسارات سالبة أو فائضة) لاختبار نظام الحماية الذاتي
     const corruptedList = workshops.map((ws, i) => {
       if (i === 0) {
@@ -385,6 +387,7 @@ export default function Workshops({ user }: { user?: User }) {
   } | null>(null);
 
   const handleStartEdit = (ws: Workshop) => {
+    if (user?.role === 'viewer') return;
     setEditingWs({
       id: ws.id,
       name: ws.name,
@@ -399,6 +402,7 @@ export default function Workshops({ user }: { user?: User }) {
 
   const handleSaveEdit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (user?.role === 'viewer') return;
     if (!editingWs) return;
 
     if (!editingWs.name || !editingWs.supervisor || !editingWs.location) {
@@ -429,6 +433,7 @@ export default function Workshops({ user }: { user?: User }) {
   };
 
   const handleDeleteWorkshop = (wsId: string, wsName: string) => {
+    if (user?.role === 'viewer') return;
     if (confirm(`هل أنت متأكد من رغبتك في حذف بيانات الورشة (${wsName}) نهائياً؟`)) {
       setWorkshops(prev => prev.filter(ws => ws.id !== wsId));
     }
@@ -451,6 +456,7 @@ export default function Workshops({ user }: { user?: User }) {
 
   const handleAddWorkshop = (e: React.FormEvent) => {
     e.preventDefault();
+    if (user?.role === 'viewer') return;
     if (!newWs.name || !newWs.supervisor || !newWs.location) {
       alert('الرجاء تعبئة كافة الحقول المطلوبة لبيان الورشة!');
       return;
@@ -487,6 +493,7 @@ export default function Workshops({ user }: { user?: User }) {
 
   const handleAllocateVehicle = (e: React.FormEvent) => {
     e.preventDefault();
+    if (user?.role === 'viewer') return;
     if (!allocatingVehicle || !allocatingTargetWsId) {
       alert('الرجاء اختيار المركبة والورشة المستهدفة للتسكين الميداني!');
       return;
@@ -591,6 +598,7 @@ export default function Workshops({ user }: { user?: User }) {
   }, [workshops, searchTerm, specFilter, statusFilter, sortByLoad]);
 
   const toggleWorkshopStatus = (wsId: string) => {
+    if (user?.role === 'viewer') return;
     setWorkshops(prev => prev.map(ws => {
       if (ws.id === wsId) {
         const statuses: Workshop['status'][] = ['operational', 'at-capacity', 'maintenance'];
@@ -606,6 +614,7 @@ export default function Workshops({ user }: { user?: User }) {
   };
 
   const handleRemoveVehicleFromWorkshop = (wsId: string, vehicleName: string) => {
+    if (user?.role === 'viewer') return;
     setWorkshops(prev => prev.map(ws => {
       if (ws.id === wsId) {
         const updatedVehicles = ws.currentVehicles.filter(v => v !== vehicleName);
@@ -677,23 +686,25 @@ export default function Workshops({ user }: { user?: User }) {
           
           {/* PM Quick Actions */}
           <div className="w-full lg:w-auto grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 sm:gap-2 shrink-0 justify-items-stretch lg:justify-end pt-1 lg:pt-0 border-t lg:border-t-0 border-purple-800/20">
-            <button
-              onClick={() => {
-                setShowDiagnostics(prev => !prev);
-                if (!showDiagnostics) {
-                  runIntegrityDiagnostic();
-                }
-              }}
-              className={`w-full sm:w-auto px-2.5 sm:px-3 py-1.5 sm:py-2 text-[10px] sm:text-xs font-black rounded-lg sm:rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer border ${
-                showDiagnostics 
-                  ? 'bg-purple-500/20 border-purple-400 text-purple-200 shadow-sm shadow-purple-500/10' 
-                  : 'bg-white/10 hover:bg-white/15 text-white border-white/10 hover:border-white/20'
-              }`}
-              title="فحص وتصحيح بيانات إشغال الورش تلقائياً"
-            >
-              <ShieldCheck size={13} className={showDiagnostics ? "text-purple-300 animate-pulse shrink-0" : "text-white/80 shrink-0"} />
-              <span className="whitespace-nowrap">{t('تشخيص سلامة المسارات')}</span>
-            </button>
+            {user?.role !== 'viewer' && (
+              <button
+                onClick={() => {
+                  setShowDiagnostics(prev => !prev);
+                  if (!showDiagnostics) {
+                    runIntegrityDiagnostic();
+                  }
+                }}
+                className={`w-full sm:w-auto px-2.5 sm:px-3 py-1.5 sm:py-2 text-[10px] sm:text-xs font-black rounded-lg sm:rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer border ${
+                  showDiagnostics 
+                    ? 'bg-purple-500/20 border-purple-400 text-purple-200 shadow-sm shadow-purple-500/10' 
+                    : 'bg-white/10 hover:bg-white/15 text-white border-white/10 hover:border-white/20'
+                }`}
+                title="فحص وتصحيح بيانات إشغال الورش تلقائياً"
+              >
+                <ShieldCheck size={13} className={showDiagnostics ? "text-purple-300 animate-pulse shrink-0" : "text-white/80 shrink-0"} />
+                <span className="whitespace-nowrap">{t('تشخيص سلامة المسارات')}</span>
+              </button>
+            )}
 
             <button
               onClick={() => setSortByLoad(prev => !prev)}
@@ -1728,17 +1739,24 @@ export default function Workshops({ user }: { user?: User }) {
                       </div>
                     </div>
                     {/* Status Badge */}
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        toggleWorkshopStatus(ws.id);
-                      }}
-                      className={`text-[8.5px] font-black shrink-0 px-2.5 py-1 rounded-full border flex items-center gap-1 transition-all duration-200 ease-in-out hover:scale-[1.02] active:scale-95 cursor-pointer ${meta.bg} ${meta.color}`}
-                      title="اضغط للتغيير السريع لحالة النشاط"
-                    >
-                      <span className={`w-1.5 h-1.5 rounded-full shadow-2xs ${meta.dot}`} />
-                      <span className="tracking-tight">{meta.label}</span>
-                    </button>
+                    {user?.role !== 'viewer' ? (
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          toggleWorkshopStatus(ws.id);
+                        }}
+                        className={`text-[8.5px] font-black shrink-0 px-2.5 py-1 rounded-full border flex items-center gap-1 transition-all duration-200 ease-in-out hover:scale-[1.02] active:scale-95 cursor-pointer ${meta.bg} ${meta.color}`}
+                        title="اضغط للتغيير السريع لحالة النشاط"
+                      >
+                        <span className={`w-1.5 h-1.5 rounded-full shadow-2xs ${meta.dot}`} />
+                        <span className="tracking-tight">{meta.label}</span>
+                      </button>
+                    ) : (
+                      <span className={`text-[8.5px] font-black shrink-0 px-2.5 py-1 rounded-full border flex items-center gap-1 ${meta.bg} ${meta.color}`}>
+                        <span className={`w-1.5 h-1.5 rounded-full shadow-2xs ${meta.dot}`} />
+                        <span className="tracking-tight">{meta.label}</span>
+                      </span>
+                    )}
                   </div>
 
                   {/* Core KPI micro-metrics inside each workshop card */}
@@ -1802,16 +1820,18 @@ export default function Workshops({ user }: { user?: User }) {
                             className="bg-brand-blue-50/30 dark:bg-brand-blue-950/10 p-1.5 px-2 rounded-lg border border-brand-blue-100/20 text-right flex items-center justify-between"
                           >
                             <span className="text-[9.5px] font-black text-slate-700 dark:text-slate-200 truncate max-w-[120px]">{vhName}</span>
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleRemoveVehicleFromWorkshop(ws.id, vhName);
-                              }}
-                              className="text-[8px] font-black text-rose-500 hover:text-rose-600 bg-rose-500/10 hover:bg-rose-500/20 p-0.5 px-1.5 rounded cursor-pointer transition-colors"
-                              title="تخريج الآلية وتأكيد الجاهزية"
-                            >
-                              تخريج 🔓
-                            </button>
+                            {user?.role !== 'viewer' && (
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleRemoveVehicleFromWorkshop(ws.id, vhName);
+                                }}
+                                className="text-[8px] font-black text-rose-500 hover:text-rose-600 bg-rose-500/10 hover:bg-rose-500/20 p-0.5 px-1.5 rounded cursor-pointer transition-colors"
+                                title="تخريج الآلية وتأكيد الجاهزية"
+                              >
+                                تخريج 🔓
+                              </button>
+                            )}
                           </div>
                         ))}
                       </div>

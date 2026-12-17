@@ -253,6 +253,7 @@ export default function Maintenance({ user, openAddOnLoad, onAddOpenHandled }: M
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
 
   const openNewOrderModal = (initialDate?: string) => {
+    if (user.role === 'viewer') return;
     setNewOrder({
       vehicleId: '',
       description: '',
@@ -317,6 +318,7 @@ export default function Maintenance({ user, openAddOnLoad, onAddOpenHandled }: M
   const [quickArchiveToast, setQuickArchiveToast] = useState<string | null>(null);
 
   const handleQuickArchiveOrder = async (orderId: string) => {
+    if (user.role === 'viewer') return;
     const updated = orders.map(o => {
       if (o.id === orderId) {
         return { 
@@ -354,6 +356,7 @@ export default function Maintenance({ user, openAddOnLoad, onAddOpenHandled }: M
   };
 
   const handleQuickArchiveAllCompleted = async () => {
+    if (user.role === 'viewer') return;
     const toArchive = orders.filter(o => o.status === 'completed' && !isOrderArchived(o));
     if (toArchive.length === 0) {
       alert(language === 'en' ? 'No completed tasks found to archive.' : 'لا توجد مهام منتهية غير مؤرشفة حالياً.');
@@ -394,6 +397,7 @@ export default function Maintenance({ user, openAddOnLoad, onAddOpenHandled }: M
   };
 
   const archiveCompletedTasksOlderThan30Days = async () => {
+    if (user.role === 'viewer') return;
     setIsArchiving30Days(true);
     
     // Find all completed orders older than 30 days that are not already archived
@@ -641,6 +645,7 @@ export default function Maintenance({ user, openAddOnLoad, onAddOpenHandled }: M
   // Core Add Order Handler with Logistics Integration
   const handleAddOrder = (e: React.FormEvent) => {
     e.preventDefault();
+    if (user.role === 'viewer') return;
     if (!newOrder.vehicleId || !newOrder.description) {
       alert('الرجاء تعبئة البيانات الأساسية وخط السير للبلاغ.');
       return;
@@ -793,6 +798,7 @@ export default function Maintenance({ user, openAddOnLoad, onAddOpenHandled }: M
 
   // Create work order from AI Smart Diagnostics
   const handleSmartDiagnosticOrder = (partialOrder: Partial<MaintenanceOrder>) => {
+    if (user.role === 'viewer') return;
     const brandNewOrder: MaintenanceOrder = {
       id: `WO-${Date.now()}`,
       vehicleId: partialOrder.vehicleId || '',
@@ -851,6 +857,7 @@ export default function Maintenance({ user, openAddOnLoad, onAddOpenHandled }: M
 
   // Switch Kanban project columns dynamically
   const moveOrderKanbanStatus = (orderId: string, nextStatus: 'pending' | 'in-progress' | 'completed') => {
+    if (user.role === 'viewer') return;
     const targetOrder = orders.find(o => o.id === orderId);
     if (targetOrder && targetOrder.status !== nextStatus) {
       const matchedVeh = localVehicles.find(v => v.id === targetOrder.vehicleId);
@@ -912,6 +919,7 @@ export default function Maintenance({ user, openAddOnLoad, onAddOpenHandled }: M
 
   // Toggle checklist milestone internally
   const handleToggleMilestone = (orderId: string, index: number) => {
+    if (user.role === 'viewer') return;
     setOrders(prev => prev.map(o => {
       if (o.id === orderId) {
         const milestones = o.milestones ? [...o.milestones] : [...DEFAULT_MILESTONES];
@@ -975,6 +983,7 @@ export default function Maintenance({ user, openAddOnLoad, onAddOpenHandled }: M
   };
 
   const handleUpdateMilestones = (orderId: string, milestones: { title: string; checked: boolean }[]) => {
+    if (user.role === 'viewer') return;
     setOrders(prev => prev.map(o => {
       if (o.id === orderId) {
         const activeCount = milestones.filter(m => m.checked).length;
@@ -1039,6 +1048,7 @@ export default function Maintenance({ user, openAddOnLoad, onAddOpenHandled }: M
 
   const handleDeductInventorySubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (user.role === 'viewer') return;
     if (!promptOrderId) return;
 
     const validDeductions = selectedPartsToDeduct.filter(d => d.partId && d.quantity > 0);
@@ -1088,12 +1098,14 @@ export default function Maintenance({ user, openAddOnLoad, onAddOpenHandled }: M
 
   // Delete project and free up system entities
   const handleRemoveOrder = (orderId: string) => {
+    if (user.role === 'viewer') return;
     const findOrder = orders.find(o => o.id === orderId);
     if (!findOrder) return;
     setOrderIdToDelete(orderId);
   };
 
   const confirmRemoveOrder = () => {
+    if (user.role === 'viewer') return;
     if (!orderIdToDelete) return;
     const findOrder = orders.find(o => o.id === orderIdToDelete);
     if (!findOrder) {
@@ -1139,6 +1151,7 @@ export default function Maintenance({ user, openAddOnLoad, onAddOpenHandled }: M
 
   // Database database maintain action simulation
   const runArchivalMaintenance = () => {
+    if (user.role === 'viewer') return;
     setIsSimulatingArchive(true);
     setTimeout(() => {
       setIsSimulatingArchive(false);
@@ -2141,7 +2154,7 @@ export default function Maintenance({ user, openAddOnLoad, onAddOpenHandled }: M
             </button>
 
             {/* Quick Archive for All Completed Tasks Button (الأرشفة السريعة للمهام المنتهية) */}
-            {(() => {
+            {user.role !== 'viewer' && (() => {
               const completedUnarchivedCount = orders.filter(o => o.status === 'completed' && !isOrderArchived(o)).length;
               return completedUnarchivedCount > 0 ? (
                 <button
@@ -2362,8 +2375,12 @@ export default function Maintenance({ user, openAddOnLoad, onAddOpenHandled }: M
                       <span className="text-[10px] font-extrabold text-slate-500 dark:text-slate-400 block">فترة الأرشفة:</span>
                       <select
                         value={archiveYears}
-                        onChange={(e) => setArchiveYears(parseFloat(e.target.value))}
-                        className="w-full px-2 py-1.5 bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 rounded-xl text-[11px] font-black text-slate-800 dark:text-slate-200 outline-none cursor-pointer"
+                        disabled={user.role === 'viewer'}
+                        onChange={(e) => {
+                          if (user.role === 'viewer') return;
+                          setArchiveYears(parseFloat(e.target.value));
+                        }}
+                        className={`w-full px-2 py-1.5 bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 rounded-xl text-[11px] font-black text-slate-800 dark:text-slate-200 outline-none ${user.role === 'viewer' ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'}`}
                       >
                         <option value={0.5}>٦ أشهر</option>
                         <option value={1}>سنة</option>
@@ -2381,14 +2398,16 @@ export default function Maintenance({ user, openAddOnLoad, onAddOpenHandled }: M
                   </div>
 
                   <div className="space-y-2">
-                    <button
-                      type="button"
-                      onClick={runArchivalMaintenance}
-                      disabled={isSimulatingArchive}
-                      className="w-full text-[11px] font-black py-2 px-3 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl border border-slate-200/70 dark:border-slate-700 transition-all cursor-pointer block text-center"
-                    >
-                      {isSimulatingArchive ? 'جاري الصيانة...' : 'تحسين جدول الفهرس'}
-                    </button>
+                    {user.role !== 'viewer' && (
+                      <button
+                        type="button"
+                        onClick={runArchivalMaintenance}
+                        disabled={isSimulatingArchive}
+                        className="w-full text-[11px] font-black py-2 px-3 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl border border-slate-200/70 dark:border-slate-700 transition-all cursor-pointer block text-center"
+                      >
+                        {isSimulatingArchive ? 'جاري الصيانة...' : 'تحسين جدول الفهرس'}
+                      </button>
+                    )}
                     {user.role === 'admin' ? (
                       <button
                         type="button"
@@ -2489,18 +2508,20 @@ export default function Maintenance({ user, openAddOnLoad, onAddOpenHandled }: M
                     <Calendar size={10} />
                     <span>التقويم</span>
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => setManagerMode('diagnostic')}
-                    className={`flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[9px] transition-all cursor-pointer ${
-                      managerMode === 'diagnostic'
-                        ? 'bg-brand-blue-600 text-white shadow-xs font-black'
-                        : 'text-violet-600 dark:text-violet-400 hover:text-slate-700 dark:hover:text-slate-300 font-bold'
-                    }`}
-                  >
-                    <Sparkles size={10} className="animate-pulse" />
-                    <span>التشخيص الذكي 🪄</span>
-                  </button>
+                  {user.role !== 'viewer' && (
+                    <button
+                      type="button"
+                      onClick={() => setManagerMode('diagnostic')}
+                      className={`flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[9px] transition-all cursor-pointer ${
+                        managerMode === 'diagnostic'
+                          ? 'bg-brand-blue-600 text-white shadow-xs font-black'
+                          : 'text-violet-600 dark:text-violet-400 hover:text-slate-700 dark:hover:text-slate-300 font-bold'
+                      }`}
+                    >
+                      <Sparkles size={10} className="animate-pulse" />
+                      <span>التشخيص الذكي 🪄</span>
+                    </button>
+                  )}
                 </div>
               </div>
             </div>
@@ -2534,7 +2555,9 @@ export default function Maintenance({ user, openAddOnLoad, onAddOpenHandled }: M
                     <span>تنبيه اللوجستيات: مخزون {item.name} ({item.partNumber}) منخفض بالمخازن! ({item.quantity} قطع متوفرة).</span>
                   </div>
                   <div className="flex items-center gap-3 shrink-0">
-                    <span className="underline hover:text-rose-700 dark:hover:text-rose-300 cursor-pointer text-[9px]">طلب تأمين</span>
+                    {user.role !== 'viewer' && (
+                      <span className="underline hover:text-rose-700 dark:hover:text-rose-300 cursor-pointer text-[9px]">طلب تأمين</span>
+                    )}
                     <button 
                       onClick={() => setDismissedAlerts(prev => [...prev, item.id])}
                       className="p-0.5 rounded-md hover:bg-rose-100 dark:hover:bg-rose-900/50 text-rose-400 hover:text-rose-600 dark:hover:text-rose-300 transition-colors cursor-pointer"
@@ -2703,6 +2726,7 @@ export default function Maintenance({ user, openAddOnLoad, onAddOpenHandled }: M
                         allOrders={orders}
                         onClick={() => setSelectedOrder(order)}
                         onMove={(next) => moveOrderKanbanStatus(order.id, next)}
+                        readOnly={user.role === 'viewer'}
                       />
                     ))}
                   </AnimatePresence>
@@ -2738,6 +2762,7 @@ export default function Maintenance({ user, openAddOnLoad, onAddOpenHandled }: M
                         allOrders={orders}
                         onClick={() => setSelectedOrder(order)}
                         onMove={(next) => moveOrderKanbanStatus(order.id, next)}
+                        readOnly={user.role === 'viewer'}
                       />
                     ))}
                   </AnimatePresence>
@@ -2773,7 +2798,8 @@ export default function Maintenance({ user, openAddOnLoad, onAddOpenHandled }: M
                         allOrders={orders}
                         onClick={() => setSelectedOrder(order)}
                         onMove={(next) => moveOrderKanbanStatus(order.id, next)}
-                        onArchive={handleQuickArchiveOrder}
+                        onArchive={user.role === 'viewer' ? undefined : handleQuickArchiveOrder}
+                        readOnly={user.role === 'viewer'}
                       />
                     ))}
                   </AnimatePresence>
@@ -2801,7 +2827,7 @@ export default function Maintenance({ user, openAddOnLoad, onAddOpenHandled }: M
                       <th className="p-3">التقدم الفعلي</th>
                       <th className="p-3">الخطة التقديرية</th>
                       <th className="p-3 text-left">التكلفة</th>
-                      <th className="p-3 text-center">أرشفة سريعة</th>
+                      {user.role !== 'viewer' && <th className="p-3 text-center">أرشفة سريعة</th>}
                     </tr>
                   </thead>
                   <tbody>
@@ -2880,29 +2906,31 @@ export default function Maintenance({ user, openAddOnLoad, onAddOpenHandled }: M
                           <td className="p-3 text-left font-mono font-black">
                             {order.cost ? formatCurrency(order.cost, language, 'SAR') : (language === 'ar' ? 'معلق' : 'Pending')}
                           </td>
-                          <td className="p-3 text-center" onClick={(e) => e.stopPropagation()}>
-                            {order.status === 'completed' && !isArchivedItem ? (
-                              <button
-                                type="button"
-                                onClick={() => handleQuickArchiveOrder(order.id)}
-                                className="text-[10px] font-black px-2.5 py-1 bg-purple-50 hover:bg-purple-100 dark:bg-purple-950/40 dark:hover:bg-purple-900/60 text-purple-700 dark:text-purple-300 rounded-lg border border-purple-200/70 dark:border-purple-800/70 cursor-pointer flex items-center gap-1 mx-auto transition-all shadow-xs"
-                                title="أرشفة سريعة للمهمة المنتهية بنقرة واحدة"
-                              >
-                                <Archive size={11} className="text-purple-600 dark:text-purple-400" />
-                                <span>أرشفة 📦</span>
-                              </button>
-                            ) : isArchivedItem ? (
-                              <span className="text-[9px] font-black text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/40 px-2 py-0.5 rounded-md border border-purple-200/40">مؤرشف</span>
-                            ) : (
-                              <span className="text-[9px] font-bold text-slate-300 dark:text-slate-600">—</span>
-                            )}
-                          </td>
+                          {user.role !== 'viewer' && (
+                            <td className="p-3 text-center" onClick={(e) => e.stopPropagation()}>
+                              {order.status === 'completed' && !isArchivedItem ? (
+                                <button
+                                  type="button"
+                                  onClick={() => handleQuickArchiveOrder(order.id)}
+                                  className="text-[10px] font-black px-2.5 py-1 bg-purple-50 hover:bg-purple-100 dark:bg-purple-950/40 dark:hover:bg-purple-900/60 text-purple-700 dark:text-purple-300 rounded-lg border border-purple-200/70 dark:border-purple-800/70 cursor-pointer flex items-center gap-1 mx-auto transition-all shadow-xs"
+                                  title="أرشفة سريعة للمهمة المنتهية بنقرة واحدة"
+                                >
+                                  <Archive size={11} className="text-purple-600 dark:text-purple-400" />
+                                  <span>أرشفة 📦</span>
+                                </button>
+                              ) : isArchivedItem ? (
+                                <span className="text-[9px] font-black text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/40 px-2 py-0.5 rounded-md border border-purple-200/40">مؤرشف</span>
+                              ) : (
+                                <span className="text-[9px] font-bold text-slate-300 dark:text-slate-600">—</span>
+                              )}
+                            </td>
+                          )}
                         </tr>
                       );
                     })}
                     {filteredOrders.length === 0 && (
                       <tr>
-                        <td colSpan={9} className="text-center py-20 text-slate-400 font-bold">
+                        <td colSpan={user.role === 'viewer' ? 8 : 9} className="text-center py-20 text-slate-400 font-bold">
                           لا يوجد مشاريع صيانة تطابق عناصر تصفية البحث المحددة.
                         </td>
                       </tr>
@@ -2911,7 +2939,7 @@ export default function Maintenance({ user, openAddOnLoad, onAddOpenHandled }: M
                 </table>
               </div>
             </div>
-          ) : managerMode === 'diagnostic' ? (
+          ) : (managerMode === 'diagnostic' && user.role !== 'viewer') ? (
             <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-150/60 dark:border-slate-800 shadow-soft">
               <SmartDiagnostic 
                 vehicles={localVehicles}
@@ -2934,9 +2962,15 @@ export default function Maintenance({ user, openAddOnLoad, onAddOpenHandled }: M
                   <div className="text-right">
                     <h3 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
                       <span>تقويم جدولة صيانة الأسطول</span>
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/30 text-emerald-600 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-900/50">تفاعلي</span>
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/30 text-emerald-600 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-900/50">
+                        {user.role === 'viewer' ? 'مراقبة وقراءة فقط' : 'تفاعلي'}
+                      </span>
                     </h3>
-                    <p className="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5">اضغط على أي يوم لجدولة بلاغ أو مهمة صيانة جديدة لهذه المركبات.</p>
+                    <p className="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5">
+                      {user.role === 'viewer'
+                        ? 'عرض ومتابعة جدول ومواعيد الصيانة المعتمدة للأسطول (اضغط على أي أمر لمعاينة التفاصيل).'
+                        : 'اضغط على أي يوم لجدولة بلاغ أو مهمة صيانة جديدة لهذه المركبات.'}
+                    </p>
                   </div>
                 </div>
 
@@ -3062,11 +3096,14 @@ export default function Maintenance({ user, openAddOnLoad, onAddOpenHandled }: M
                       <div
                         key={index}
                         onClick={(e) => {
+                          if (user.role === 'viewer') return;
                           // Allow clicking cell to add new order, but skip if clicked inside an order pill
                           if ((e.target as HTMLElement).closest('.order-pill')) return;
                           openNewOrderModal(cell.dateStr);
                         }}
-                        className={`group relative flex flex-col justify-between p-1.5 md:p-2.5 rounded-2xl border transition-all duration-200 h-full overflow-hidden text-right cursor-pointer select-none min-h-[75px] ${
+                        className={`group relative flex flex-col justify-between p-1.5 md:p-2.5 rounded-2xl border transition-all duration-200 h-full overflow-hidden text-right select-none min-h-[75px] ${
+                          user.role !== 'viewer' ? 'cursor-pointer' : ''
+                        } ${
                           cell.isCurrentMonth
                             ? isToday
                               ? 'bg-brand-blue-50/25 border-brand-blue-400 dark:bg-brand-blue-500/5 dark:border-brand-blue-500/50 shadow-soft'
@@ -3094,7 +3131,9 @@ export default function Maintenance({ user, openAddOnLoad, onAddOpenHandled }: M
                           )}
 
                           {/* Quick add button on hover */}
-                          <span className="opacity-0 group-hover:opacity-100 transition-opacity text-brand-blue-500 hover:text-brand-blue-600 font-bold text-xs" title="جدولة صيانة جديدة">+</span>
+                          {user.role !== 'viewer' && (
+                            <span className="opacity-0 group-hover:opacity-100 transition-opacity text-brand-blue-500 hover:text-brand-blue-600 font-bold text-xs" title="جدولة صيانة جديدة">+</span>
+                          )}
                         </div>
 
                         {/* List of Orders for this day */}
@@ -3808,8 +3847,10 @@ export default function Maintenance({ user, openAddOnLoad, onAddOpenHandled }: M
                               <label className="text-[10px] text-slate-500 dark:text-slate-400 font-bold block">رقم الفاتورة الخارجية:</label>
                               <input
                                 type="text"
+                                disabled={user.role === 'viewer'}
                                 value={selectedOrder.externalInvoiceNo || ''}
                                 onChange={(e) => {
+                                  if (user.role === 'viewer') return;
                                   const val = e.target.value;
                                   setOrders(prev => prev.map(o => {
                                     if (o.id === selectedOrder.id) {
@@ -3821,7 +3862,7 @@ export default function Maintenance({ user, openAddOnLoad, onAddOpenHandled }: M
                                   }));
                                 }}
                                 placeholder="مثال: INV-2026-08"
-                                className="w-full p-2 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs rounded-xl font-mono text-right outline-none focus:border-purple-500/50"
+                                className="w-full p-2 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs rounded-xl font-mono text-right outline-none focus:border-purple-500/50 disabled:opacity-70"
                               />
                             </div>
 
@@ -3832,8 +3873,10 @@ export default function Maintenance({ user, openAddOnLoad, onAddOpenHandled }: M
                               </label>
                               <input
                                 type="number"
+                                disabled={user.role === 'viewer'}
                                 value={selectedOrder.cost || ''}
                                 onChange={(e) => {
+                                  if (user.role === 'viewer') return;
                                   const val = e.target.value ? parseFloat(e.target.value) : undefined;
                                   setOrders(prev => prev.map(o => {
                                     if (o.id === selectedOrder.id) {
@@ -3845,7 +3888,7 @@ export default function Maintenance({ user, openAddOnLoad, onAddOpenHandled }: M
                                   }));
                                 }}
                                 placeholder="مثال: 4500"
-                                className="w-full p-2 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs rounded-xl font-mono text-right outline-none focus:border-purple-500/50"
+                                className="w-full p-2 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs rounded-xl font-mono text-right outline-none focus:border-purple-500/50 disabled:opacity-70"
                               />
                             </div>
                           </div>
@@ -3854,8 +3897,10 @@ export default function Maintenance({ user, openAddOnLoad, onAddOpenHandled }: M
                           <div className="space-y-1 text-right">
                             <label className="text-[10px] text-slate-500 dark:text-slate-400 font-bold block">حالة التسوية والفوترة:</label>
                             <select
+                              disabled={user.role === 'viewer'}
                               value={selectedOrder.externalInvoiceStatus || 'pending_invoice'}
                               onChange={(e) => {
+                                if (user.role === 'viewer') return;
                                 const val = e.target.value;
                                 setOrders(prev => prev.map(o => {
                                   if (o.id === selectedOrder.id) {
@@ -3866,7 +3911,7 @@ export default function Maintenance({ user, openAddOnLoad, onAddOpenHandled }: M
                                   return o;
                                 }));
                               }}
-                              className="w-full p-2 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs rounded-xl font-bold cursor-pointer outline-none focus:border-purple-500/50 text-slate-900 dark:text-white"
+                              className={`w-full p-2 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs rounded-xl font-bold outline-none focus:border-purple-500/50 text-slate-900 dark:text-white ${user.role === 'viewer' ? 'opacity-70 cursor-not-allowed' : 'cursor-pointer'}`}
                             >
                               <option value="pending_invoice">⏳ بانتظار إصدار الفاتورة من الورشة</option>
                               <option value="received_unpaid">💵 تم استلام الفاتورة - بانتظار السداد</option>
@@ -3907,8 +3952,10 @@ export default function Maintenance({ user, openAddOnLoad, onAddOpenHandled }: M
                             {language === 'ar' ? '✍️ ملاحظات وتقرير الفني التفصيلي (حفظ تلقائي):' : '✍️ Detailed Tech Notes (Auto-save):'}
                           </span>
                           <textarea
+                            readOnly={user.role === 'viewer'}
                             value={selectedOrder.techNotes || ''}
                             onChange={(e) => {
+                              if (user.role === 'viewer') return;
                               const val = e.target.value;
                               setOrders(prev => prev.map(o => {
                                 if (o.id === selectedOrder.id) {
@@ -3919,7 +3966,7 @@ export default function Maintenance({ user, openAddOnLoad, onAddOpenHandled }: M
                                 return o;
                               }));
                             }}
-                            placeholder={language === 'ar' ? 'اكتب ملاحظات الفحص، الأجزاء المفكوكة، حالة الإصلاح، أو تفاصيل الأعطال التفصيلية هنا...' : 'Write inspection details, disassembled parts, repair state, or detailed fault notes here...'}
+                            placeholder={language === 'ar' ? (user.role === 'viewer' ? 'لا توجد ملاحظات فنية مسجلة.' : 'اكتب ملاحظات الفحص، الأجزاء المفكوكة، حالة الإصلاح، أو تفاصيل الأعطال التفصيلية هنا...') : 'Write inspection details, disassembled parts, repair state, or detailed fault notes here...'}
                             className="w-full p-2 text-[11px] font-bold bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg outline-none focus:border-indigo-500/50 text-slate-700 dark:text-slate-300"
                             rows={2}
                           />
@@ -3929,38 +3976,28 @@ export default function Maintenance({ user, openAddOnLoad, onAddOpenHandled }: M
                         <div className="space-y-1.5 bg-white dark:bg-[#121829]/40 p-3 rounded-xl border border-slate-100 dark:border-slate-800">
                           <span className="text-[11px] font-black text-slate-450 block flex items-center gap-1">
                             <Camera size={13} className="text-indigo-500" />
-                            <span>{language === 'ar' ? '📸 صور معاينة الأعطال والموقع الميداني (سحب وإفلات أو نقر):' : '📸 Field Fault & Inspection Photos (Drag & Drop or Click):'}</span>
+                            <span>
+                              {user.role === 'viewer'
+                                ? (language === 'ar' ? '📸 صور معاينة الأعطال والموقع الميداني:' : '📸 Field Fault & Inspection Photos:')
+                                : (language === 'ar' ? '📸 صور معاينة الأعطال والموقع الميداني (سحب وإفلات أو نقر):' : '📸 Field Fault & Inspection Photos (Drag & Drop or Click):')}
+                            </span>
                           </span>
                           
-                          <div 
-                            onDragOver={(e) => e.preventDefault()}
-                            onDrop={(e) => {
-                              e.preventDefault();
-                              const file = e.dataTransfer.files?.[0];
-                              if (file && file.type.startsWith('image/')) {
-                                const reader = new FileReader();
-                                reader.onload = () => {
-                                  const val = reader.result as string;
-                                  setOrders(prev => prev.map(o => {
-                                    if (o.id === selectedOrder.id) {
-                                      const updated = { ...o, photoUrl: val, lastUpdate: SYSTEM_ANCHOR_DATE };
-                                      setSelectedOrder(updated);
-                                      return updated;
-                                    }
-                                    return o;
-                                  }));
-                                };
-                                reader.readAsDataURL(file);
-                              }
-                            }}
-                            className="border border-dashed border-slate-205 dark:border-slate-800 hover:border-indigo-500 rounded-xl p-3 text-center transition-all cursor-pointer bg-slate-50/50 dark:bg-slate-950/20 relative"
-                            onClick={() => {
-                              const input = document.createElement('input');
-                              input.type = 'file';
-                              input.accept = 'image/*';
-                              input.onchange = (e) => {
-                                const file = (e.target as HTMLInputElement).files?.[0];
-                                if (file) {
+                          {user.role === 'viewer' ? (
+                            <div className="border border-dashed border-slate-205 dark:border-slate-800 rounded-xl p-3 text-center bg-slate-50/50 dark:bg-slate-950/20">
+                              {selectedOrder.photoUrl ? (
+                                <img src={selectedOrder.photoUrl} alt="Inspection preview" className="max-h-28 mx-auto rounded-lg border border-slate-200 dark:border-slate-850 shadow-xs" referrerPolicy="no-referrer" />
+                              ) : (
+                                <p className="text-[10px] font-bold text-slate-400 py-2">{language === 'ar' ? 'لا توجد صور معاينة مرفقة.' : 'No inspection photos attached.'}</p>
+                              )}
+                            </div>
+                          ) : (
+                            <div 
+                              onDragOver={(e) => e.preventDefault()}
+                              onDrop={(e) => {
+                                e.preventDefault();
+                                const file = e.dataTransfer.files?.[0];
+                                if (file && file.type.startsWith('image/')) {
                                   const reader = new FileReader();
                                   reader.onload = () => {
                                     const val = reader.result as string;
@@ -3975,49 +4012,77 @@ export default function Maintenance({ user, openAddOnLoad, onAddOpenHandled }: M
                                   };
                                   reader.readAsDataURL(file);
                                 }
-                              };
-                              input.click();
-                            }}
-                          >
-                            {selectedOrder.photoUrl ? (
-                              <div className="space-y-2">
-                                <img src={selectedOrder.photoUrl} alt="Inspection preview" className="max-h-28 mx-auto rounded-lg border border-slate-200 dark:border-slate-850 shadow-xs" referrerPolicy="no-referrer" />
-                                <div className="flex items-center justify-center gap-2">
-                                  <span className="text-[9px] text-slate-400 font-bold">{language === 'ar' ? 'تم تحميل الصورة بنجاح' : 'Image loaded successfully'}</span>
-                                  <button
-                                    type="button"
-                                    onClick={(e) => {
-                                      e.stopPropagation();
+                              }}
+                              className="border border-dashed border-slate-205 dark:border-slate-800 hover:border-indigo-500 rounded-xl p-3 text-center transition-all cursor-pointer bg-slate-50/50 dark:bg-slate-950/20 relative"
+                              onClick={() => {
+                                const input = document.createElement('input');
+                                input.type = 'file';
+                                input.accept = 'image/*';
+                                input.onchange = (e) => {
+                                  const file = (e.target as HTMLInputElement).files?.[0];
+                                  if (file) {
+                                    const reader = new FileReader();
+                                    reader.onload = () => {
+                                      const val = reader.result as string;
                                       setOrders(prev => prev.map(o => {
                                         if (o.id === selectedOrder.id) {
-                                          const updated = { ...o, photoUrl: undefined, lastUpdate: SYSTEM_ANCHOR_DATE };
+                                          const updated = { ...o, photoUrl: val, lastUpdate: SYSTEM_ANCHOR_DATE };
                                           setSelectedOrder(updated);
                                           return updated;
                                         }
                                         return o;
                                       }));
-                                    }}
-                                    className="text-rose-500 hover:text-rose-600 font-black text-[9px] px-2 py-0.5 bg-rose-50 dark:bg-rose-950/40 rounded-md border border-rose-100 dark:border-rose-900/30"
-                                  >
-                                    {language === 'ar' ? 'حذف الصورة' : 'Delete Photo'}
-                                  </button>
+                                    };
+                                    reader.readAsDataURL(file);
+                                  }
+                                };
+                                input.click();
+                              }}
+                            >
+                              {selectedOrder.photoUrl ? (
+                                <div className="space-y-2">
+                                  <img src={selectedOrder.photoUrl} alt="Inspection preview" className="max-h-28 mx-auto rounded-lg border border-slate-200 dark:border-slate-850 shadow-xs" referrerPolicy="no-referrer" />
+                                  <div className="flex items-center justify-center gap-2">
+                                    <span className="text-[9px] text-slate-400 font-bold">{language === 'ar' ? 'تم تحميل الصورة بنجاح' : 'Image loaded successfully'}</span>
+                                    <button
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        setOrders(prev => prev.map(o => {
+                                          if (o.id === selectedOrder.id) {
+                                            const updated = { ...o, photoUrl: undefined, lastUpdate: SYSTEM_ANCHOR_DATE };
+                                            setSelectedOrder(updated);
+                                            return updated;
+                                          }
+                                          return o;
+                                        }));
+                                      }}
+                                      className="text-rose-500 hover:text-rose-600 font-black text-[9px] px-2 py-0.5 bg-rose-50 dark:bg-rose-950/40 rounded-md border border-rose-100 dark:border-rose-900/30"
+                                    >
+                                      {language === 'ar' ? 'حذف الصورة' : 'Delete Photo'}
+                                    </button>
+                                  </div>
                                 </div>
-                              </div>
-                            ) : (
-                              <div className="py-2 space-y-1">
-                                <UploadCloud size={18} className="mx-auto text-slate-400 animate-bounce" />
-                                <p className="text-[10px] font-black text-slate-600 dark:text-slate-350">{language === 'ar' ? 'اسحب وأفلت صورة المعاينة هنا، أو انقر للتصفح' : 'Drag & drop inspection photo here, or click to browse'}</p>
-                                <p className="text-[8px] text-slate-400 font-bold">{language === 'ar' ? 'يدعم صيغ الصور (PNG, JPG)' : 'Supports images (PNG, JPG)'}</p>
-                              </div>
-                            )}
-                          </div>
+                              ) : (
+                                <div className="py-2 space-y-1">
+                                  <UploadCloud size={18} className="mx-auto text-slate-400 animate-bounce" />
+                                  <p className="text-[10px] font-black text-slate-600 dark:text-slate-350">{language === 'ar' ? 'اسحب وأفلت صورة المعاينة هنا، أو انقر للتصفح' : 'Drag & drop inspection photo here, or click to browse'}</p>
+                                  <p className="text-[8px] text-slate-400 font-bold">{language === 'ar' ? 'يدعم صيغ الصور (PNG, JPG)' : 'Supports images (PNG, JPG)'}</p>
+                                </div>
+                              )}
+                            </div>
+                          )}
                         </div>
 
                         {/* POINT 3: Direct Inline Part Request & Dispatch */}
                         <div className="space-y-1.5 bg-white dark:bg-[#121829]/40 p-3 rounded-xl border border-slate-100 dark:border-slate-800">
                           <span className="text-[11px] font-black text-slate-450 block flex items-center gap-1">
                             <Package size={13} className="text-emerald-500" />
-                            <span>{language === 'ar' ? '⚙️ طلب وصرف قطع غيار مباشر لهذه المهمة (خصم فوري):' : '⚙️ Direct Spare Parts Dispatch (Instant Stock Deduction):'}</span>
+                            <span>
+                              {user.role === 'viewer'
+                                ? (language === 'ar' ? '⚙️ قطع الغيار المصروفة للمهمة:' : '⚙️ Dispatched Spare Parts:')
+                                : (language === 'ar' ? '⚙️ طلب وصرف قطع غيار مباشر لهذه المهمة (خصم فوري):' : '⚙️ Direct Spare Parts Dispatch (Instant Stock Deduction):')}
+                            </span>
                           </span>
 
                           {selectedOrder.partsUsed && selectedOrder.partsUsed.length > 0 ? (
@@ -4025,23 +4090,25 @@ export default function Maintenance({ user, openAddOnLoad, onAddOpenHandled }: M
                               {selectedOrder.partsUsed.map((partName, idx) => (
                                 <span key={idx} className="inline-flex items-center gap-1 text-[9px] font-black bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 px-2 py-0.5 rounded-lg border border-emerald-500/10">
                                   <span>{partName}</span>
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      const updatedParts = (selectedOrder.partsUsed || []).filter((_, pIdx) => pIdx !== idx);
-                                      setOrders(prev => prev.map(o => {
-                                        if (o.id === selectedOrder.id) {
-                                          const updated = { ...o, partsUsed: updatedParts, lastUpdate: SYSTEM_ANCHOR_DATE };
-                                          setSelectedOrder(updated);
-                                          return updated;
-                                        }
-                                        return o;
-                                      }));
-                                    }}
-                                    className="text-emerald-700 hover:text-rose-500 font-bold ml-1 text-xs"
-                                  >
-                                    ×
-                                  </button>
+                                  {user.role !== 'viewer' && (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        const updatedParts = (selectedOrder.partsUsed || []).filter((_, pIdx) => pIdx !== idx);
+                                        setOrders(prev => prev.map(o => {
+                                          if (o.id === selectedOrder.id) {
+                                            const updated = { ...o, partsUsed: updatedParts, lastUpdate: SYSTEM_ANCHOR_DATE };
+                                            setSelectedOrder(updated);
+                                            return updated;
+                                          }
+                                          return o;
+                                        }));
+                                      }}
+                                      className="text-emerald-700 hover:text-rose-500 font-bold ml-1 text-xs"
+                                    >
+                                      ×
+                                    </button>
+                                  )}
                                 </span>
                               ))}
                             </div>
@@ -4049,50 +4116,52 @@ export default function Maintenance({ user, openAddOnLoad, onAddOpenHandled }: M
                             <p className="text-[9px] text-slate-400 font-bold mb-2">{language === 'ar' ? 'لم يتم صرف قطع غيار مسجلة للمهمة بعد.' : 'No registered parts issued yet.'}</p>
                           )}
 
-                          <select
-                            onChange={(e) => {
-                              const val = e.target.value;
-                              if (val) {
-                                const item = localInventory.find(i => i.id === val);
-                                if (item) {
-                                  if (item.quantity <= 0) {
-                                    alert(language === 'ar' ? 'عذراً، هذه القطعة غير متوفرة في المستودع حالياً!' : 'Sorry, this part is currently out of stock!');
-                                    return;
-                                  }
-                                  const currentParts = selectedOrder.partsUsed || [];
-                                  if (currentParts.includes(`${item.name} (${item.partNumber})`)) {
-                                    alert(language === 'ar' ? 'هذه القطعة مضافة بالفعل!' : 'This part is already added!');
-                                    return;
-                                  }
-                                  const updatedParts = [...currentParts, `${item.name} (${item.partNumber})`];
-                                  
-                                  setOrders(prev => prev.map(o => {
-                                    if (o.id === selectedOrder.id) {
-                                      const updated = { ...o, partsUsed: updatedParts, lastUpdate: SYSTEM_ANCHOR_DATE };
-                                      setSelectedOrder(updated);
-                                      return updated;
+                          {user.role !== 'viewer' && (
+                            <select
+                              onChange={(e) => {
+                                const val = e.target.value;
+                                if (val) {
+                                  const item = localInventory.find(i => i.id === val);
+                                  if (item) {
+                                    if (item.quantity <= 0) {
+                                      alert(language === 'ar' ? 'عذراً، هذه القطعة غير متوفرة في المستودع حالياً!' : 'Sorry, this part is currently out of stock!');
+                                      return;
                                     }
-                                    return o;
-                                  }));
+                                    const currentParts = selectedOrder.partsUsed || [];
+                                    if (currentParts.includes(`${item.name} (${item.partNumber})`)) {
+                                      alert(language === 'ar' ? 'هذه القطعة مضافة بالفعل!' : 'This part is already added!');
+                                      return;
+                                    }
+                                    const updatedParts = [...currentParts, `${item.name} (${item.partNumber})`];
+                                    
+                                    setOrders(prev => prev.map(o => {
+                                      if (o.id === selectedOrder.id) {
+                                        const updated = { ...o, partsUsed: updatedParts, lastUpdate: SYSTEM_ANCHOR_DATE };
+                                        setSelectedOrder(updated);
+                                        return updated;
+                                      }
+                                      return o;
+                                    }));
 
-                                  setLocalInventory(prev => prev.map(invItem => {
-                                    if (invItem.id === item.id) {
-                                      return { ...invItem, quantity: Math.max(0, invItem.quantity - 1) };
-                                    }
-                                    return invItem;
-                                  }));
+                                    setLocalInventory(prev => prev.map(invItem => {
+                                      if (invItem.id === item.id) {
+                                        return { ...invItem, quantity: Math.max(0, invItem.quantity - 1) };
+                                      }
+                                      return invItem;
+                                    }));
+                                  }
                                 }
-                              }
-                            }}
-                            className="w-full text-[10px] font-bold p-1.5 bg-slate-50 dark:bg-slate-950 border border-slate-205 dark:border-slate-800 rounded-lg outline-none text-slate-700 dark:text-slate-350 cursor-pointer"
-                          >
-                            <option value="">{language === 'ar' ? '-- اختر قطعة من المستودع لصرفها فوراً للورشة --' : '-- Choose a part from inventory to issue instantly --'}</option>
-                            {localInventory.map(item => (
-                              <option key={item.id} value={item.id} disabled={item.quantity <= 0}>
-                                {item.name} ({item.partNumber}) - {language === 'ar' ? 'متوفر' : 'Stock'}: {item.quantity} {item.quantity <= 0 ? '❌' : ''}
-                              </option>
-                            ))}
-                          </select>
+                              }}
+                              className="w-full text-[10px] font-bold p-1.5 bg-slate-50 dark:bg-slate-950 border border-slate-205 dark:border-slate-800 rounded-lg outline-none text-slate-700 dark:text-slate-350 cursor-pointer"
+                            >
+                              <option value="">{language === 'ar' ? '-- اختر قطعة من المستودع لصرفها فوراً للورشة --' : '-- Choose a part from inventory to issue instantly --'}</option>
+                              {localInventory.map(item => (
+                                <option key={item.id} value={item.id} disabled={item.quantity <= 0}>
+                                  {item.name} ({item.partNumber}) - {language === 'ar' ? 'متوفر' : 'Stock'}: {item.quantity} {item.quantity <= 0 ? '❌' : ''}
+                                </option>
+                              ))}
+                            </select>
+                          )}
                         </div>
 
                         {/* POINT 4: Vehicle Historical Maintenance Logs */}
@@ -4260,6 +4329,7 @@ interface ProjectCardProps {
   onClick: () => void;
   onMove: (next: 'pending' | 'in-progress' | 'completed') => void;
   onArchive?: (orderId: string) => void;
+  readOnly?: boolean;
 }
 
 const SparklineTrend = ({ data }: { data: number[] }) => {
@@ -4309,7 +4379,7 @@ const SparklineTrend = ({ data }: { data: number[] }) => {
   );
 };
 
-function ProjectCard({ order, vehicles, technicians, workshops, allOrders, onClick, onMove, onArchive }: ProjectCardProps) {
+function ProjectCard({ order, vehicles, technicians, workshops, allOrders, onClick, onMove, onArchive, readOnly = false }: ProjectCardProps) {
   const veh = vehicles.find(v => v.id === order.vehicleId);
   const tech = technicians.find(t => t.id === order.technicianId);
   const ws = workshops.find(w => w.id === order.workshopId);
@@ -4430,47 +4500,61 @@ function ProjectCard({ order, vehicles, technicians, workshops, allOrders, onCli
 
         {/* Quick status change buttons inside card */}
         <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
-          {order.status === 'pending' && (
-            <button 
-              onClick={() => onMove('in-progress')}
-              className="text-[8px] font-black px-1.5 py-0.5 bg-brand-blue-50 hover:bg-brand-blue-105 text-brand-blue-600 rounded cursor-pointer"
-            >
-              مباشرة العمل ←
-            </button>
-          )}
-          {order.status === 'in-progress' && (
-            <div className="flex items-center gap-1">
-              <button 
-                onClick={() => onMove('pending')}
-                className="text-[8px] font-black px-1.5 py-0.5 bg-slate-50 hover:bg-slate-100 text-slate-500 rounded cursor-pointer"
-              >
-                تحديث
-              </button>
-              <button 
-                onClick={() => onMove('completed')}
-                className="text-[8px] font-black px-1.5 py-0.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-600 rounded cursor-pointer"
-              >
-                اعتماد الاستلام ✔
-              </button>
-            </div>
-          )}
-          {order.status === 'completed' && (
-            <div className="flex items-center gap-1">
-              <span className="text-[8px] font-black border border-emerald-200/50 text-emerald-500 bg-emerald-500/10 px-1.5 py-0.5 rounded">
-                جاهز بالخدمة ✔
-              </span>
-              {onArchive && (
-                <button
-                  type="button"
-                  onClick={() => onArchive(order.id)}
-                  className="text-[8px] font-black px-1.5 py-0.5 bg-purple-50 hover:bg-purple-100 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 dark:hover:bg-purple-900/60 rounded border border-purple-200/60 dark:border-purple-800/60 cursor-pointer flex items-center gap-0.5 shadow-2xs"
-                  title="أرشفة سريعة للمهمة المنتهية"
+          {readOnly ? (
+            <span className={`text-[8px] font-black px-1.5 py-0.5 rounded border ${
+              order.status === 'completed'
+                ? 'border-emerald-200/50 text-emerald-500 bg-emerald-500/10'
+                : order.status === 'in-progress'
+                  ? 'border-amber-200/50 text-amber-600 bg-amber-500/10'
+                  : 'border-rose-200/50 text-rose-500 bg-rose-500/10'
+            }`}>
+              {order.status === 'completed' ? 'جاهز بالخدمة ✔' : order.status === 'in-progress' ? 'قيد التنفيذ' : 'بانتظار العمل'}
+            </span>
+          ) : (
+            <>
+              {order.status === 'pending' && (
+                <button 
+                  onClick={() => onMove('in-progress')}
+                  className="text-[8px] font-black px-1.5 py-0.5 bg-brand-blue-50 hover:bg-brand-blue-105 text-brand-blue-600 rounded cursor-pointer"
                 >
-                  <Archive size={8} />
-                  <span>أرشفة</span>
+                  مباشرة العمل ←
                 </button>
               )}
-            </div>
+              {order.status === 'in-progress' && (
+                <div className="flex items-center gap-1">
+                  <button 
+                    onClick={() => onMove('pending')}
+                    className="text-[8px] font-black px-1.5 py-0.5 bg-slate-50 hover:bg-slate-100 text-slate-500 rounded cursor-pointer"
+                  >
+                    تحديث
+                  </button>
+                  <button 
+                    onClick={() => onMove('completed')}
+                    className="text-[8px] font-black px-1.5 py-0.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-600 rounded cursor-pointer"
+                  >
+                    اعتماد الاستلام ✔
+                  </button>
+                </div>
+              )}
+              {order.status === 'completed' && (
+                <div className="flex items-center gap-1">
+                  <span className="text-[8px] font-black border border-emerald-200/50 text-emerald-500 bg-emerald-500/10 px-1.5 py-0.5 rounded">
+                    جاهز بالخدمة ✔
+                  </span>
+                  {onArchive && (
+                    <button
+                      type="button"
+                      onClick={() => onArchive(order.id)}
+                      className="text-[8px] font-black px-1.5 py-0.5 bg-purple-50 hover:bg-purple-100 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 dark:hover:bg-purple-900/60 rounded border border-purple-200/60 dark:border-purple-800/60 cursor-pointer flex items-center gap-0.5 shadow-2xs"
+                      title="أرشفة سريعة للمهمة المنتهية"
+                    >
+                      <Archive size={8} />
+                      <span>أرشفة</span>
+                    </button>
+                  )}
+                </div>
+              )}
+            </>
           )}
         </div>
       </div>

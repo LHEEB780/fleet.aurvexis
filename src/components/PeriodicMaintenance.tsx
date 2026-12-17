@@ -480,6 +480,7 @@ export default function PeriodicMaintenance({ user }: { user?: User }) {
   // Submit Handler for Add/Edit Form
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (user?.role === 'viewer') return;
     if (!formData.title || !formData.vehicleId) return;
 
     if (isEditing && selectedScheduleId) {
@@ -529,6 +530,7 @@ export default function PeriodicMaintenance({ user }: { user?: User }) {
 
   // Switch edit values from selected item
   const handleEditIntent = (sched: PeriodicSchedule) => {
+    if (user?.role === 'viewer') return;
     setSelectedScheduleId(sched.id);
     setIsEditing(true);
     setFormData({
@@ -548,12 +550,14 @@ export default function PeriodicMaintenance({ user }: { user?: User }) {
   };
 
   const handleDelete = (id: string) => {
+    if (user?.role === 'viewer') return;
     if (window.confirm('هل أنت متأكد من حذف جدول هذا التذكير الدوري نهائياً؟')) {
       setSchedules(prev => prev.filter(s => s.id !== id));
     }
   };
 
   const handlePauseToggle = (id: string) => {
+    if (user?.role === 'viewer') return;
     setSchedules(prev => prev.map(s => {
       if (s.id === id) {
         return {
@@ -567,6 +571,7 @@ export default function PeriodicMaintenance({ user }: { user?: User }) {
 
   // Mark Completed - trigger action input popup
   const handleMarkCompletedIntent = (sched: PeriodicSchedule) => {
+    if (user?.role === 'viewer') return;
     const matchedVehicle = vehicles.find(v => v.id === sched.vehicleId);
     setCompleteTarget(sched);
     setCompletionData({
@@ -583,6 +588,7 @@ export default function PeriodicMaintenance({ user }: { user?: User }) {
   // Submit Completion and calculate next maintenance cycle automatically
   const handleCompleteSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (user?.role === 'viewer') return;
     if (!completeTarget) return;
 
     const matchedVehicle = vehicles.find(v => v.id === completeTarget.vehicleId);
@@ -1391,21 +1397,23 @@ export default function PeriodicMaintenance({ user }: { user?: User }) {
                         </div>
 
                         <div className="flex items-center gap-1 shrink-0">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setCompleteTarget(sched);
-                              setCompletionData(p => ({
-                                ...p,
-                                odometer: sched.dueMileage ? sched.dueMileage.toString() : '',
-                                cost: ''
-                              }));
-                              setShowCompleteModal(true);
-                            }}
-                            className="px-2.5 py-1 bg-white hover:bg-slate-50 dark:bg-slate-900 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 text-[10px] font-black text-purple-600 dark:text-purple-400 rounded-lg cursor-pointer transition-all"
-                          >
-                            إنجاز
-                          </button>
+                          {user?.role !== 'viewer' && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setCompleteTarget(sched);
+                                setCompletionData(p => ({
+                                  ...p,
+                                  odometer: sched.dueMileage ? sched.dueMileage.toString() : '',
+                                  cost: ''
+                                }));
+                                setShowCompleteModal(true);
+                              }}
+                              className="px-2.5 py-1 bg-white hover:bg-slate-50 dark:bg-slate-900 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 text-[10px] font-black text-purple-600 dark:text-purple-400 rounded-lg cursor-pointer transition-all"
+                            >
+                              إنجاز
+                            </button>
+                          )}
                           <button
                             type="button"
                             onClick={() => setDismissedAlerts(prev => [...prev, `sched-${sched.id}`])}

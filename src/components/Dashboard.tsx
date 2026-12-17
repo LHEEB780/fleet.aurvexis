@@ -2688,7 +2688,7 @@ export default function Dashboard({ user, activeTechSection = 'dashboard', onNav
           vehicles={vehicles}
           technicians={technicians}
           language={language}
-          onNavigateToMaintenance={onNavigateToMaintenance}
+          onNavigateToMaintenance={undefined}
         />
 
         {/* Monthly Maintenance Comparison Recharts Chart */}

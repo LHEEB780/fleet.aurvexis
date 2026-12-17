@@ -227,12 +227,15 @@ export default function App() {
     }
     const currentMenuItem = MENU_ITEMS.find(item => item.id === tab);
     const userRole = currentUser?.role || 'admin';
+    const VIEWER_ALLOWED_TABS = ['dashboard', 'reports', 'vehicles', 'maintenance', 'periodic-maintenance', 'workshops', 'driver-handover'];
     if (isLoggedIn && currentMenuItem) {
-      let isAllowed = currentMenuItem.roles.includes(userRole);
+      let isAllowed = userRole === 'viewer'
+        ? VIEWER_ALLOWED_TABS.includes(tab)
+        : currentMenuItem.roles.includes(userRole);
       
       // Load custom RBAC feature permissions from storage if set
       const savedCustom = localStorage.getItem('saas_rbac_custom_features');
-      if (savedCustom) {
+      if (savedCustom && userRole !== 'viewer') {
         try {
           const parsed = JSON.parse(savedCustom);
           if (parsed[tab]) {
@@ -1086,6 +1089,11 @@ export default function App() {
       setActiveTab('dashboard');
       return;
     }
+    const VIEWER_ALLOWED_TABS = ['dashboard', 'reports', 'vehicles', 'maintenance', 'periodic-maintenance', 'workshops', 'driver-handover'];
+    if (userRole === 'viewer' && !VIEWER_ALLOWED_TABS.includes(activeTab)) {
+      setActiveTab('dashboard');
+      return;
+    }
     const currentMenuItem = MENU_ITEMS.find(item => item.id === activeTab);
     if (currentMenuItem && !currentMenuItem.roles.includes(userRole)) {
       setActiveTab('dashboard');
@@ -1375,11 +1383,15 @@ export default function App() {
             activeTechSection={activeTab}
             onNavigateToMaintenance={() => {
               setActiveTab('maintenance');
-              setOpenAddMaintenanceOnLoad(true);
+              if (currentUser.role !== 'viewer') {
+                setOpenAddMaintenanceOnLoad(true);
+              }
             }}
             onNavigateToVehicles={() => {
               setActiveTab('vehicles');
-              setOpenAddVehicleOnLoad(true);
+              if (currentUser.role !== 'viewer') {
+                setOpenAddVehicleOnLoad(true);
+              }
             }}
             onNavigateToTab={(tab) => {
               setActiveTab(tab);

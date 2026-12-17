@@ -29,6 +29,7 @@ export interface PeriodicSchedule {
 interface VehiclePeriodicTabProps {
   vehicleId: string;
   onRecordAdded: () => void;
+  readOnly?: boolean;
 }
 
 const DEFAULT_SCHEDULES: PeriodicSchedule[] = [
@@ -87,7 +88,7 @@ const DEFAULT_SCHEDULES: PeriodicSchedule[] = [
   }
 ];
 
-export default function VehiclePeriodicTab({ vehicleId, onRecordAdded }: VehiclePeriodicTabProps) {
+export default function VehiclePeriodicTab({ vehicleId, onRecordAdded, readOnly = false }: VehiclePeriodicTabProps) {
   const [schedules, setSchedules] = useState<PeriodicSchedule[]>([]);
   const [showAddForm, setShowAddForm] = useState(false);
   const [showCompleteForm, setShowCompleteForm] = useState<PeriodicSchedule | null>(null);
@@ -144,6 +145,7 @@ export default function VehiclePeriodicTab({ vehicleId, onRecordAdded }: Vehicle
 
   const handleAddNew = (e: React.FormEvent) => {
     e.preventDefault();
+    if (readOnly) return;
     if (!newTitle.trim()) return;
 
     let calDate = '';
@@ -183,6 +185,7 @@ export default function VehiclePeriodicTab({ vehicleId, onRecordAdded }: Vehicle
   };
 
   const handleDelete = (id: string) => {
+    if (readOnly) return;
     if (window.confirm('هل أنت متأكد من حذف هذا التذكير الدوري الخاص بهذه المركبة؟')) {
       const updated = schedules.filter(s => s.id !== id);
       persistSchedulesLocal(updated);
@@ -191,6 +194,7 @@ export default function VehiclePeriodicTab({ vehicleId, onRecordAdded }: Vehicle
 
   const handleCompleteSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (readOnly) return;
     if (!showCompleteForm) return;
 
     const sched = showCompleteForm;
@@ -300,13 +304,19 @@ export default function VehiclePeriodicTab({ vehicleId, onRecordAdded }: Vehicle
           <p className="text-[10px] text-slate-500 dark:text-slate-300 mt-1">توليد بلاغات وتذكيرات الكيلومترات والتواريخ الاستباقية لتفادي التلفيات العشوائية وغير المتوقعة.</p>
         </div>
 
-        <button
-          onClick={() => setShowAddForm(!showAddForm)}
-          className="flex items-center gap-1.5 px-4 py-2 text-[10.5px] font-black text-white bg-brand-blue-600 hover:bg-brand-blue-700 rounded-xl transition-all cursor-pointer shadow-xs shrink-0"
-        >
-          <Plus size={12} />
-          <span>{showAddForm ? 'إخفاء لوحة الإنشاء' : 'إنشاء تذكير دوري للعجلة'}</span>
-        </button>
+        {!readOnly ? (
+          <button
+            onClick={() => setShowAddForm(!showAddForm)}
+            className="flex items-center gap-1.5 px-4 py-2 text-[10.5px] font-black text-white bg-brand-blue-600 hover:bg-brand-blue-700 rounded-xl transition-all cursor-pointer shadow-xs shrink-0"
+          >
+            <Plus size={12} />
+            <span>{showAddForm ? 'إخفاء لوحة الإنشاء' : 'إنشاء تذكير دوري للعجلة'}</span>
+          </button>
+        ) : (
+          <span className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-[#182238] text-slate-500 dark:text-slate-300 text-[10px] font-black border border-slate-200 dark:border-[#24324d] shrink-0">
+            عرض ومراقبة فقط 👁️
+          </span>
+        )}
       </div>
 
       {/* Inline Form */}
@@ -502,29 +512,33 @@ export default function VehiclePeriodicTab({ vehicleId, onRecordAdded }: Vehicle
                   آخر صيانة: {sched.lastDoneDate ? `${sched.lastDoneDate} (${sched.lastDoneMileage?.toLocaleString()} كم)` : 'مؤخراً بالورشة'}
                 </span>
 
-                <div className="flex gap-2">
-                  <button
-                    onClick={() => handleDelete(sched.id)}
-                    className="p-1.5 text-slate-500 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 rounded-lg bg-slate-100 hover:bg-rose-50 dark:bg-[#182238] dark:hover:bg-rose-950/30 transition-all cursor-pointer"
-                    title="إلغاء المجدولة"
-                  >
-                    <Trash2 size={11} />
-                  </button>
+                {!readOnly ? (
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => handleDelete(sched.id)}
+                      className="p-1.5 text-slate-500 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 rounded-lg bg-slate-100 hover:bg-rose-50 dark:bg-[#182238] dark:hover:bg-rose-950/30 transition-all cursor-pointer"
+                      title="إلغاء المجدولة"
+                    >
+                      <Trash2 size={11} />
+                    </button>
 
-                  <button
-                    onClick={() => {
-                      setCompDate(new Date().toISOString().split('T')[0]);
-                      setCompOdo(sched.lastDoneMileage ? String(sched.lastDoneMileage + (sched.intervalMileage || 5000)) : '45000');
-                      setCompCost('150');
-                      setCompNotes(`تم إغلاق واستبدال الملتزمات المجدولة لـ [${sched.title}] بكفاءة تشغيلية ودقة هندسية عالية.`);
-                      setShowCompleteForm(sched);
-                    }}
-                    className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-[10.5px] font-black text-white rounded-lg transition-colors cursor-pointer"
-                  >
-                    <Check size={12} />
-                    <span>إنجاز الخدمة المجدولة</span>
-                  </button>
-                </div>
+                    <button
+                      onClick={() => {
+                        setCompDate(new Date().toISOString().split('T')[0]);
+                        setCompOdo(sched.lastDoneMileage ? String(sched.lastDoneMileage + (sched.intervalMileage || 5000)) : '45000');
+                        setCompCost('150');
+                        setCompNotes(`تم إغلاق واستبدال الملتزمات المجدولة لـ [${sched.title}] بكفاءة تشغيلية ودقة هندسية عالية.`);
+                        setShowCompleteForm(sched);
+                      }}
+                      className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-[10.5px] font-black text-white rounded-lg transition-colors cursor-pointer"
+                    >
+                      <Check size={12} />
+                      <span>إنجاز الخدمة المجدولة</span>
+                    </button>
+                  </div>
+                ) : (
+                  <span className="text-[9.5px] font-bold text-slate-400 dark:text-slate-400">عرض فقط 👁️</span>
+                )}
               </div>
             </div>
           ))}

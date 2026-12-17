@@ -172,6 +172,7 @@ export default function TechnicalInspectionChecklist({
   }, [order.id]);
 
   const startNewInspection = () => {
+    if (user.role === 'viewer') return;
     const initialItems: TechnicalCheckItem[] = DEFAULT_COMPONENTS_TEMPLATE.map(t => ({
       id: t.id,
       nameAr: t.nameAr,
@@ -206,6 +207,7 @@ export default function TechnicalInspectionChecklist({
   };
 
   const handleSubItemStatusChange = (itemId: string, subItemId: string, status: TechnicalCheckStatus) => {
+    if (user.role === 'viewer') return;
     setItems(prev => prev.map(item => {
       if (item.id === itemId) {
         const updatedSubItems = item.subItems.map(sub => 
@@ -222,6 +224,7 @@ export default function TechnicalInspectionChecklist({
   };
 
   const handleAddCustomSubItem = (itemId: string) => {
+    if (user.role === 'viewer') return;
     const labelAr = newSubAr[itemId]?.trim();
     const labelEn = newSubEn[itemId]?.trim() || labelAr || 'Custom item';
     const textAr = labelAr || 'عنصر مخصص';
@@ -254,6 +257,7 @@ export default function TechnicalInspectionChecklist({
   };
 
   const handleRemoveSubItem = (itemId: string, subItemId: string) => {
+    if (user.role === 'viewer') return;
     setItems(prev => prev.map(item => {
       if (item.id === itemId) {
         const updatedSubItems = item.subItems.filter(sub => sub.id !== subItemId);
@@ -268,10 +272,12 @@ export default function TechnicalInspectionChecklist({
   };
 
   const handleItemNoteChange = (itemId: string, notes: string) => {
+    if (user.role === 'viewer') return;
     setItems(prev => prev.map(item => item.id === itemId ? { ...item, notes } : item));
   };
 
   const handleImageUpload = (itemId: string, e: React.ChangeEvent<HTMLInputElement>) => {
+    if (user.role === 'viewer') return;
     const file = e.target.files?.[0];
     if (file) {
       const reader = new FileReader();
@@ -284,16 +290,19 @@ export default function TechnicalInspectionChecklist({
   };
 
   const handleSelectPresetImage = (itemId: string, url: string) => {
+    if (user.role === 'viewer') return;
     setItems(prev => prev.map(item => item.id === itemId ? { ...item, imageUrl: url } : item));
     setActiveItemForImage(null);
   };
 
   const removeImage = (itemId: string) => {
+    if (user.role === 'viewer') return;
     setItems(prev => prev.map(item => item.id === itemId ? { ...item, imageUrl: '' } : item));
   };
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (user.role === 'viewer') return;
 
     const newInspection: TechnicalInspection = {
       id: `TL-INSP-${Date.now()}`,
@@ -335,6 +344,7 @@ export default function TechnicalInspectionChecklist({
   };
 
   const handleDelete = (id: string) => {
+    if (user.role === 'viewer') return;
     const confirmMsg = isRtl 
       ? 'هل أنت متأكد من حذف هذا الفحص الفني الإلكتروني نهائياً؟'
       : 'Are you sure you want to permanently delete this technical inspection?';

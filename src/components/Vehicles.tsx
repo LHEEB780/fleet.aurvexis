@@ -386,6 +386,7 @@ export default function Vehicles({ user, openAddOnLoad, onAddOpenHandled }: Vehi
   const isLongPressTriggeredRef = useRef<boolean>(false);
 
   const handlePressStart = (vehicleId: string) => {
+    if ((user.role as string) === 'viewer') return;
     isLongPressTriggeredRef.current = false;
     if (longPressTimeoutRef.current) {
       clearTimeout(longPressTimeoutRef.current);
@@ -413,12 +414,14 @@ export default function Vehicles({ user, openAddOnLoad, onAddOpenHandled }: Vehi
   };
 
   const toggleVehicleSelection = (vehicleId: string) => {
+    if ((user.role as string) === 'viewer') return;
     setSelectedVehicleIds((prev) => 
       prev.includes(vehicleId) ? prev.filter(id => id !== vehicleId) : [...prev, vehicleId]
     );
   };
 
   const handleToggleSelectAll = () => {
+    if ((user.role as string) === 'viewer') return;
     if (selectedVehicleIds.length === filteredVehicles.length) {
       setSelectedVehicleIds([]);
     } else {
@@ -433,6 +436,7 @@ export default function Vehicles({ user, openAddOnLoad, onAddOpenHandled }: Vehi
   };
 
   const handleConfirmBatchDelete = () => {
+    if ((user.role as string) === 'viewer') return;
     if (selectedVehicleIds.length === 0) return;
     const count = selectedVehicleIds.length;
     const idsToDeleteSet = new Set(selectedVehicleIds);
@@ -542,6 +546,7 @@ export default function Vehicles({ user, openAddOnLoad, onAddOpenHandled }: Vehi
   };
 
   const handleSaveChassis = (vehicleId: string) => {
+    if ((user.role as string) === 'viewer') return;
     if (!tempChassisValue.trim()) {
       alert(language === 'ar' ? 'الرجاء إدخال رقم هيكل صحيح!' : 'Please enter a valid chassis number!');
       return;
@@ -629,18 +634,22 @@ export default function Vehicles({ user, openAddOnLoad, onAddOpenHandled }: Vehi
 
   React.useEffect(() => {
     if (openAddOnLoad) {
-      setIsAddModalOpen(true);
+      if ((user.role as string) !== 'viewer') {
+        setIsAddModalOpen(true);
+      }
       if (onAddOpenHandled) {
         onAddOpenHandled();
       }
     }
-  }, [openAddOnLoad, onAddOpenHandled]);
+  }, [openAddOnLoad, onAddOpenHandled, user.role]);
 
   const handleDeleteVehicle = (id: string, name: string, plateNumber?: string, type?: string) => {
+    if ((user.role as string) === 'viewer') return;
     setVehicleToDelete({ id, name, plateNumber, type });
   };
 
   const confirmDeleteVehicle = () => {
+    if ((user.role as string) === 'viewer') return;
     if (!vehicleToDelete) return;
     const { id, name } = vehicleToDelete;
     
@@ -896,6 +905,7 @@ export default function Vehicles({ user, openAddOnLoad, onAddOpenHandled }: Vehi
 
   const handleSaveVehicle = (e: React.FormEvent) => {
     e.preventDefault();
+    if ((user.role as string) === 'viewer') return;
     if (!validateStep(1) || !validateStep(2) || !validateStep(3)) {
       return;
     }
@@ -1011,6 +1021,7 @@ export default function Vehicles({ user, openAddOnLoad, onAddOpenHandled }: Vehi
   };
 
   const handleStartEditCsvRow = (row: ProcessedCsvRow) => {
+    if ((user.role as string) === 'viewer') return;
     setEditingCsvRow(row);
     setEditRowForm({
       name: row.vehicle.name && !row.vehicle.name.includes('غير مسمى') && !row.vehicle.name.includes('Unnamed') ? row.vehicle.name : '',
@@ -1052,12 +1063,14 @@ export default function Vehicles({ user, openAddOnLoad, onAddOpenHandled }: Vehi
   };
 
   const handleAutoFixAllCsvRows = () => {
+    if ((user.role as string) === 'viewer') return;
     const fixed = autoFixAllRows(processedCsvRows, language);
     setProcessedCsvRows(fixed);
     setPreviewVehicles(fixed.map(r => r.vehicle));
   };
 
   const handleDeleteProcessedCsvRow = (id: string) => {
+    if ((user.role as string) === 'viewer') return;
     setProcessedCsvRows(prev => {
       const nextRows = prev.filter(r => r.id !== id);
       setPreviewVehicles(nextRows.filter(r => r.status === 'valid' || r.status === 'warning').map(r => r.vehicle));
@@ -1070,6 +1083,7 @@ export default function Vehicles({ user, openAddOnLoad, onAddOpenHandled }: Vehi
   };
 
   const handleDirectBulkRegister = (vehiclesToRegister: Vehicle[]) => {
+    if ((user.role as string) === 'viewer') return;
     if (!vehiclesToRegister || vehiclesToRegister.length === 0) return;
     
     const updatedVehicles = [...vehiclesToRegister, ...vehicleList];
@@ -1537,6 +1551,7 @@ export default function Vehicles({ user, openAddOnLoad, onAddOpenHandled }: Vehi
   };
 
   const handleSaveExtractedOrder = () => {
+    if ((user.role as string) === 'viewer') return;
     if (!extractedOrder) return;
 
     let existingOrders = [];
@@ -1848,32 +1863,34 @@ export default function Vehicles({ user, openAddOnLoad, onAddOpenHandled }: Vehi
             </div>
 
             {/* Quick multi-select activation toggle */}
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  if (isSelectionMode) {
-                    handleExitSelectionMode();
-                  } else {
-                    setIsSelectionMode(true);
-                  }
-                }}
-                className={`flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-black rounded-xl border transition-all cursor-pointer ${
-                  isSelectionMode 
-                    ? 'bg-brand-blue-600 border-brand-blue-500 text-white shadow-md shadow-brand-blue-600/25' 
-                    : 'bg-slate-50 dark:bg-slate-900 border-slate-200/80 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
-                }`}
-                title={language === 'ar' ? 'تفعيل وضع التحديد المتعدد (أو اضغط مطولاً على أي عجلة/مركبة)' : 'Toggle multi-select mode (or long-press any card)'}
-              >
-                <CheckSquare size={13} className={isSelectionMode ? 'text-white' : 'text-brand-blue-500'} />
-                <span>{isSelectionMode ? (language === 'ar' ? 'إلغاء وضع التحديد' : 'Exit Multi-Select') : (language === 'ar' ? 'تحديد متعدد / حذف جماعي' : 'Multi-Select')}</span>
-                {isSelectionMode && selectedVehicleIds.length > 0 && (
-                  <span className="px-1.5 py-0.2 bg-white text-brand-blue-700 rounded-full font-black text-[10px]">
-                    {selectedVehicleIds.length}
-                  </span>
-                )}
-              </button>
-            </div>
+            {(user.role as string) !== 'viewer' && (
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (isSelectionMode) {
+                      handleExitSelectionMode();
+                    } else {
+                      setIsSelectionMode(true);
+                    }
+                  }}
+                  className={`flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-black rounded-xl border transition-all cursor-pointer ${
+                    isSelectionMode 
+                      ? 'bg-brand-blue-600 border-brand-blue-500 text-white shadow-md shadow-brand-blue-600/25' 
+                      : 'bg-slate-50 dark:bg-slate-900 border-slate-200/80 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                  }`}
+                  title={language === 'ar' ? 'تفعيل وضع التحديد المتعدد (أو اضغط مطولاً على أي عجلة/مركبة)' : 'Toggle multi-select mode (or long-press any card)'}
+                >
+                  <CheckSquare size={13} className={isSelectionMode ? 'text-white' : 'text-brand-blue-500'} />
+                  <span>{isSelectionMode ? (language === 'ar' ? 'إلغاء وضع التحديد' : 'Exit Multi-Select') : (language === 'ar' ? 'تحديد متعدد / حذف جماعي' : 'Multi-Select')}</span>
+                  {isSelectionMode && selectedVehicleIds.length > 0 && (
+                    <span className="px-1.5 py-0.2 bg-white text-brand-blue-700 rounded-full font-black text-[10px]">
+                      {selectedVehicleIds.length}
+                    </span>
+                  )}
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -2002,25 +2019,27 @@ export default function Vehicles({ user, openAddOnLoad, onAddOpenHandled }: Vehi
                   </div>
 
                   {/* Top-left selection checkbox */}
-                  <div 
-                    className={`absolute top-1.5 left-1.5 z-10 transition-all ${
-                      isSelectionMode || isSelected ? 'opacity-100 scale-100' : 'opacity-0 group-hover:opacity-100 scale-95'
-                    }`}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      if (!isSelectionMode) setIsSelectionMode(true);
-                      toggleVehicleSelection(vehicle.id);
-                    }}
-                    title={isSelected ? (language === 'ar' ? 'إلغاء التحديد' : 'Deselect') : (language === 'ar' ? 'تحديد' : 'Select')}
-                  >
-                    <div className={`w-5 h-5 rounded-md flex items-center justify-center transition-all ${
-                      isSelected 
-                        ? 'bg-brand-blue-600 text-white shadow-xs' 
-                        : 'bg-white/95 dark:bg-slate-900/95 border border-slate-300 dark:border-slate-700 text-transparent hover:border-brand-blue-400 shadow-xs'
-                    }`}>
-                      <Check size={12} strokeWidth={3} className={isSelected ? 'block' : 'hidden'} />
+                  {(user.role as string) !== 'viewer' && (
+                    <div 
+                      className={`absolute top-1.5 left-1.5 z-10 transition-all ${
+                        isSelectionMode || isSelected ? 'opacity-100 scale-100' : 'opacity-0 group-hover:opacity-100 scale-95'
+                      }`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (!isSelectionMode) setIsSelectionMode(true);
+                        toggleVehicleSelection(vehicle.id);
+                      }}
+                      title={isSelected ? (language === 'ar' ? 'إلغاء التحديد' : 'Deselect') : (language === 'ar' ? 'تحديد' : 'Select')}
+                    >
+                      <div className={`w-5 h-5 rounded-md flex items-center justify-center transition-all ${
+                        isSelected 
+                          ? 'bg-brand-blue-600 text-white shadow-xs' 
+                          : 'bg-white/95 dark:bg-slate-900/95 border border-slate-300 dark:border-slate-700 text-transparent hover:border-brand-blue-400 shadow-xs'
+                      }`}>
+                        <Check size={12} strokeWidth={3} className={isSelected ? 'block' : 'hidden'} />
+                      </div>
                     </div>
-                  </div>
+                  )}
                 </div>
 
                 {/* 2. Plate Number */}
@@ -2272,20 +2291,22 @@ export default function Vehicles({ user, openAddOnLoad, onAddOpenHandled }: Vehi
             <table className="w-full text-right border-collapse">
               <thead>
                 <tr className="bg-slate-55/70 dark:bg-slate-950/70 border-b border-slate-150 dark:border-slate-800/80 text-slate-450 dark:text-slate-400 text-[11.5px] font-black tracking-wide">
-                  <th className="py-4 px-3 text-center font-black w-10">
-                    <button
-                      type="button"
-                      onClick={handleToggleSelectAll}
-                      className="p-1 rounded-md text-slate-400 hover:text-brand-blue-600 transition-colors cursor-pointer"
-                      title={language === 'ar' ? 'تحديد / إلغاء تحديد الكل' : 'Select / Deselect all'}
-                    >
-                      {selectedVehicleIds.length === filteredVehicles.length && filteredVehicles.length > 0 ? (
-                        <CheckSquare size={16} className="text-brand-blue-600 dark:text-brand-blue-400" />
-                      ) : (
-                        <Square size={16} />
-                      )}
-                    </button>
-                  </th>
+                  {(user.role as string) !== 'viewer' && (
+                    <th className="py-4 px-3 text-center font-black w-10">
+                      <button
+                        type="button"
+                        onClick={handleToggleSelectAll}
+                        className="p-1 rounded-md text-slate-400 hover:text-brand-blue-600 transition-colors cursor-pointer"
+                        title={language === 'ar' ? 'تحديد / إلغاء تحديد الكل' : 'Select / Deselect all'}
+                      >
+                        {selectedVehicleIds.length === filteredVehicles.length && filteredVehicles.length > 0 ? (
+                          <CheckSquare size={16} className="text-brand-blue-600 dark:text-brand-blue-400" />
+                        ) : (
+                          <Square size={16} />
+                        )}
+                      </button>
+                    </th>
+                  )}
                   <th className={`py-4 px-5 font-black ${language === 'ar' ? 'text-right' : 'text-left'}`}>
                     {language === 'ar' ? 'المركبة والمواصفات الأساسية' : 'Vehicle & Basic Specs'}
                   </th>
@@ -2318,7 +2339,7 @@ export default function Vehicles({ user, openAddOnLoad, onAddOpenHandled }: Vehi
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
                 {filteredVehicles.length === 0 ? (
                   <tr>
-                    <td colSpan={10} className="py-12 text-center text-slate-400 dark:text-slate-500 text-xs font-bold font-mono">
+                    <td colSpan={(user.role as string) === 'viewer' ? 9 : 10} className="py-12 text-center text-slate-400 dark:text-slate-500 text-xs font-bold font-mono">
                       {language === 'ar' ? 'لا يوجد مركبات تطابق معايير وثوابت البحث الحالية.' : 'No vehicles match the current search criteria.'}
                     </td>
                   </tr>
@@ -2367,22 +2388,24 @@ export default function Vehicles({ user, openAddOnLoad, onAddOpenHandled }: Vehi
                           } ${statusLineStyle}`}
                         >
                           {/* Selection Checkbox */}
-                          <td className="py-4.5 px-3 text-center" onClick={(e) => e.stopPropagation()}>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                if (!isSelectionMode) setIsSelectionMode(true);
-                                toggleVehicleSelection(vehicle.id);
-                              }}
-                              className="p-1 rounded-md text-slate-400 hover:text-brand-blue-600 transition-colors cursor-pointer"
-                            >
-                              {isSelected ? (
-                                <CheckSquare size={16} className="text-brand-blue-600 dark:text-brand-blue-400" />
-                              ) : (
-                                <Square size={16} className="text-slate-300 dark:text-slate-600 group-hover:text-slate-400" />
-                              )}
-                            </button>
-                          </td>
+                          {(user.role as string) !== 'viewer' && (
+                            <td className="py-4.5 px-3 text-center" onClick={(e) => e.stopPropagation()}>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  if (!isSelectionMode) setIsSelectionMode(true);
+                                  toggleVehicleSelection(vehicle.id);
+                                }}
+                                className="p-1 rounded-md text-slate-400 hover:text-brand-blue-600 transition-colors cursor-pointer"
+                              >
+                                {isSelected ? (
+                                  <CheckSquare size={16} className="text-brand-blue-600 dark:text-brand-blue-400" />
+                                ) : (
+                                  <Square size={16} className="text-slate-300 dark:text-slate-600 group-hover:text-slate-400" />
+                                )}
+                              </button>
+                            </td>
+                          )}
 
                           {/* Vehicle Identity */}
                           <td className="py-4.5 px-5">

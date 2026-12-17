@@ -86,6 +86,7 @@ export default function DigitalSafetyInspection({
   };
 
   const requestQualityCheck = () => {
+    if (user.role === 'viewer') return;
     localStorage.setItem(`quality_requested_${order.id}`, 'true');
     setQualityRequested(true);
     
@@ -116,6 +117,7 @@ export default function DigitalSafetyInspection({
   const afterInspection = orderInspections.find(i => i.type === 'after');
 
   const startNewForm = (type: 'before' | 'after') => {
+    if (user.role === 'viewer') return;
     setFormType(type);
     const template = type === 'before' ? PRE_MAINTENANCE_TEMPLATE : POST_MAINTENANCE_TEMPLATE;
     
@@ -147,6 +149,7 @@ export default function DigitalSafetyInspection({
   };
 
   const handleStatusChange = (itemId: string, status: SafetyCheckStatus) => {
+    if (user.role === 'viewer') return;
     const updatedItems = items.map(p => {
       if (p.id === itemId) {
         return { ...p, status };
@@ -169,6 +172,7 @@ export default function DigitalSafetyInspection({
   };
 
   const handleItemNoteChange = (itemId: string, text: string) => {
+    if (user.role === 'viewer') return;
     setItems(items.map(p => {
       if (p.id === itemId) {
         return { ...p, notes: text };
@@ -179,6 +183,7 @@ export default function DigitalSafetyInspection({
 
   const saveInspection = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (user.role === 'viewer') return;
 
     const newInspection: SafetyInspection = {
       id: `INSP-${Date.now()}`,
@@ -255,6 +260,7 @@ export default function DigitalSafetyInspection({
   };
 
   const deleteInspection = async (id: string) => {
+    if (user.role === 'viewer') return;
     if (window.confirm(language === 'ar' ? 'هل أنت متأكد من حذف تقرير الفحص هذا نهائياً من سجلات الأرشيف؟' : 'Are you sure you want to permanently delete this inspection record?')) {
       const saved = localStorage.getItem('fleet_safety_inspections');
       let allInspections: SafetyInspection[] = [];
