@@ -4,7 +4,7 @@ import {
   DollarSign, CheckSquare, Clock, AlertTriangle, Users, Truck,
   PlusCircle, Check, X, LayoutGrid, List, TrendingUp, BarChart3,
   ChevronRight, ArrowLeftRight, Percent, CheckCircle2, Play, Pause,
-  AlertCircle, Sparkles
+  AlertCircle, Sparkles, MapPin, Route, Repeat
 } from 'lucide-react';
 import { 
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, 
@@ -15,18 +15,24 @@ import { Vehicle, Driver, User as AppUser } from '../types';
 import { vehicles as staticVehicles } from '../data';
 import { motion, AnimatePresence } from 'motion/react';
 import TripDispatchManagement from './TripDispatchManagement';
+import ProjectsTasksMap from './ProjectsTasksMap';
+import {
+  ProjectTaskData,
+  TaskRecurrencePattern,
+  TaskRouteMode,
+  WEEKDAYS_AR,
+  WEEKDAYS_EN,
+  applyTaskStatusForDate,
+  computeRouteDistanceKm,
+  formatDistanceLabel,
+  getDefaultRouteColor,
+  getRecurrenceLabel,
+  getTodayDateStr,
+  notifyProjectsUpdated,
+} from '../utils/projectMapUtils';
 
 // Interfaces for our Operational Projects
-export interface ProjectTask {
-  id: string;
-  title: string;
-  assigneeType: 'driver' | 'technician' | 'other';
-  assigneeId: string;
-  assigneeName: string;
-  dueDate: string;
-  priority: 'high' | 'medium' | 'low';
-  status: 'todo' | 'in_progress' | 'completed';
-}
+export type ProjectTask = ProjectTaskData;
 
 export interface OperationalProject {
   id: string;
@@ -293,7 +299,19 @@ const INITIAL_PROJECTS: OperationalProject[] = [
         assigneeName: 'سارة القحطاني',
         dueDate: '2026-06-30',
         priority: 'high',
-        status: 'in_progress'
+        status: 'in_progress',
+        taskType: 'recurring',
+        recurrencePattern: 'daily',
+        startTime: '06:00',
+        routeMode: 'route',
+        routeColor: '#7c3aed',
+        routePoints: [
+          { lat: 24.7136, lng: 46.6753 },
+          { lat: 24.7245, lng: 46.6912 },
+          { lat: 24.7368, lng: 46.7098 },
+          { lat: 24.7495, lng: 46.7235 }
+        ],
+        distanceKm: 6.3
       }
     ]
   },
@@ -331,6 +349,7 @@ export default function Projects({ user }: ProjectsProps) {
   const { language, dir } = useLanguage();
   const isRtl = language === 'ar';
   const t = isRtl ? TRANSLATIONS.ar : TRANSLATIONS.en;
+  const isReadOnly = user.role === 'viewer';
 
   // Load Projects from storage
   const [projects, setProjects] = useState<OperationalProject[]>(() => {
@@ -374,7 +393,8 @@ export default function Projects({ user }: ProjectsProps) {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [selectedProject, setSelectedProject] = useState<OperationalProject | null>(null);
-  const [viewMode, setViewMode] = useState<'cards' | 'timeline' | 'dispatch'>('cards');
+  const [viewMode, setViewMode] = useState<'cards' | 'map' | 'timeline' | 'dispatch'>('cards');
+  const [initialDrawTarget, setInitialDrawTarget] = useState<{ projectId: string; taskId: string } | null>(null);
 
   // Modal States
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -404,11 +424,43 @@ export default function Projects({ user }: ProjectsProps) {
   const [taskAssigneeType, setTaskAssigneeType] = useState<'driver' | 'technician' | 'other'>('driver');
   const [taskDueDate, setTaskDueDate] = useState('');
   const [taskPriority, setTaskPriority] = useState<'high' | 'medium' | 'low'>('medium');
+  const [taskTypeVal, setTaskTypeVal] = useState<'one_time' | 'recurring'>('recurring');
+  const [taskRecurrencePattern, setTaskRecurrencePattern] = useState<TaskRecurrencePattern>('daily');
+  const [taskRecurrenceDays, setTaskRecurrenceDays] = useState<number[]>([6, 0, 1, 2, 3]);
+  const [taskStartTime, setTaskStartTime] = useState('06:00');
+  const [taskVehicleId, setTaskVehicleId] = useState('');
+  const [taskRouteMode, setTaskRouteMode] = useState<TaskRouteMode>('route');
 
-  // Save changes to localStorage
+  // Save changes to localStorage and notify other components (e.g. mobile GPS beacons)
   useEffect(() => {
     localStorage.setItem('fleet_projects_v1', JSON.stringify(projects));
+    notifyProjectsUpdated();
   }, [projects]);
+
+  // Listen for check-in updates from Driver/Technician Mobile GPS Beacon
+  useEffect(() => {
+    const syncProjectsFromStorage = () => {
+      try {
+        const saved = localStorage.getItem('fleet_projects_v1');
+        if (!saved) return;
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) {
+          setProjects((prev) => {
+            const prevRaw = JSON.stringify(prev);
+            return prevRaw === saved ? prev : parsed;
+          });
+        }
+      } catch {
+        // ignore parse errors
+      }
+    };
+    window.addEventListener('fleet-projects-updated', syncProjectsFromStorage);
+    window.addEventListener('storage', syncProjectsFromStorage);
+    return () => {
+      window.removeEventListener('fleet-projects-updated', syncProjectsFromStorage);
+      window.removeEventListener('storage', syncProjectsFromStorage);
+    };
+  }, []);
 
   // Sync available vehicles & drivers from general state
   useEffect(() => {
@@ -549,9 +601,9 @@ export default function Projects({ user }: ProjectsProps) {
   };
 
   // Task Handlers
-  const handleAddTask = (e: React.FormEvent) => {
+  const handleAddTask = (e: React.FormEvent, drawOnMapAfter = false) => {
     e.preventDefault();
-    if (!taskTitleVal.trim() || !selectedProject) return;
+    if (isReadOnly || !taskTitleVal.trim() || !selectedProject) return;
 
     let assigneeName = 'غير معين';
     if (taskAssigneeType === 'driver') {
@@ -569,9 +621,18 @@ export default function Projects({ user }: ProjectsProps) {
       assigneeType: taskAssigneeType,
       assigneeId: taskAssigneeId,
       assigneeName,
-      dueDate: taskDueDate || new Date().toISOString().split('T')[0],
+      dueDate: taskDueDate || getTodayDateStr(),
       priority: taskPriority,
-      status: 'todo'
+      status: 'todo',
+      taskType: taskTypeVal,
+      recurrencePattern: taskTypeVal === 'recurring' ? taskRecurrencePattern : undefined,
+      recurrenceDays: taskTypeVal === 'recurring' && taskRecurrencePattern === 'custom_days' ? taskRecurrenceDays : undefined,
+      startTime: taskStartTime || undefined,
+      vehicleId: taskVehicleId || undefined,
+      routeMode: taskRouteMode,
+      routeColor: getDefaultRouteColor((selectedProject.tasks || []).length),
+      routePoints: [],
+      distanceKm: 0,
     };
 
     const updated = projects.map(p => {
@@ -584,11 +645,18 @@ export default function Projects({ user }: ProjectsProps) {
       return p;
     });
 
+    const targetProjectId = selectedProject.id;
     setProjects(updated);
     setIsTaskFormOpen(false);
     setTaskTitleVal('');
     setTaskAssigneeId('');
     setTaskDueDate('');
+    setTaskVehicleId('');
+
+    if (drawOnMapAfter) {
+      setInitialDrawTarget({ projectId: targetProjectId, taskId: newTask.id });
+      setViewMode('map');
+    }
 
     window.dispatchEvent(new CustomEvent('add-notification', {
       detail: {
@@ -601,22 +669,70 @@ export default function Projects({ user }: ProjectsProps) {
     }));
   };
 
-  const handleToggleTaskStatus = (projId: string, taskId: string, currentStatus: 'todo' | 'in_progress' | 'completed') => {
+  const handleUpdateTaskFromMap = (projId: string, updatedTask: ProjectTask) => {
+    if (isReadOnly) return;
+    setProjects((prev) =>
+      prev.map((p) =>
+        p.id === projId
+          ? { ...p, tasks: (p.tasks || []).map((tk) => (tk.id === updatedTask.id ? updatedTask : tk)) }
+          : p
+      )
+    );
+  };
+
+  const handleAddTaskFromMap = (projId: string, newTask: ProjectTask) => {
+    if (isReadOnly) return;
+    setProjects((prev) =>
+      prev.map((p) => (p.id === projId ? { ...p, tasks: [...(p.tasks || []), newTask] } : p))
+    );
+  };
+
+  const handleToggleTaskStatus = (
+    projId: string,
+    taskId: string,
+    currentStatus: 'todo' | 'in_progress' | 'completed',
+    dateStr?: string
+  ) => {
+    if (isReadOnly) return;
     const nextStatusMap: Record<string, 'todo' | 'in_progress' | 'completed'> = {
       'todo': 'in_progress',
       'in_progress': 'completed',
       'completed': 'todo'
     };
     const next = nextStatusMap[currentStatus];
+    const targetDate = dateStr || getTodayDateStr();
 
     const updated = projects.map(p => {
       if (p.id === projId) {
-        const updatedTasks = p.tasks.map(t => t.id === taskId ? { ...t, status: next } : t);
+        const updatedTasks = p.tasks.map(t =>
+          t.id === taskId ? applyTaskStatusForDate(t, next, targetDate) : t
+        );
         return { ...p, tasks: updatedTasks };
       }
       return p;
     });
     setProjects(updated);
+  };
+
+  const handleSetTaskStatusForDate = (
+    projId: string,
+    taskId: string,
+    nextStatus: 'todo' | 'in_progress' | 'completed',
+    dateStr: string
+  ) => {
+    if (isReadOnly) return;
+    setProjects((prev) =>
+      prev.map((p) =>
+        p.id === projId
+          ? {
+              ...p,
+              tasks: (p.tasks || []).map((t) =>
+                t.id === taskId ? applyTaskStatusForDate(t, nextStatus, dateStr) : t
+              ),
+            }
+          : p
+      )
+    );
   };
 
   const handleRemoveTask = (projId: string, taskId: string) => {
@@ -759,6 +875,7 @@ export default function Projects({ user }: ProjectsProps) {
             </p>
           </div>
 
+          {!isReadOnly && (
           <button
             onClick={() => handleOpenForm(null)}
             className="flex items-center gap-2 px-5 py-3 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 hover:brightness-110 text-white rounded-xl text-xs font-black shadow-lg shadow-purple-950/35 border border-purple-700/35 transition-all hover:scale-[1.02] active:scale-95 cursor-pointer shrink-0"
@@ -766,6 +883,7 @@ export default function Projects({ user }: ProjectsProps) {
             <Plus size={16} />
             <span>{t.newProject}</span>
           </button>
+          )}
         </div>
       </div>
 
@@ -812,45 +930,79 @@ export default function Projects({ user }: ProjectsProps) {
         </div>
       </div>
 
-      {/* SECTION NAVIGATION TABS: Projects vs Driver Dispatch vs Stats */}
-      <div className="flex flex-wrap items-center gap-2 p-1.5 bg-slate-100 dark:bg-[#0f1422] rounded-2xl border border-slate-200/80 dark:border-slate-800/80 w-full sm:w-fit">
+      {/* SECTION NAVIGATION TABS: Projects vs Tasks Map vs Driver Dispatch vs Stats */}
+      <div
+        dir={dir}
+        className="grid grid-cols-2 sm:inline-flex sm:flex-wrap items-stretch gap-1.5 p-1.5 bg-slate-100 dark:bg-[#0f1422] rounded-2xl border border-slate-200/80 dark:border-slate-800/80 w-full sm:w-fit overflow-hidden"
+      >
         <button
+          type="button"
           onClick={() => setViewMode('cards')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-black transition-all cursor-pointer ${
+          className={`flex items-center justify-center gap-1.5 px-2.5 sm:px-4 py-2.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-black leading-tight text-center transition-all cursor-pointer min-w-0 ${
             viewMode === 'cards'
-              ? 'bg-white dark:bg-slate-800 text-purple-600 dark:text-purple-300 shadow-sm'
-              : 'text-slate-500 hover:text-slate-800 dark:hover:text-white'
+              ? 'bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 text-white shadow-sm border border-purple-700/35'
+              : 'bg-white/60 dark:bg-slate-900/50 sm:bg-transparent text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 hover:text-purple-700 dark:hover:text-purple-300 border border-slate-200/60 dark:border-slate-800/70 sm:border-transparent'
           }`}
         >
-          <Briefcase size={15} />
-          <span>{isRtl ? 'المشاريع التشغيلية والمهام 🏗️' : 'Operational Projects & Tasks 🏗️'}</span>
+          <Briefcase size={14} className="shrink-0" />
+          <span className="truncate">{isRtl ? 'المشاريع والمهام' : 'Projects & Tasks'}</span>
         </button>
 
         <button
+          type="button"
+          onClick={() => setViewMode('map')}
+          className={`flex items-center justify-center gap-1.5 px-2.5 sm:px-4 py-2.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-black leading-tight text-center transition-all cursor-pointer min-w-0 ${
+            viewMode === 'map'
+              ? 'bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 text-white shadow-sm border border-purple-700/35'
+              : 'bg-white/60 dark:bg-slate-900/50 sm:bg-transparent text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 hover:text-purple-700 dark:hover:text-purple-300 border border-slate-200/60 dark:border-slate-800/70 sm:border-transparent'
+          }`}
+        >
+          <MapPin size={14} className="shrink-0" />
+          <span className="truncate">{isRtl ? 'خريطة المهام GPS' : 'Tasks Map GPS'}</span>
+        </button>
+
+        <button
+          type="button"
           onClick={() => setViewMode('dispatch')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-black transition-all cursor-pointer relative ${
+          className={`flex items-center justify-center gap-1.5 px-2.5 sm:px-4 py-2.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-black leading-tight text-center transition-all cursor-pointer min-w-0 ${
             viewMode === 'dispatch'
-              ? 'bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 text-white shadow-md shadow-purple-950/30 border border-purple-700/35'
-              : 'text-slate-600 hover:text-purple-600 dark:text-slate-300 dark:hover:text-purple-400'
+              ? 'bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 text-white shadow-sm border border-purple-700/35'
+              : 'bg-white/60 dark:bg-slate-900/50 sm:bg-transparent text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 hover:text-purple-700 dark:hover:text-purple-300 border border-slate-200/60 dark:border-slate-800/70 sm:border-transparent'
           }`}
         >
-          <Truck size={15} />
-          <span>{isRtl ? 'إسناد وتوجيه الرحلات للسائقين 🚚' : 'Driver Dispatch & Scheduling 🚚'}</span>
-          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+          <Truck size={14} className="shrink-0" />
+          <span className="truncate">{isRtl ? 'توجيه الرحلات' : 'Trip Dispatch'}</span>
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
         </button>
 
         <button
+          type="button"
           onClick={() => setViewMode('timeline')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-black transition-all cursor-pointer ${
+          className={`flex items-center justify-center gap-1.5 px-2.5 sm:px-4 py-2.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-black leading-tight text-center transition-all cursor-pointer min-w-0 ${
             viewMode === 'timeline'
-              ? 'bg-white dark:bg-slate-800 text-purple-600 dark:text-purple-300 shadow-sm'
-              : 'text-slate-500 hover:text-slate-800 dark:hover:text-white'
+              ? 'bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 text-white shadow-sm border border-purple-700/35'
+              : 'bg-white/60 dark:bg-slate-900/50 sm:bg-transparent text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 hover:text-purple-700 dark:hover:text-purple-300 border border-slate-200/60 dark:border-slate-800/70 sm:border-transparent'
           }`}
         >
-          <BarChart3 size={15} />
-          <span>{isRtl ? 'التحليلات والمؤشرات المالية 📊' : 'Financials & KPI Charts 📊'}</span>
+          <BarChart3 size={14} className="shrink-0" />
+          <span className="truncate">{isRtl ? 'التحليلات المالية' : 'Financials'}</span>
         </button>
       </div>
+
+      {/* TASKS & ROUTES LIVE GPS MAP VIEW */}
+      {viewMode === 'map' && (
+        <ProjectsTasksMap
+          projects={projects}
+          availableVehicles={availableVehicles}
+          availableDrivers={availableDrivers}
+          isReadOnly={isReadOnly}
+          initialDrawTarget={initialDrawTarget}
+          onClearInitialDrawTarget={() => setInitialDrawTarget(null)}
+          onUpdateTask={handleUpdateTaskFromMap}
+          onAddTask={handleAddTaskFromMap}
+          onToggleTaskStatus={handleSetTaskStatusForDate}
+        />
+      )}
 
       {/* DISPATCH MANAGEMENT VIEW */}
       {viewMode === 'dispatch' && (
@@ -1033,6 +1185,7 @@ export default function Projects({ user }: ProjectsProps) {
                         </span>
                       </div>
 
+                      {!isReadOnly && (
                       <div className="flex items-center gap-1.5 shrink-0">
                         <button
                           type="button"
@@ -1055,6 +1208,7 @@ export default function Projects({ user }: ProjectsProps) {
                           <Trash2 size={12} />
                         </button>
                       </div>
+                      )}
                     </div>
 
                     {/* Dynamic Live List of Allocated Assets with Highlighting */}
@@ -1164,6 +1318,7 @@ export default function Projects({ user }: ProjectsProps) {
               </div>
 
               {/* Action trigger to shift state quickly */}
+              {!isReadOnly && (
               <div className="flex gap-2">
                 <button
                   onClick={() => handleToggleStatusDirectly(selectedProject)}
@@ -1194,6 +1349,7 @@ export default function Projects({ user }: ProjectsProps) {
                   <span>تعديل</span>
                 </button>
               </div>
+              )}
 
               {/* Financial Progress bar details */}
               <div className="bg-slate-50 dark:bg-slate-900/40 p-4 rounded-2xl border border-slate-100 dark:border-slate-800/40 space-y-3">
@@ -1308,6 +1464,7 @@ export default function Projects({ user }: ProjectsProps) {
                     <span>{t.tasksAndMilestones}</span>
                   </h3>
 
+                  {!isReadOnly && (
                   <button
                     onClick={() => setIsTaskFormOpen(true)}
                     className="p-1 text-brand-blue-500 hover:bg-slate-100 dark:hover:bg-slate-900 rounded-lg flex items-center gap-1 text-[10px] font-bold cursor-pointer"
@@ -1315,25 +1472,102 @@ export default function Projects({ user }: ProjectsProps) {
                     <PlusCircle size={12} />
                     <span>{t.addTask}</span>
                   </button>
+                  )}
                 </div>
 
                 {/* Task Form Within Card Drawer */}
-                {isTaskFormOpen && (
-                  <form onSubmit={handleAddTask} className="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-100 dark:border-slate-800 space-y-2">
+                {isTaskFormOpen && !isReadOnly && (
+                  <form onSubmit={(e) => handleAddTask(e, false)} className="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200/70 dark:border-slate-800 space-y-2.5">
                     <input
                       type="text"
                       required
-                      placeholder={t.taskTitle}
+                      placeholder={isRtl ? 'مثال: جمع نفايات الحي الشمالي أو فحص أعمدة الإنارة' : t.taskTitle}
                       value={taskTitleVal}
                       onChange={(e) => setTaskTitleVal(e.target.value)}
-                      className="w-full px-2.5 py-1.5 bg-white dark:bg-slate-950 rounded-lg text-[11px] font-semibold border focus:outline-none"
+                      className="w-full px-2.5 py-1.5 bg-white dark:bg-slate-950 rounded-lg text-[11px] font-semibold border border-slate-200/80 dark:border-slate-800 focus:outline-none"
                     />
+
+                    {/* Schedule type: One-time vs Recurring */}
+                    <div className="grid grid-cols-2 gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setTaskTypeVal('one_time')}
+                        className={`py-1 rounded-lg text-[10px] font-black cursor-pointer border transition-colors ${
+                          taskTypeVal === 'one_time'
+                            ? 'bg-purple-600 text-white border-purple-600'
+                            : 'bg-white dark:bg-slate-950 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800'
+                        }`}
+                      >
+                        {isRtl ? 'مرة واحدة' : 'One-time'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setTaskTypeVal('recurring')}
+                        className={`py-1 rounded-lg text-[10px] font-black cursor-pointer border transition-colors ${
+                          taskTypeVal === 'recurring'
+                            ? 'bg-purple-600 text-white border-purple-600'
+                            : 'bg-white dark:bg-slate-950 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800'
+                        }`}
+                      >
+                        {isRtl ? 'متكررة (صباحية)' : 'Recurring'}
+                      </button>
+                    </div>
+
+                    {taskTypeVal === 'recurring' && (
+                      <div className="space-y-1.5 p-2 rounded-lg bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200/60 dark:border-purple-800/40">
+                        <div className="grid grid-cols-2 gap-1.5">
+                          <select
+                            value={taskRecurrencePattern}
+                            onChange={(e) => setTaskRecurrencePattern(e.target.value as TaskRecurrencePattern)}
+                            className="p-1 bg-white dark:bg-slate-950 rounded-lg text-[10px] font-bold border border-purple-200/70 dark:border-purple-800/50 focus:outline-none"
+                          >
+                            <option value="daily">{isRtl ? 'يومياً' : 'Daily'}</option>
+                            <option value="custom_days">{isRtl ? 'أيام محددة' : 'Custom days'}</option>
+                            <option value="weekly">{isRtl ? 'أسبوعياً' : 'Weekly'}</option>
+                            <option value="monthly">{isRtl ? 'شهرياً' : 'Monthly'}</option>
+                          </select>
+                          <input
+                            type="time"
+                            value={taskStartTime}
+                            onChange={(e) => setTaskStartTime(e.target.value)}
+                            className="p-1 bg-white dark:bg-slate-950 rounded-lg text-[10px] font-bold border border-purple-200/70 dark:border-purple-800/50 focus:outline-none"
+                          />
+                        </div>
+                        {taskRecurrencePattern === 'custom_days' && (
+                          <div className="flex flex-wrap gap-1">
+                            {(isRtl ? WEEKDAYS_AR : WEEKDAYS_EN).map((day) => {
+                              const active = taskRecurrenceDays.includes(day.value);
+                              return (
+                                <button
+                                  key={day.value}
+                                  type="button"
+                                  onClick={() =>
+                                    setTaskRecurrenceDays((prev) =>
+                                      prev.includes(day.value)
+                                        ? prev.filter((d) => d !== day.value)
+                                        : [...prev, day.value]
+                                    )
+                                  }
+                                  className={`px-1.5 py-0.5 rounded text-[9px] font-black cursor-pointer border ${
+                                    active
+                                      ? 'bg-purple-600 text-white border-purple-600'
+                                      : 'bg-white dark:bg-slate-950 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800'
+                                  }`}
+                                >
+                                  {day.short}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    )}
 
                     <div className="grid grid-cols-2 gap-2">
                       <select
                         value={taskAssigneeType}
                         onChange={(e: any) => setTaskAssigneeType(e.target.value)}
-                        className="p-1.5 bg-white dark:bg-slate-950 rounded-lg text-[10px] border focus:outline-none"
+                        className="p-1.5 bg-white dark:bg-slate-950 rounded-lg text-[10px] border border-slate-200/80 dark:border-slate-800 focus:outline-none"
                       >
                         <option value="driver">{t.drivers}</option>
                         <option value="technician">{isRtl ? "الفنيين" : "Technicians"}</option>
@@ -1343,7 +1577,7 @@ export default function Projects({ user }: ProjectsProps) {
                       <select
                         value={taskPriority}
                         onChange={(e: any) => setTaskPriority(e.target.value)}
-                        className="p-1.5 bg-white dark:bg-slate-950 rounded-lg text-[10px] border focus:outline-none"
+                        className="p-1.5 bg-white dark:bg-slate-950 rounded-lg text-[10px] border border-slate-200/80 dark:border-slate-800 focus:outline-none"
                       >
                         <option value="high">{t.high}</option>
                         <option value="medium">{t.medium}</option>
@@ -1356,7 +1590,7 @@ export default function Projects({ user }: ProjectsProps) {
                         <select
                           value={taskAssigneeId}
                           onChange={(e) => setTaskAssigneeId(e.target.value)}
-                          className="p-1.5 bg-white dark:bg-slate-950 rounded-lg text-[10px] border focus:outline-none"
+                          className="p-1.5 bg-white dark:bg-slate-950 rounded-lg text-[10px] border border-slate-200/80 dark:border-slate-800 focus:outline-none"
                         >
                           <option value="">{t.driverSelector}</option>
                           {availableDrivers.map(d => (
@@ -1365,42 +1599,75 @@ export default function Projects({ user }: ProjectsProps) {
                         </select>
                       )}
 
+                      <select
+                        value={taskVehicleId}
+                        onChange={(e) => setTaskVehicleId(e.target.value)}
+                        className="p-1.5 bg-white dark:bg-slate-950 rounded-lg text-[10px] border border-slate-200/80 dark:border-slate-800 focus:outline-none"
+                      >
+                        <option value="">{isRtl ? 'الآلية (اختياري)' : 'Vehicle (opt)'}</option>
+                        {availableVehicles.map(v => (
+                          <option key={v.id} value={v.id}>{v.name}</option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2">
                       <input
                         type="date"
                         value={taskDueDate}
                         onChange={(e) => setTaskDueDate(e.target.value)}
-                        className="p-1.5 bg-white dark:bg-slate-950 rounded-lg text-[10px] border focus:outline-none"
+                        className="p-1.5 bg-white dark:bg-slate-950 rounded-lg text-[10px] border border-slate-200/80 dark:border-slate-800 focus:outline-none"
                       />
+                      <select
+                        value={taskRouteMode}
+                        onChange={(e) => setTaskRouteMode(e.target.value as TaskRouteMode)}
+                        className="p-1.5 bg-white dark:bg-slate-950 rounded-lg text-[10px] border border-slate-200/80 dark:border-slate-800 focus:outline-none"
+                      >
+                        <option value="route">{isRtl ? 'مسار خطي (شوارع)' : 'Linear route'}</option>
+                        <option value="point">{isRtl ? 'نقطة موقع' : 'Single pin'}</option>
+                      </select>
                     </div>
 
-                    <div className="flex justify-end gap-1.5 pt-1">
+                    <div className="flex flex-wrap justify-end gap-1.5 pt-1">
                       <button 
                         type="button" 
                         onClick={() => setIsTaskFormOpen(false)}
-                        className="px-2 py-1 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-500 rounded-lg text-[10px] font-bold"
+                        className="px-2 py-1 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-500 rounded-lg text-[10px] font-bold cursor-pointer"
                       >
                         {t.cancel}
                       </button>
                       <button 
                         type="submit" 
-                        className="px-2.5 py-1 bg-brand-blue-500 text-white rounded-lg text-[10px] font-bold"
+                        className="px-2.5 py-1 bg-brand-blue-500 text-white rounded-lg text-[10px] font-bold cursor-pointer"
                       >
                         {t.addTask}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={(e) => handleAddTask(e as any, true)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 text-white rounded-lg text-[10px] font-black cursor-pointer"
+                      >
+                        <Route size={10} />
+                        <span>{isRtl ? 'حفظ ورسم المسار' : 'Save & Draw'}</span>
                       </button>
                     </div>
                   </form>
                 )}
 
                 {/* Checklist Task items rendering */}
-                <div className="space-y-2 max-h-60 overflow-y-auto">
-                  {(selectedProject.tasks || []).map(tk => (
+                <div className="space-y-2 max-h-64 overflow-y-auto">
+                  {(selectedProject.tasks || []).map(tk => {
+                    const hasRoute = tk.routePoints && tk.routePoints.length > 0;
+                    const distKm = tk.distanceKm ?? computeRouteDistanceKm(tk.routePoints);
+                    return (
                     <div 
                       key={tk.id} 
                       className="p-2.5 bg-slate-50 dark:bg-slate-900/25 hover:bg-slate-50/80 rounded-xl border border-slate-100 dark:border-slate-800/40 flex items-start gap-2 group transition-all"
                     >
                       <button
+                        disabled={isReadOnly}
                         onClick={() => handleToggleTaskStatus(selectedProject.id, tk.id, tk.status)}
-                        className={`mt-0.5 w-4.5 h-4.5 rounded-md border flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
+                        className={`mt-0.5 w-4.5 h-4.5 rounded-md border flex items-center justify-center shrink-0 transition-colors ${isReadOnly ? 'cursor-default opacity-70' : 'cursor-pointer'} ${
                           tk.status === 'completed'
                             ? 'bg-emerald-500 border-emerald-500 text-white'
                             : 'border-slate-300 dark:border-slate-700 hover:border-emerald-500'
@@ -1409,32 +1676,57 @@ export default function Projects({ user }: ProjectsProps) {
                         {tk.status === 'completed' && <Check size={10} />}
                       </button>
 
-                      <div className="flex-1 space-y-0.5">
+                      <div className="flex-1 space-y-1 min-w-0">
                         <div className={`text-[10.5px] font-bold leading-normal ${tk.status === 'completed' ? 'line-through text-slate-400' : 'text-slate-800 dark:text-slate-200'}`}>
                           {tk.title}
                         </div>
-                        <div className="flex flex-wrap items-center gap-2 text-[9px] text-slate-400 font-semibold">
-                          <span className="flex items-center gap-0.5">
-                            <Clock size={10} />
-                            {tk.dueDate}
+                        <div className="flex flex-wrap items-center gap-1.5 text-[9px] text-slate-400 font-semibold">
+                          <span className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded font-bold ${
+                            tk.taskType === 'recurring'
+                              ? 'bg-purple-500/10 text-purple-600 dark:text-purple-300'
+                              : 'bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                          }`}>
+                            {tk.taskType === 'recurring' ? <Repeat size={8} /> : <Clock size={8} />}
+                            {getRecurrenceLabel(tk, isRtl)}
                           </span>
-                          <span className="text-slate-300">•</span>
                           <span>{tk.assigneeName}</span>
-                          <span className="text-slate-300">•</span>
+                          {hasRoute && (
+                            <span className="inline-flex items-center gap-0.5 text-purple-600 dark:text-purple-400 font-bold">
+                              <Route size={8} />
+                              {tk.routePoints!.length > 1 ? formatDistanceLabel(distKm, isRtl) : isRtl ? 'موقع محدد' : 'Pinned'}
+                            </span>
+                          )}
                           <span className={`font-black ${tk.priority === 'high' ? 'text-red-500' : tk.priority === 'medium' ? 'text-amber-500' : 'text-slate-400'}`}>
                             {tk.priority === 'high' ? t.high : tk.priority === 'medium' ? t.medium : t.low}
                           </span>
                         </div>
                       </div>
 
-                      <button
-                        onClick={() => handleRemoveTask(selectedProject.id, tk.id)}
-                        className="opacity-0 group-hover:opacity-100 p-1 hover:bg-red-500/10 text-red-500 rounded-lg transition-all shrink-0 cursor-pointer"
-                      >
-                        <Trash2 size={10} />
-                      </button>
+                      <div className="flex items-center gap-0.5 shrink-0">
+                        <button
+                          onClick={() => {
+                            if (!isReadOnly) {
+                              setInitialDrawTarget({ projectId: selectedProject.id, taskId: tk.id });
+                            }
+                            setViewMode('map');
+                          }}
+                          title={hasRoute ? (isRtl ? 'عرض / تعديل المسار' : 'View / Edit Route') : (isRtl ? 'رسم المسار على الخريطة' : 'Draw Route')}
+                          className="p-1 hover:bg-purple-500/10 text-purple-600 dark:text-purple-400 rounded-lg transition-all cursor-pointer"
+                        >
+                          <MapPin size={11} />
+                        </button>
+                        {!isReadOnly && (
+                        <button
+                          onClick={() => handleRemoveTask(selectedProject.id, tk.id)}
+                          className="opacity-0 group-hover:opacity-100 p-1 hover:bg-red-500/10 text-red-500 rounded-lg transition-all cursor-pointer"
+                        >
+                          <Trash2 size={10} />
+                        </button>
+                        )}
+                      </div>
                     </div>
-                  ))}
+                  );
+                  })}
 
                   {(selectedProject.tasks || []).length === 0 && (
                     <div className="text-[10px] text-slate-400 italic text-center p-4">

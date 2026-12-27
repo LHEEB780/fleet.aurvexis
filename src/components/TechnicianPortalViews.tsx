@@ -50,6 +50,7 @@ import SmartDiagnostic from './SmartDiagnostic';
 import VoiceNoteField from './VoiceNoteField';
 import { getPartImage } from './Inventory';
 import { safeSetItem } from '../utils/storage';
+import MobileGpsBeacon from './MobileGpsBeacon';
 
 export interface CatalogResult {
   title: string;
@@ -2183,6 +2184,14 @@ export default function TechnicianPortalViews({
               </div>
             </div>
           </div>
+
+          {/* Live Mobile GPS Sharing Beacon for field technicians */}
+          <MobileGpsBeacon
+            crewId={user.id || 'tech-active'}
+            crewName={user.name || (isAr ? 'فني ميداني' : 'Field Technician')}
+            role="technician"
+            compact
+          />
 
           {/* Segmented Filters Bar */}
           <div className="bg-white dark:bg-slate-900 p-2.5 sm:p-3 rounded-2xl border border-slate-200/70 dark:border-slate-800 shadow-soft flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">

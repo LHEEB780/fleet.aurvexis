@@ -5,7 +5,7 @@ import {
   TrendingUp, Coins, Clock, ArrowRight, BarChart2, X, 
   ChevronRight, Layers, Volume2, Landmark, CheckSquare, ListTodo,
   Users, Building2, Truck, Key, MessageSquare, Activity, ShieldCheck,
-  HelpCircle, AlertTriangle, Fuel, Star, Copy, Image as ImageIcon, School, Video
+  HelpCircle, AlertTriangle, Fuel, Star, School, Video
 } from 'lucide-react';
 
 import enterpriseFleetDepot from '../assets/images/enterprise_fleet_depot_1782935136613.jpg';
@@ -15,7 +15,6 @@ import municipalCleanFleet from '../assets/images/municipal_clean_fleet_17829351
 import highwayLogisticsTruck from '../assets/images/highway_logistics_truck_1782935190395.jpg';
 import schoolBusFleet from '../assets/images/school_bus_fleet_1789852878362.jpg';
 import dashboardMarketingPreview from '../assets/images/dashboard_marketing_preview_1780862794942.png';
-import saasWorkflowIllustration from '../assets/images/saas_workflow_illustration_1780862810991.png';
 import AboutCompanyView from './AboutCompanyView';
 
 interface FleetManagersShowcaseModalProps {
@@ -76,7 +75,6 @@ export default function FleetManagersShowcaseModal({
   // State for simulator inside owners tab
   const [vehicleCount, setVehicleCount] = useState<number>(45);
   const [currentDowntimeDays, setCurrentDowntimeDays] = useState<number>(14);
-  const [copiedPromptId, setCopiedPromptId] = useState<string | null>(null);
 
   // Computed ROI Values
   const avgCostPerVehicleYear = 2500;
@@ -109,13 +107,6 @@ export default function FleetManagersShowcaseModal({
   }, [isOpen, activeTab]);
 
   if (!isOpen) return null;
-
-  // Copy Prompt helper
-  const handleCopyPrompt = (promptText: string, id: string) => {
-    navigator.clipboard.writeText(promptText);
-    setCopiedPromptId(id);
-    setTimeout(() => setCopiedPromptId(null), 3000);
-  };
 
   // 7 Solutions Content definition
   const solutions: SolutionData[] = [
@@ -1187,84 +1178,6 @@ export default function FleetManagersShowcaseModal({
                       </div>
                     </div>
 
-                  </div>
-                </div>
-
-                {/* 🔴 SECTION 6: THE PHOTOREALISTIC IMAGE GALLERY (معرض الصور ذو الدقة العالية وميزة نسخ أوامر التوليد) */}
-                <div className="space-y-8 text-right" dir="rtl">
-                  <div className="text-center max-w-2xl mx-auto space-y-2">
-                    <span className="inline-flex items-center gap-1.5 bg-[#FAF9F6] border border-slate-200/80 px-2.5 py-1 text-indigo-700 rounded-full text-[10px] font-black uppercase font-mono tracking-wider">
-                      <ImageIcon size={11} className="text-indigo-600 shrink-0" />
-                      <span>{isRtl ? 'مكتبة الصور الفنية • دقة 4K واقعية' : 'PHOTOREALISTIC GENERATORS'}</span>
-                    </span>
-                    <h3 className="text-2xl md:text-3xl font-black text-slate-900 tracking-tight">
-                      معرض الصور ومحركات توليد الذكاء الاصطناعي للموقع
-                    </h3>
-                    <p className="text-xs text-slate-500 font-bold leading-normal">
-                      انقر على زر "نسخ أمر توليد الصورة" لاستخدامه في برامج Midjourney أو DALL-E والحصول على لقطات نهارية ناصعة تناسب تماماً الهوية البصرية لموقعك الإلكتروني:
-                    </p>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-4 gap-6 pt-3">
-                    {[
-                      {
-                        title: 'مدير أسطول',
-                        img: enterpriseFleetDepot,
-                        prompt: 'Photorealistic close-up profile portrait of a modern Arab fleet manager looking at a computer monitor showing vehicle route logistics, bright daytime, soft white and paper theme, elegant light background, cinematic depth of field, 4K resolution --ar 16:9'
-                      },
-                      {
-                        title: 'مركز صيانة',
-                        img: mechanicTruckWorkshop,
-                        prompt: 'Bright, luxurious and highly organized fleet service maintenance center with polished white floors, natural daytime sunlight streaming from large ceiling glass panes, semi-trucks parked neatly, clean modern workspace layout, highly realistic 3D --ar 16:9'
-                      },
-                      {
-                        title: 'فنيون يعملون على المعدات',
-                        img: mechanicTruckWorkshop,
-                        prompt: 'Two automotive electrical engineers in uniform diagnosing modern truck engine control units using highly accurate tablet and cables, daytime natural lighting, clean white paper tech vibe, detailed photorealistic --ar 16:9'
-                      },
-                      {
-                        title: 'شاحنات نقل لوجستي',
-                        img: highwayLogisticsTruck,
-                        prompt: 'Crisp daytime photo of a majestic white modern multi-axle semi-truck cruising down a beautiful clean desert highway, perfect lighting, glowing soft atmosphere, 4K realistic vehicle style --ar 16:9'
-                      },
-                      {
-                        title: 'معدات وإنشاءات ثقيلة',
-                        img: constructionHeavyMachinery,
-                        prompt: 'Tidy and modern industrial building zone construction during clean daytime, massive yellow excavator loader parked neatly on flat earth, light paper minimalist aesthetic color accents, 4K photo, stunning --ar 16:9'
-                      },
-                      {
-                        title: 'شاشات المراقبة وتدفق البيانات',
-                        img: saasWorkflowIllustration,
-                        prompt: 'Close up shot of heavy duty vehicle engine diagnostic monitoring screen, clear graphical user interface with fuel charts, minimal light mode with soft violet and blue guidelines, ultra clean, photo 4K --ar 16:9'
-                      },
-                      {
-                        title: 'لوحة التحكم الرقمية للآليات',
-                        img: dashboardMarketingPreview,
-                        prompt: 'Modern SaaS dashboard on a tablet computer being held in hand outdoors, with clean white and soft blue grids of odomoter readings and fuel alerts, nice blur of transport trucks in background --ar 16:9'
-                      },
-                      {
-                        title: 'فريق إدارة الصيانة والمشرفين',
-                        img: municipalCleanFleet,
-                        prompt: 'A diverse professional engineering team standing together in front of a white board inside a bright operations dispatch depot, smiling confidently, soft paper warm branding color palette, photorealistic, premium 4K --ar 16:9'
-                      }
-                    ].map((item, index) => (
-                      <div key={index} className="bg-white border border-slate-200 rounded-xl overflow-hidden hover:shadow-md transition-all flex flex-col justify-between">
-                        <div className="relative h-32 w-full overflow-hidden shrink-0">
-                          <img 
-                            src={item.img} 
-                            alt={item.title} 
-                            className="w-full h-full object-cover"
-                            referrerPolicy="no-referrer"
-                          />
-                        </div>
-                        <div className="p-4 text-right space-y-1">
-                          <h5 className="text-[11.5px] font-black text-slate-900">{item.title}</h5>
-                          <p className="text-[9.5px] text-slate-400 font-bold leading-normal">
-                            نموذج تشغيلي نهاري دافئ وعالي التدقيق
-                          </p>
-                        </div>
-                      </div>
-                    ))}
                   </div>
                 </div>
 

@@ -54,6 +54,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import DriverLiveMap from './driver/DriverLiveMap';
 import DriverTripsLog from './driver/DriverTripsLog';
 import DriverAssignedProjects from './driver/DriverAssignedProjects';
+import MobileGpsBeacon from './MobileGpsBeacon';
 import { MaintenanceAlertTriangleButton } from './MaintenancePushNotificationCorner';
 
 interface DriverPortalProps {
@@ -1037,6 +1038,14 @@ export default function DriverPortal({
                     </div>
                   </div>
                 </div>
+
+                {/* 1.5 Live Mobile GPS Sharing Beacon (syncs directly to Projects Tasks Map) */}
+                <MobileGpsBeacon
+                  crewId={user.id || 'driver-active'}
+                  crewName={user.name || 'سائق الأسطول'}
+                  role="driver"
+                  vehicleLabel="تويوتا هيلوكس HD بيك آب (ب ل ط ٧٧٦)"
+                />
 
                 {/* 2. Active Trip Quick Card & Map Shortcut */}
                 {activeTrip && (
