@@ -27,7 +27,8 @@ import {
   RotateCcw,
   ShieldCheck,
   Bot,
-  Activity
+  Activity,
+  Package
 } from 'lucide-react';
 import { 
   BarChart, 
@@ -1517,31 +1518,100 @@ export default function Reports({ user, isDarkMode }: ReportsProps) {
         ))}
       </div>
 
-      {/* Analytical Tab Selection */}
-      <div className="bg-slate-100 dark:bg-slate-900/80 p-1.5 rounded-2xl border border-slate-200/50 dark:border-slate-800/80 flex flex-wrap gap-1.5 justify-start">
+      {/* Analytical Tab Selection — Responsive Icon Card Grid */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
         {[
-          { id: 'manager_dashboard', label: '📈 لوحة مؤشرات المديرين', desc: 'تحليل تكاليف الصيانة وجاهزية الأسطول' },
-          { id: 'financial', label: '💰 مركز التحليل المالي والنفقات', desc: 'تتبع تكاليف الإصلاح الدورية' },
-          { id: 'monthly_breakdown', label: '📊 توزيع التكاليف الشهرية', desc: 'قطع غيار، أجور عمالة، صيانة خارجية' },
-          { id: 'fleet', label: '🚛 كفاءة الحركة وحالة الأسطول', desc: 'توزيع فئات وأقسام الآليات والسيارات' },
-          { id: 'techs', label: '🔧 أداء المهندسين وحصاد الورش', desc: 'تتبع ضغط العمل وتخصص الكادر الفني' },
-          { id: 'inventory', label: '📦 صحة وجودة تموين المستودعات', desc: 'القطع الأكثر طلباً ومعدلات استهلاكها' },
-          { id: 'parts_analysis', label: '📊 تحليل استهلاك قطع الغيار للمركبات', desc: 'القطع الأكثر استهلاكاً وتحليلها لكل آلية' },
-          { id: 'safety', label: '🛡️ تدقيق الأمان وجودة الصيانة', desc: 'سجل الفحوصات الرقمية ومعايير السلامة' },
-        ].map(subTab => (
-          <button
-            key={subTab.id}
-            onClick={() => setActiveSubTab(subTab.id as any)}
-            className={`px-4 py-2.5 rounded-xl text-xs font-black transition-all flex flex-col items-start gap-1 cursor-pointer w-full sm:w-auto ${
-              activeSubTab === subTab.id 
-                ? 'bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm border-l-2 sm:border-l-0 sm:border-b-2 border-indigo-600 dark:border-indigo-400' 
-                : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
-            }`}
-          >
-            <span>{subTab.label}</span>
-            <span className="text-[8px] font-normal opacity-70 leading-none">{subTab.desc}</span>
-          </button>
-        ))}
+          {
+            id: 'manager_dashboard',
+            label: language === 'ar' ? 'مؤشرات المديرين' : 'Executive KPIs',
+            desc: language === 'ar' ? 'تحليل التكاليف وجاهزية الأسطول' : 'Cost analysis & readiness',
+            icon: <TrendingUp size={13} />,
+          },
+          {
+            id: 'financial',
+            label: language === 'ar' ? 'التحليل المالي والنفقات' : 'Financial Analysis',
+            desc: language === 'ar' ? 'تتبع تكاليف الإصلاح الدورية' : 'Track recurring repair costs',
+            icon: <DollarSign size={13} />,
+          },
+          {
+            id: 'monthly_breakdown',
+            label: language === 'ar' ? 'التكاليف الشهرية' : 'Monthly Costs',
+            desc: language === 'ar' ? 'قطع غيار، عمالة، صيانة خارجية' : 'Parts, labor & external',
+            icon: <BarChart3 size={13} />,
+          },
+          {
+            id: 'fleet',
+            label: language === 'ar' ? 'كفاءة وحالة الأسطول' : 'Fleet Readiness',
+            desc: language === 'ar' ? 'توزيع الفئات وأقسام الآليات' : 'Categories & fleet status',
+            icon: <Truck size={13} />,
+          },
+          {
+            id: 'techs',
+            label: language === 'ar' ? 'أداء المهندسين والورش' : 'Tech Performance',
+            desc: language === 'ar' ? 'ضغط العمل وتخصص الكادر الفني' : 'Workload & workshop output',
+            icon: <Wrench size={13} />,
+          },
+          {
+            id: 'inventory',
+            label: language === 'ar' ? 'صحة تموين المستودعات' : 'Inventory Health',
+            desc: language === 'ar' ? 'القطع الأكثر طلباً واستهلاكاً' : 'Top requested spare parts',
+            icon: <Package size={13} />,
+          },
+          {
+            id: 'parts_analysis',
+            label: language === 'ar' ? 'استهلاك القطع للمركبات' : 'Parts by Vehicle',
+            desc: language === 'ar' ? 'تحليل الاستهلاك لكل آلية' : 'Consumption per asset',
+            icon: <Layers size={13} />,
+          },
+          {
+            id: 'safety',
+            label: language === 'ar' ? 'الأمان وجودة الصيانة' : 'Safety & Audit',
+            desc: language === 'ar' ? 'سجل الفحوصات ومعايير السلامة' : 'Inspections & compliance',
+            icon: <ShieldCheck size={13} />,
+          },
+        ].map((subTab) => {
+          const isActive = activeSubTab === subTab.id;
+          return (
+            <button
+              key={subTab.id}
+              type="button"
+              onClick={() => setActiveSubTab(subTab.id as any)}
+              className={`group p-2.5 sm:p-3 rounded-2xl border transition-all duration-200 cursor-pointer flex flex-col justify-between gap-1.5 text-start min-w-0 ${
+                isActive
+                  ? 'bg-gradient-to-br from-indigo-950 via-purple-900 to-violet-950 text-white border-purple-700/50 shadow-md shadow-purple-950/25'
+                  : 'bg-white dark:bg-[#0f1422] text-slate-800 dark:text-slate-100 border-slate-200/80 dark:border-slate-800/80 hover:border-purple-400/70 dark:hover:border-purple-700 hover:shadow-sm'
+              }`}
+            >
+              <div className="flex items-start justify-between gap-2 w-full">
+                <div
+                  className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105 ${
+                    isActive
+                      ? 'bg-white/15 text-white border border-white/25'
+                      : 'bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400 border border-purple-200/60 dark:border-purple-800/40'
+                  }`}
+                >
+                  {subTab.icon}
+                </div>
+                {isActive && (
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0 mt-1" />
+                )}
+              </div>
+
+              <div className="space-y-0.5 min-w-0">
+                <span className="block text-[11px] sm:text-xs font-black leading-snug">
+                  {subTab.label}
+                </span>
+                <span
+                  className={`block text-[10px] leading-snug font-medium ${
+                    isActive ? 'text-purple-100/85' : 'text-slate-500 dark:text-slate-400'
+                  }`}
+                >
+                  {subTab.desc}
+                </span>
+              </div>
+            </button>
+          );
+        })}
       </div>
 
       {/* Dynamic Content Visualizers Panels */}

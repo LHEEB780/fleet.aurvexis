@@ -418,6 +418,7 @@ export default function AiHub({ onBack }: AiHubProps = {}) {
 
   // Dedicated 6 AI Agents State & Controller
   const [selectedAgentId, setSelectedAgentId] = useState<string>('project-manager');
+  const [showAgentDirectory, setShowAgentDirectory] = useState<boolean>(true);
   const [isAgentGridModalOpen, setIsAgentGridModalOpen] = useState<boolean>(false);
   const activeAgent = getAgentById(selectedAgentId);
   const currentTheme = AGENT_THEME_MAP[activeAgent.id] || AGENT_THEME_MAP['project-manager'];
@@ -457,6 +458,7 @@ export default function AiHub({ onBack }: AiHubProps = {}) {
     ];
     setPmMessages(existing);
     setActiveTab('project-manager');
+    setShowAgentDirectory(false);
   };
 
   // Agent Direct Action Execution States
@@ -2598,6 +2600,159 @@ Regarding: "${text}", live data metrics match our general parameters:
     }
   ];
 
+  if (showAgentDirectory) {
+    const activeCount = agentsRegistry.filter((a) => a.isActive).length;
+    return (
+      <div
+        className="fixed inset-0 z-[100] w-screen h-screen flex flex-col bg-[#f6f4ee] dark:bg-[#0c1017] overflow-hidden font-sans"
+        dir={dir}
+      >
+        {/* Full-Page Header matching Brand Purple Gradient */}
+        <header className="shrink-0 bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 text-white px-4 sm:px-6 py-4 shadow-xl border-b border-purple-700/35 relative overflow-hidden">
+          <div className="absolute -top-12 -right-12 w-40 h-40 bg-fuchsia-500/15 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute -bottom-12 -left-12 w-40 h-40 bg-indigo-500/15 rounded-full blur-3xl pointer-events-none" />
+          <div className="max-w-6xl mx-auto flex items-center justify-between gap-3 relative z-10">
+            <div className="flex items-center gap-3 min-w-0">
+              <button
+                type="button"
+                onClick={onBack ? onBack : () => {
+                  if (window.history.length > 1) {
+                    window.history.back();
+                  }
+                }}
+                className="p-2.5 bg-white/15 hover:bg-white/25 active:scale-95 rounded-2xl border border-white/25 transition-all cursor-pointer text-white shrink-0"
+                title={language === 'ar' ? 'الرجوع للرئيسية' : 'Back to App'}
+              >
+                {isRtl ? <ArrowRight size={19} /> : <ArrowLeft size={19} />}
+              </button>
+
+              <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-purple-400/30 via-fuchsia-500/20 to-indigo-500/30 border border-white/25 text-white flex items-center justify-center shrink-0 shadow-sm">
+                <Bot size={22} />
+              </div>
+
+              <div className="min-w-0">
+                <h1 className="text-base sm:text-xl font-black tracking-tight text-white truncate">
+                  {language === 'ar' ? 'مركز وكلاء الذكاء الاصطناعي' : 'AI Agents Hub'}
+                </h1>
+                <p className="text-[11px] sm:text-xs text-purple-100/85 font-medium mt-0.5 leading-snug">
+                  {language === 'ar'
+                    ? 'اختر أحد الوكلاء المتخصصين أدناه لبدء المحادثة وتنفيذ المهام'
+                    : 'Choose a specialized AI agent below to start chatting'}
+                </p>
+              </div>
+            </div>
+
+            <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/10 border border-white/20 text-xs font-black shrink-0">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              <span>
+                {language === 'ar'
+                  ? `${activeCount} / ${AI_AGENTS_CONFIG.length} متاح`
+                  : `${activeCount} / ${AI_AGENTS_CONFIG.length} Active`}
+              </span>
+            </div>
+          </div>
+        </header>
+
+        {/* Scrollable Full-Page Grid of All 6 Agents */}
+        <main className="flex-1 overflow-y-auto px-4 sm:px-6 py-5 sm:py-8">
+          <div className="max-w-6xl mx-auto space-y-5 pb-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+              {AI_AGENTS_CONFIG.map((agent: AIAgentDefinition) => {
+                const registryEntry = agentsRegistry.find((a) => a.id === agent.id);
+                const isActive = registryEntry ? registryEntry.isActive : true;
+
+                return (
+                  <motion.div
+                    key={agent.id}
+                    whileHover={{ y: -3 }}
+                    whileTap={{ scale: 0.99 }}
+                    onClick={() => handleSelectAgent(agent.id)}
+                    className={`group relative rounded-3xl p-5 border bg-white dark:bg-[#0f1422] transition-all duration-200 cursor-pointer flex flex-col justify-between gap-4 shadow-sm hover:shadow-xl ${agent.borderClass}`}
+                  >
+                    <div className="space-y-3.5">
+                      {/* Top row: Avatar + Badge + Toggle */}
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="relative shrink-0">
+                          <div
+                            className="w-15 h-15 rounded-2xl flex items-center justify-center border border-slate-200/70 dark:border-slate-700/70"
+                            style={{ backgroundColor: agent.ambientGlowRgba }}
+                          >
+                            <CuteAstronautRobot
+                              size="md"
+                              color={agent.color}
+                              expression={agent.expression}
+                              animate={isActive}
+                              showAmbientGlow={false}
+                              showFloorShadow={false}
+                            />
+                          </div>
+                          <span
+                            className={`absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full border-2 border-white dark:border-[#0f1422] ${
+                              isActive ? 'bg-emerald-500' : 'bg-slate-400'
+                            }`}
+                          />
+                        </div>
+
+                        <div className="flex flex-col items-end gap-2">
+                          <span className={`text-[10px] font-black px-2.5 py-0.5 rounded-full border ${agent.badgeColorClass}`}>
+                            {agent.badge}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              toggleAgentActive(agent.id);
+                            }}
+                            className={`relative w-9 h-5 rounded-full p-0.5 transition-colors duration-200 cursor-pointer ${
+                              isActive ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-700'
+                            }`}
+                            title={isActive ? (language === 'ar' ? 'إيقاف مؤقت' : 'Pause') : (language === 'ar' ? 'تفعيل' : 'Activate')}
+                          >
+                            <div
+                              className={`w-4 h-4 rounded-full bg-white transition-transform duration-200 shadow-xs ${
+                                isActive ? (isRtl ? '-translate-x-4' : 'translate-x-4') : 'translate-x-0'
+                              }`}
+                            />
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Agent Name & Short Role & Description */}
+                      <div className="space-y-1.5">
+                        <h2 className="text-sm sm:text-base font-black text-slate-900 dark:text-white leading-snug">
+                          {language === 'ar' ? agent.nameAr : agent.nameEn}
+                        </h2>
+                        <div className={`text-[11px] font-bold ${agent.textColor}`}>
+                          {language === 'ar' ? agent.roleAr : agent.roleEn}
+                        </div>
+                        <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed font-medium">
+                          {language === 'ar' ? agent.descAr : agent.descEn}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Open Agent Action Footer */}
+                    <div className="pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2">
+                      <span className={`inline-flex items-center gap-1.5 text-xs font-black px-3.5 py-2 rounded-xl w-full justify-center transition-all ${agent.buttonGradient}`}>
+                        <MessageSquare size={14} />
+                        <span>{language === 'ar' ? 'فتح الوكيل' : 'Open Agent'}</span>
+                        {isRtl ? (
+                          <ArrowLeft size={14} className="group-hover:-translate-x-1 transition-transform" />
+                        ) : (
+                          <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
+                        )}
+                      </span>
+                    </div>
+                  </motion.div>
+                );
+              })}
+            </div>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
   return (
     <div 
       className="fixed inset-0 z-[100] w-screen h-screen flex flex-col bg-[#f6f4ee] dark:bg-[#0c1017] overflow-hidden font-sans"
@@ -2613,16 +2768,12 @@ Regarding: "${text}", live data metrics match our general parameters:
         
         {/* Left Side: Back button + Robot Avatar + Agent Info */}
         <div className={`flex items-center gap-2 md:gap-3 min-w-0 ${isRtl ? 'flex-row-reverse' : ''}`}>
-          {/* Back Arrow Button */}
+          {/* Back Arrow Button -> Returns to full-page Agents Directory */}
           <button
             type="button"
-            onClick={onBack ? onBack : () => {
-              if (window.history.length > 1) {
-                window.history.back();
-              }
-            }}
+            onClick={() => setShowAgentDirectory(true)}
             className="p-2 -mx-1 bg-white/15 hover:bg-white/25 active:bg-white/30 active:scale-95 rounded-xl border border-white/25 transition-all cursor-pointer text-white flex items-center justify-center shrink-0 shadow-xs"
-            title={language === 'ar' ? 'الرجوع للتطبيق' : 'Back to App'}
+            title={language === 'ar' ? 'الرجوع لقائمة جميع الوكلاء' : 'Back to All Agents'}
           >
             {isRtl ? <ArrowRight size={18} /> : <ArrowLeft size={18} />}
           </button>
@@ -2630,8 +2781,8 @@ Regarding: "${text}", live data metrics match our general parameters:
           {/* Avatar: Square with Sparkles (or Vector Icon) and Online Badge as in Screenshot 2 */}
           <div 
             className="relative shrink-0 cursor-pointer active:scale-95 transition-transform" 
-            onClick={() => setIsAgentGridModalOpen(true)}
-            title={language === 'ar' ? `الوكيل ${activeAgent.nameAr} - انقر لتغيير الوكيل` : `${activeAgent.nameEn} - Click to switch`}
+            onClick={() => setShowAgentDirectory(true)}
+            title={language === 'ar' ? `الوكيل ${activeAgent.nameAr} - انقر لعرض جميع الوكلاء` : `${activeAgent.nameEn} - Click to switch`}
           >
             <div 
               className={`w-10 h-10 rounded-2xl flex items-center justify-center text-white font-black text-sm shadow-md border border-white/30 ${currentTheme.avatarGradient}`}
@@ -2644,7 +2795,7 @@ Regarding: "${text}", live data metrics match our general parameters:
           {/* Contact Name & Live Status Subtitle */}
           <div 
             className={`leading-tight min-w-0 cursor-pointer group ${isRtl ? 'text-right' : 'text-left'}`}
-            onClick={() => setIsAgentGridModalOpen(true)}
+            onClick={() => setShowAgentDirectory(true)}
             title={language === 'ar' ? 'انقر لعرض وتغيير وكلاء الذكاء الاصطناعي' : 'Click to view & switch AI agents'}
           >
             <h3 className="text-sm md:text-base font-black text-white drop-shadow-xs truncate flex items-center gap-1.5 group-hover:text-violet-200 transition-colors">
@@ -2667,12 +2818,12 @@ Regarding: "${text}", live data metrics match our general parameters:
 
         {/* Center / Right: Grid Button + Actions as in Screenshot 2 */}
         <div className={`flex items-center gap-1.5 shrink-0 ${isRtl ? 'flex-row-reverse' : ''}`}>
-          {/* Grid Button to open Full 6-Agent Directory Modal as in Screenshot 2 */}
+          {/* Grid Button to return to Full 6-Agent Directory Page */}
           <button
             type="button"
-            onClick={() => setIsAgentGridModalOpen(true)}
+            onClick={() => setShowAgentDirectory(true)}
             className="p-2 bg-white/15 hover:bg-white/25 active:bg-white/35 active:scale-95 rounded-xl border border-white/25 transition-all cursor-pointer text-white flex items-center justify-center relative shadow-xs"
-            title={language === 'ar' ? 'عرض تفاصيل وكلاء الذكاء الاصطناعي الـ 6' : 'View All 6 AI Agents'}
+            title={language === 'ar' ? 'عرض جميع وكلاء الذكاء الاصطناعي' : 'View All 6 AI Agents'}
           >
             <LayoutGrid size={18} />
           </button>
