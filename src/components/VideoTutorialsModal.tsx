@@ -372,7 +372,6 @@ export const VIDEO_TUTORIALS_DATA: VideoTutorial[] = [
     categoryLabelAr: 'إدارة وتأسيس الأسطول',
     categoryLabelEn: 'Fleet Setup & CSV',
     duration: '06:45',
-    videoUrl: 'https://www.youtube.com/embed/9B0e3u5Kx6Q',
     levelAr: 'مبتدئ',
     levelEn: 'Beginner',
     badgeAr: 'الأكثر مشاهدة ⭐',
@@ -458,7 +457,6 @@ export const VIDEO_TUTORIALS_DATA: VideoTutorial[] = [
     categoryLabelAr: 'الفحوصات ورموز QR',
     categoryLabelEn: 'Inspections & QR',
     duration: '05:30',
-    videoUrl: 'https://www.youtube.com/embed/hJ8y1L4OswY',
     levelAr: 'فني وميداني',
     levelEn: 'Field & Tech',
     badgeAr: 'ميداني وسريع 📱',
@@ -538,7 +536,6 @@ export const VIDEO_TUTORIALS_DATA: VideoTutorial[] = [
     categoryLabelAr: 'أوامر الصيانة والورش',
     categoryLabelEn: 'Work Orders & Repairs',
     duration: '08:15',
-    videoUrl: 'https://www.youtube.com/embed/aP9W7y8lB5A',
     levelAr: 'متوسط',
     levelEn: 'Intermediate',
     badgeAr: 'شرح فني متقدم 🔧',
@@ -618,7 +615,6 @@ export const VIDEO_TUTORIALS_DATA: VideoTutorial[] = [
     categoryLabelAr: 'المستودع وقطع الغيار',
     categoryLabelEn: 'Inventory & Parts',
     duration: '06:10',
-    videoUrl: 'https://www.youtube.com/embed/dK9E6hPqL60',
     levelAr: 'متوسط',
     levelEn: 'Intermediate',
     badgeAr: 'تحكم بالمخزون 📦',
@@ -698,7 +694,6 @@ export const VIDEO_TUTORIALS_DATA: VideoTutorial[] = [
     categoryLabelAr: 'الصيانة الوقائية PM',
     categoryLabelEn: 'Preventative PM',
     duration: '07:50',
-    videoUrl: 'https://www.youtube.com/embed/eX9Q0zOq7Gk',
     levelAr: 'متوسط',
     levelEn: 'Intermediate',
     badgeAr: 'أساسي لكل أسطول 🛡️',
@@ -769,7 +764,6 @@ export const VIDEO_TUTORIALS_DATA: VideoTutorial[] = [
     categoryLabelAr: 'التحليلات والذكاء الاصطناعي',
     categoryLabelEn: 'AI & Executive Analytics',
     duration: '10:20',
-    videoUrl: 'https://www.youtube.com/embed/bB3Wl4k5t1A',
     levelAr: 'للمدراء والتنفيذيين',
     levelEn: 'Executive',
     badgeAr: 'لصناع القرار 📊',
@@ -1281,6 +1275,8 @@ export default function VideoTutorialsModal({
     return normalizeTutorial(VIDEO_TUTORIALS_DATA[0]);
   });
 
+  const [viewMode, setViewMode] = useState<'library' | 'player'>(() => (initialVideoId ? 'player' : 'library'));
+  const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedVehicleType, setSelectedVehicleType] = useState<VehicleCategoryType>('all');
@@ -1301,6 +1297,7 @@ export default function VideoTutorialsModal({
       const found = allVideos.find(v => v.id === initialVideoId);
       if (found) {
         setSelectedVideo(found);
+        setViewMode('player');
         setExpandedSectionIds([getSectionIdForVideo(found)]);
       }
     }
@@ -1348,8 +1345,8 @@ export default function VideoTutorialsModal({
     return allVideos.filter(v => favoriteVideoIds.includes(v.id));
   }, [favoriteVideoIds, allVideos]);
 
-  // Video Mode & URL Customization State
-  const [videoMode, setVideoMode] = useState<'video' | 'interactive'>('video');
+  // Video Mode & URL Customization State (default to interactive stage when no real video URL is linked)
+  const [videoMode, setVideoMode] = useState<'video' | 'interactive'>('interactive');
   const [customVideoUrls, setCustomVideoUrls] = useState<Record<string, string>>(() => {
     try {
       const saved = localStorage.getItem('fms_custom_tutorial_video_urls');
@@ -1837,11 +1834,14 @@ export default function VideoTutorialsModal({
     setTimeout(() => setCopiedLink(false), 2500);
   };
 
-  // When a video is selected from sidebar or index, return immediately to the video player view
+  // When a video is selected from catalog or sidebar, switch to player view and avoid dead embeds
   const handleSelectVideo = (video: VideoTutorial) => {
+    const resolvedUrl = formatEmbedUrl(customVideoUrls[video.id] || video.videoUrl || '');
     setSelectedVideo(video);
+    setVideoMode(resolvedUrl ? 'video' : 'interactive');
+    setViewMode('player');
     setCurrentTime(0);
-    setIsPlaying(true);
+    setIsPlaying(!resolvedUrl);
     setIsMobileDrawerOpen(false);
 
     // Auto-collapse: Automatically collapse other categories and focus on the section containing this video
@@ -1849,7 +1849,7 @@ export default function VideoTutorialsModal({
       const targetSec = getSectionIdForVideo(video);
       setExpandedSectionIds([targetSec]);
     }
-    
+
     // Smoothly scroll the main viewport back to top of the video player
     if (mainScrollRef.current) {
       mainScrollRef.current.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1857,6 +1857,21 @@ export default function VideoTutorialsModal({
     if (playerTopRef.current) {
       playerTopRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
+  };
+
+  // Auto-sync videoMode when initialVideoId loads
+  useEffect(() => {
+    if (!currentEmbedUrl && videoMode === 'video') {
+      setVideoMode('interactive');
+    }
+  }, [selectedVideo.id, currentEmbedUrl]);
+
+  const handleResetLibraryFilters = () => {
+    setSearchQuery('');
+    setSelectedCategory('all');
+    setSelectedVehicleType('all');
+    setSelectedMaintenanceType('all');
+    setSelectedTag(null);
   };
 
   // Sync section expansion when selectedVideo changes with auto-collapse enabled
@@ -1988,6 +2003,491 @@ export default function VideoTutorialsModal({
   ];
 
   const menuSections = TUTORIAL_MENU_SECTIONS;
+
+  const renderTutorialIcon = (iconName: string, size = 18) => {
+    switch (iconName) {
+      case 'FileSpreadsheet': return <FileSpreadsheet size={size} />;
+      case 'QrCode': return <QrCode size={size} />;
+      case 'Wrench': return <Wrench size={size} />;
+      case 'Layers': return <Boxes size={size} />;
+      case 'ShieldCheck': return <ShieldCheck size={size} />;
+      case 'TrendingUp': return <TrendingUp size={size} />;
+      case 'Truck': return <Truck size={size} />;
+      case 'Snowflake': return <Snowflake size={size} />;
+      case 'HardHat': return <HardHat size={size} />;
+      default: return <Video size={size} />;
+    }
+  };
+
+  const activeAdvancedFilterCount =
+    (selectedVehicleType !== 'all' ? 1 : 0) +
+    (selectedMaintenanceType !== 'all' ? 1 : 0) +
+    (selectedTag && selectedTag !== '__favorites__' ? 1 : 0);
+
+  const renderLibraryView = () => {
+    const isFavoritesTab = selectedTag === '__favorites__';
+    const hasAnyFilter =
+      searchQuery.trim().length > 0 ||
+      selectedCategory !== 'all' ||
+      selectedVehicleType !== 'all' ||
+      selectedMaintenanceType !== 'all' ||
+      selectedTag !== null;
+
+    return (
+      <div
+        className={`flex-1 overflow-y-auto p-4 sm:p-6 space-y-5 ${
+          isDarkMode ? 'bg-slate-950/60' : 'bg-slate-50/70'
+        }`}
+      >
+        {/* Search & Discovery Bar */}
+        <div className="space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
+            {/* Prominent Search Input */}
+            <div className="relative flex-1 min-w-0">
+              <Search
+                size={16}
+                className={`absolute top-1/2 -translate-y-1/2 pointer-events-none ${
+                  isDarkMode ? 'text-slate-400' : 'text-slate-500'
+                } ${isRtl ? 'right-3.5' : 'left-3.5'}`}
+              />
+              <input
+                id="input-search-tutorials-catalog"
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder={
+                  lang === 'ar'
+                    ? 'ابحث باسم الدرس، نوع المركبة، أو الصيانة...'
+                    : 'Search by lesson title, vehicle type, or maintenance...'
+                }
+                className={`w-full h-11 rounded-2xl border text-sm focus:outline-none transition ${
+                  isDarkMode
+                    ? 'bg-slate-900 border-slate-800 text-white placeholder-slate-400 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20'
+                    : 'bg-white border-slate-200 text-slate-900 placeholder-slate-400 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/15 shadow-xs'
+                } ${isRtl ? 'pr-10 pl-10' : 'pl-10 pr-10'}`}
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  className={`absolute top-1/2 -translate-y-1/2 p-1.5 rounded-lg transition cursor-pointer ${
+                    isDarkMode
+                      ? 'text-slate-400 hover:text-white hover:bg-slate-800'
+                      : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100'
+                  } ${isRtl ? 'left-2' : 'right-2'}`}
+                  aria-label={lang === 'ar' ? 'مسح البحث' : 'Clear search'}
+                >
+                  <X size={14} />
+                </button>
+              )}
+            </div>
+
+            {/* Results count + Advanced Filter toggle */}
+            <div className="flex items-center justify-between sm:justify-end gap-2 shrink-0">
+              <span
+                className={`text-xs font-medium tabular-nums whitespace-nowrap ${
+                  isDarkMode ? 'text-slate-400' : 'text-slate-500'
+                }`}
+              >
+                {lang === 'ar'
+                  ? `${filteredVideos.length} من ${allVideos.length} درس`
+                  : `${filteredVideos.length} of ${allVideos.length} lessons`}
+              </span>
+
+              <button
+                type="button"
+                id="btn-toggle-advanced-filters"
+                onClick={() => setShowAdvancedFilters(prev => !prev)}
+                className={`h-11 px-3.5 rounded-2xl border text-xs font-bold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0 ${
+                  showAdvancedFilters || activeAdvancedFilterCount > 0
+                    ? 'bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 text-white border-purple-700/50 shadow-xs'
+                    : isDarkMode
+                    ? 'bg-slate-900 border-slate-800 text-slate-200 hover:border-purple-500/50'
+                    : 'bg-white border-slate-200 text-slate-700 hover:border-purple-400 shadow-xs'
+                }`}
+              >
+                <SlidersHorizontal size={14} />
+                <span>{lang === 'ar' ? 'تصفية متقدمة' : 'Filters'}</span>
+                {activeAdvancedFilterCount > 0 && (
+                  <span className="px-1.5 py-0.5 rounded-full bg-white/20 text-[10px] font-mono tabular-nums">
+                    {activeAdvancedFilterCount}
+                  </span>
+                )}
+              </button>
+            </div>
+          </div>
+
+          {/* Clean Single-Line Category Tabs */}
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+            {categories.map((cat) => {
+              const Icon = cat.icon;
+              const isActive = !isFavoritesTab && selectedCategory === cat.id;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => {
+                    if (isFavoritesTab) setSelectedTag(null);
+                    setSelectedCategory(cat.id);
+                  }}
+                  className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 border transition cursor-pointer whitespace-nowrap shrink-0 ${
+                    isActive
+                      ? 'bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 text-white border-purple-700/50 shadow-sm'
+                      : isDarkMode
+                      ? 'bg-slate-900/90 border-slate-800 text-slate-300 hover:border-slate-700 hover:text-white'
+                      : 'bg-white border-slate-200 text-slate-700 hover:border-purple-300 hover:text-purple-900'
+                  }`}
+                >
+                  <Icon size={13} />
+                  <span>{lang === 'ar' ? cat.labelAr : cat.labelEn}</span>
+                </button>
+              );
+            })}
+
+            <button
+              type="button"
+              onClick={() => {
+                if (isFavoritesTab) {
+                  setSelectedTag(null);
+                } else {
+                  setSelectedCategory('all');
+                  setSelectedTag('__favorites__');
+                }
+              }}
+              className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 border transition cursor-pointer whitespace-nowrap shrink-0 ${
+                isFavoritesTab
+                  ? 'bg-rose-600 text-white border-rose-600 shadow-sm'
+                  : isDarkMode
+                  ? 'bg-slate-900/90 border-slate-800 text-slate-300 hover:border-rose-500/40 hover:text-rose-300'
+                  : 'bg-white border-slate-200 text-slate-700 hover:border-rose-300 hover:text-rose-600'
+              }`}
+            >
+              <Heart size={13} className={isFavoritesTab ? 'fill-current' : 'text-rose-500'} />
+              <span>{lang === 'ar' ? 'المفضلة' : 'Favorites'}</span>
+              {favoriteVideos.length > 0 && (
+                <span className={`text-[10px] tabular-nums ${isFavoritesTab ? 'text-white/90' : isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
+                  ({favoriteVideos.length})
+                </span>
+              )}
+            </button>
+          </div>
+
+          {/* Collapsible Advanced Filters (Vehicle & Maintenance Type) */}
+          <AnimatePresence>
+            {showAdvancedFilters && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.18 }}
+                className="overflow-hidden"
+              >
+                <div
+                  className={`p-4 rounded-2xl border grid grid-cols-1 md:grid-cols-2 gap-4 ${
+                    isDarkMode
+                      ? 'bg-slate-900/90 border-slate-800'
+                      : 'bg-white border-slate-200 shadow-xs'
+                  }`}
+                >
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="select-vehicle-filter-catalog"
+                      className={`block text-xs font-bold ${
+                        isDarkMode ? 'text-slate-300' : 'text-slate-700'
+                      }`}
+                    >
+                      {lang === 'ar' ? 'نوع المركبة أو المعدة' : 'Vehicle or Asset Class'}
+                    </label>
+                    <select
+                      id="select-vehicle-filter-catalog"
+                      value={selectedVehicleType}
+                      onChange={(e) => setSelectedVehicleType(e.target.value as VehicleCategoryType)}
+                      className={`w-full h-10 px-3 rounded-xl border text-xs font-semibold focus:outline-none transition cursor-pointer ${
+                        isDarkMode
+                          ? 'bg-slate-950 border-slate-800 text-white focus:border-purple-500'
+                          : 'bg-slate-50 border-slate-200 text-slate-900 focus:border-purple-500'
+                      }`}
+                    >
+                      {VEHICLE_TYPE_FILTERS.map(v => (
+                        <option key={v.id} value={v.id}>
+                          {lang === 'ar' ? v.labelAr : v.labelEn} ({getVehicleTypeCount(v.id)})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="select-maintenance-filter-catalog"
+                      className={`block text-xs font-bold ${
+                        isDarkMode ? 'text-slate-300' : 'text-slate-700'
+                      }`}
+                    >
+                      {lang === 'ar' ? 'نوع الصيانة والعمليات' : 'Maintenance & Operation Type'}
+                    </label>
+                    <select
+                      id="select-maintenance-filter-catalog"
+                      value={selectedMaintenanceType}
+                      onChange={(e) => setSelectedMaintenanceType(e.target.value as MaintenanceCategoryType)}
+                      className={`w-full h-10 px-3 rounded-xl border text-xs font-semibold focus:outline-none transition cursor-pointer ${
+                        isDarkMode
+                          ? 'bg-slate-950 border-slate-800 text-white focus:border-purple-500'
+                          : 'bg-slate-50 border-slate-200 text-slate-900 focus:border-purple-500'
+                      }`}
+                    >
+                      {MAINTENANCE_TYPE_FILTERS.map(m => (
+                        <option key={m.id} value={m.id}>
+                          {lang === 'ar' ? m.labelAr : m.labelEn} ({getMaintenanceTypeCount(m.id)})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {/* Quiet Active Filters Reset Line */}
+          {hasAnyFilter && (
+            <div className="flex items-center justify-between gap-3 flex-wrap text-xs pt-0.5">
+              <div className={`flex items-center gap-2 flex-wrap ${isDarkMode ? 'text-slate-400' : 'text-slate-600'}`}>
+                <span>{lang === 'ar' ? 'تصفية نشطة:' : 'Active:'}</span>
+                {selectedTag && selectedTag !== '__favorites__' && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedTag(null)}
+                    className={`inline-flex items-center gap-1 font-semibold hover:underline cursor-pointer ${
+                      isDarkMode ? 'text-purple-300' : 'text-purple-700'
+                    }`}
+                  >
+                    <span>#{selectedTag}</span>
+                    <X size={11} />
+                  </button>
+                )}
+                {selectedVehicleType !== 'all' && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedVehicleType('all')}
+                    className={`inline-flex items-center gap-1 font-semibold hover:underline cursor-pointer ${
+                      isDarkMode ? 'text-purple-300' : 'text-purple-700'
+                    }`}
+                  >
+                    <span>
+                      {lang === 'ar'
+                        ? VEHICLE_TYPE_FILTERS.find(v => v.id === selectedVehicleType)?.shortLabelAr
+                        : VEHICLE_TYPE_FILTERS.find(v => v.id === selectedVehicleType)?.shortLabelEn}
+                    </span>
+                    <X size={11} />
+                  </button>
+                )}
+                {selectedMaintenanceType !== 'all' && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedMaintenanceType('all')}
+                    className={`inline-flex items-center gap-1 font-semibold hover:underline cursor-pointer ${
+                      isDarkMode ? 'text-purple-300' : 'text-purple-700'
+                    }`}
+                  >
+                    <span>
+                      {lang === 'ar'
+                        ? MAINTENANCE_TYPE_FILTERS.find(m => m.id === selectedMaintenanceType)?.shortLabelAr
+                        : MAINTENANCE_TYPE_FILTERS.find(m => m.id === selectedMaintenanceType)?.shortLabelEn}
+                    </span>
+                    <X size={11} />
+                  </button>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={handleResetLibraryFilters}
+                className={`font-bold hover:underline cursor-pointer ${
+                  isDarkMode ? 'text-purple-300' : 'text-purple-700'
+                }`}
+              >
+                {lang === 'ar' ? 'إعادة ضبط الكل' : 'Reset all'}
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* Video Card Grid */}
+        {filteredVideos.length > 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {filteredVideos.map((video) => {
+              const isFav = isVideoFavorite(video.id);
+              const hasRealUrl = Boolean(formatEmbedUrl(customVideoUrls[video.id] || video.videoUrl || ''));
+              const isCustom = customTutorials.some(c => c.id === video.id);
+
+              return (
+                <article
+                  key={video.id}
+                  id={`catalog-video-card-${video.id}`}
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => handleSelectVideo(video)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      handleSelectVideo(video);
+                    }
+                  }}
+                  className={`group rounded-2xl border overflow-hidden flex flex-col cursor-pointer transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 ${
+                    isDarkMode
+                      ? 'bg-slate-900 border-slate-800 hover:border-purple-500/60 hover:bg-slate-900/95'
+                      : 'bg-white border-slate-200 hover:border-purple-400 hover:shadow-md'
+                  }`}
+                >
+                  {/* 16:9 Visual Thumbnail */}
+                  <div className={`relative aspect-video w-full bg-gradient-to-br ${video.gradient} overflow-hidden flex items-center justify-center`}>
+                    <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(255,255,255,0.14),transparent_55%)]" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
+
+                    {/* Center Icon + Hover Play Affordance */}
+                    <div className="relative z-10 w-12 h-12 rounded-2xl bg-white/15 backdrop-blur-xs border border-white/25 text-white flex items-center justify-center transition-transform duration-200 group-hover:scale-110">
+                      <span className="group-hover:hidden">
+                        {renderTutorialIcon(video.iconName, 22)}
+                      </span>
+                      <Play
+                        size={20}
+                        className={`hidden group-hover:block fill-white ${isRtl ? 'rotate-180 mr-0.5' : 'ml-0.5'}`}
+                      />
+                    </div>
+
+                    {/* Top corner Favorite toggle */}
+                    <button
+                      type="button"
+                      onClick={(e) => toggleFavoriteVideo(video.id, e)}
+                      className={`absolute top-2.5 ${isRtl ? 'left-2.5' : 'right-2.5'} z-10 w-8 h-8 rounded-xl flex items-center justify-center backdrop-blur-xs border transition cursor-pointer ${
+                        isFav
+                          ? 'bg-rose-600/90 border-rose-400/50 text-white'
+                          : 'bg-black/40 border-white/20 text-white/90 hover:bg-black/60'
+                      }`}
+                      aria-label={isFav ? (lang === 'ar' ? 'إزالة من المفضلة' : 'Remove from favorites') : (lang === 'ar' ? 'إضافة للمفضلة' : 'Add to favorites')}
+                    >
+                      <Heart size={14} className={isFav ? 'fill-current' : ''} />
+                    </button>
+
+                    {/* Bottom overlay: Duration & lesson format */}
+                    <div className="absolute bottom-2.5 inset-x-3 z-10 flex items-center justify-between text-[11px] font-medium text-white/95">
+                      <span className="truncate">
+                        {hasRealUrl
+                          ? (lang === 'ar' ? 'فيديو مباشر' : 'Video')
+                          : (lang === 'ar' ? 'شرح تفاعلي' : 'Interactive guide')}
+                      </span>
+                      <span className="inline-flex items-center gap-1 font-mono tabular-nums bg-black/55 backdrop-blur-xs px-2 py-0.5 rounded-md">
+                        <Clock size={10} />
+                        {video.duration}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Card Body */}
+                  <div className="p-4 flex-1 flex flex-col justify-between gap-3">
+                    <div className="space-y-1.5 min-w-0">
+                      {/* Clean unboxed metadata */}
+                      <div className={`flex items-center gap-1.5 text-[11px] font-medium truncate ${
+                        isDarkMode ? 'text-purple-300/90' : 'text-purple-700'
+                      }`}>
+                        <span className="truncate">{lang === 'ar' ? video.categoryLabelAr : video.categoryLabelEn}</span>
+                        <span aria-hidden="true" className={isDarkMode ? 'text-slate-600' : 'text-slate-300'}>·</span>
+                        <span className={`shrink-0 ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
+                          {lang === 'ar' ? video.levelAr : video.levelEn}
+                        </span>
+                      </div>
+
+                      <h3 className={`text-sm font-bold leading-snug line-clamp-2 ${
+                        isDarkMode ? 'text-white group-hover:text-purple-200' : 'text-slate-900 group-hover:text-purple-900'
+                      }`}>
+                        {lang === 'ar' ? video.titleAr : video.titleEn}
+                      </h3>
+
+                      <p className={`text-xs leading-relaxed line-clamp-2 ${
+                        isDarkMode ? 'text-slate-400' : 'text-slate-600'
+                      }`}>
+                        {lang === 'ar' ? video.descriptionAr : video.descriptionEn}
+                      </p>
+                    </div>
+
+                    {/* Footer Action Line */}
+                    <div className={`pt-2.5 border-t flex items-center justify-between gap-2 ${
+                      isDarkMode ? 'border-slate-800' : 'border-slate-100'
+                    }`}>
+                      <span className={`inline-flex items-center gap-1.5 text-xs font-bold ${
+                        isDarkMode ? 'text-purple-300' : 'text-purple-700'
+                      }`}>
+                        <span>{lang === 'ar' ? 'فتح الدرس' : 'Open lesson'}</span>
+                        {isRtl ? <ChevronRight size={14} className="rotate-180" /> : <ChevronRight size={14} />}
+                      </span>
+
+                      {isAdmin && isCustom ? (
+                        <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleOpenCreateTutorialModal(video);
+                            }}
+                            className={`p-1.5 rounded-lg transition cursor-pointer ${
+                              isDarkMode ? 'text-slate-400 hover:text-white hover:bg-slate-800' : 'text-slate-500 hover:text-purple-700 hover:bg-purple-50'
+                            }`}
+                            title={lang === 'ar' ? 'تعديل' : 'Edit'}
+                          >
+                            <Edit3 size={13} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleDeleteCustomTutorial(video, e);
+                            }}
+                            className={`p-1.5 rounded-lg transition cursor-pointer ${
+                              isDarkMode ? 'text-slate-400 hover:text-rose-400 hover:bg-rose-500/15' : 'text-slate-500 hover:text-rose-600 hover:bg-rose-50'
+                            }`}
+                            title={lang === 'ar' ? 'حذف' : 'Delete'}
+                          >
+                            <Trash2 size={13} />
+                          </button>
+                        </div>
+                      ) : (
+                        <span className={`text-[11px] tabular-nums ${isDarkMode ? 'text-slate-500' : 'text-slate-400'}`}>
+                          {video.steps?.length || 0} {lang === 'ar' ? 'خطوات' : 'steps'}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        ) : (
+          /* Clean Empty State */
+          <div className={`py-16 px-4 text-center rounded-2xl border space-y-3 ${
+            isDarkMode ? 'bg-slate-900/60 border-slate-800' : 'bg-white border-slate-200'
+          }`}>
+            <Search size={28} className={`mx-auto ${isDarkMode ? 'text-slate-600' : 'text-slate-400'}`} />
+            <div className="space-y-1">
+              <h3 className={`text-sm font-bold ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>
+                {lang === 'ar' ? 'لم نجد دروساً مطابقة لبحثك' : 'No lessons match your search'}
+              </h3>
+              <p className={`text-xs ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
+                {lang === 'ar'
+                  ? 'جرّب كلمات أقصر أو أعد ضبط الفلاتر لعرض جميع الدروس المتاحة.'
+                  : 'Try shorter keywords or reset filters to browse all available lessons.'}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleResetLibraryFilters}
+              className="px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-950 via-purple-900 to-violet-950 text-white text-xs font-bold cursor-pointer hover:brightness-110 transition"
+            >
+              {lang === 'ar' ? 'إعادة ضبط البحث والفلاتر' : 'Reset search & filters'}
+            </button>
+          </div>
+        )}
+      </div>
+    );
+  };
 
   const renderSidebarContent = () => (
     <div className="space-y-3.5">
@@ -2894,27 +3394,29 @@ export default function VideoTutorialsModal({
             </button>
           )}
 
-          {/* Mobile Drawer Button to browse other videos */}
-          <button
-            id="btn-toggle-mobile-video-drawer"
-            onClick={() => setIsMobileDrawerOpen(!isMobileDrawerOpen)}
-            className={`lg:hidden px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition border cursor-pointer ${
-              isMobileDrawerOpen
-                ? 'bg-white text-purple-950 border-white shadow-sm'
-                : 'bg-white/15 hover:bg-white/25 text-white border-white/25'
-            }`}
-            title={lang === 'ar' ? 'فهرس وقائمة الفيديوهات' : 'Videos Playlist'}
-          >
-            <ListVideo size={14} />
-            <span>{lang === 'ar' ? 'فهرس الفيديوهات' : 'Videos'}</span>
-            <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono ${
-              isMobileDrawerOpen 
-                ? 'bg-purple-900/15 text-purple-950' 
-                : 'bg-white/20 text-white'
-            }`}>
-              {allVideos.length}
-            </span>
-          </button>
+          {/* Mobile Drawer Button to browse other videos (only needed in Player view) */}
+          {viewMode === 'player' && (
+            <button
+              id="btn-toggle-mobile-video-drawer"
+              onClick={() => setIsMobileDrawerOpen(!isMobileDrawerOpen)}
+              className={`lg:hidden px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition border cursor-pointer ${
+                isMobileDrawerOpen
+                  ? 'bg-white text-purple-950 border-white shadow-sm'
+                  : 'bg-white/15 hover:bg-white/25 text-white border-white/25'
+              }`}
+              title={lang === 'ar' ? 'فهرس وقائمة الفيديوهات' : 'Videos Playlist'}
+            >
+              <ListVideo size={14} />
+              <span>{lang === 'ar' ? 'فهرس الفيديوهات' : 'Videos'}</span>
+              <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono tabular-nums ${
+                isMobileDrawerOpen 
+                  ? 'bg-purple-900/15 text-purple-950' 
+                  : 'bg-white/20 text-white'
+              }`}>
+                {allVideos.length}
+              </span>
+            </button>
+          )}
 
           {/* Theme Toggle (Light / Dark Mode) */}
           <button
@@ -2978,7 +3480,10 @@ export default function VideoTutorialsModal({
         </div>
       </div>
 
-      {/* Main Body Grid */}
+      {/* Main Body: Searchable Library Catalog OR Focused Lesson Player */}
+      {viewMode === 'library' ? (
+        renderLibraryView()
+      ) : (
       <div className={`flex-1 overflow-y-auto grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x lg:rtl:divide-x-reverse ${
         isDarkMode ? 'divide-slate-800' : 'divide-slate-200'
       }`}>
@@ -2992,6 +3497,27 @@ export default function VideoTutorialsModal({
         >
           
           <div ref={playerTopRef} />
+
+          {/* Back to Library Bar */}
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <button
+              type="button"
+              id="btn-back-to-video-library"
+              onClick={() => setViewMode('library')}
+              className={`px-3.5 py-2 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 transition cursor-pointer ${
+                isDarkMode
+                  ? 'bg-slate-900 border-slate-800 text-slate-200 hover:border-purple-500/60 hover:text-white'
+                  : 'bg-white border-slate-200 text-slate-800 hover:border-purple-400 hover:text-purple-900 shadow-xs'
+              }`}
+            >
+              <ArrowRight size={14} className={isRtl ? '' : 'rotate-180'} />
+              <span>{lang === 'ar' ? 'العودة إلى مكتبة الفيديوهات' : 'Back to Video Library'}</span>
+            </button>
+
+            <span className={`text-[11px] font-medium tabular-nums ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
+              {lang === 'ar' ? `${allVideos.length} درس متاح` : `${allVideos.length} lessons`}
+            </span>
+          </div>
 
           {/* Mode Switcher & Real Video URL Bar */}
           <div className={`p-2.5 rounded-2xl border flex flex-wrap items-center justify-between gap-2.5 transition-all ${
@@ -3013,9 +3539,6 @@ export default function VideoTutorialsModal({
               >
                 <Tv size={14} />
                 <span>{lang === 'ar' ? 'مشاهدة الفيديو المباشر' : 'Watch Real Video'}</span>
-                {currentRawUrl && (
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                )}
               </button>
 
               <button
@@ -3602,239 +4125,75 @@ export default function VideoTutorialsModal({
                   {lang === 'ar' ? selectedVideo.descriptionAr : selectedVideo.descriptionEn}
                 </p>
 
-                {/* Classification Accordion (Maintenance Type, Vehicle Fleet Classes, and Operational Tags) - Collapsible by default */}
-                <div className={`rounded-2xl border divide-y transition overflow-hidden ${
-                  isDarkMode 
-                    ? 'bg-slate-950/70 border-purple-500/20 divide-slate-800/80 shadow-md shadow-purple-950/20' 
-                    : 'bg-indigo-50/50 border-indigo-100/90 divide-indigo-100/80 shadow-xs'
-                }`}>
-                  {/* Item 1: Maintenance Classification (Foldable) */}
-                  <div className="transition-colors">
-                    <button
-                      type="button"
-                      onClick={() => setIsMaintFilterOpen(!isMaintFilterOpen)}
-                      className={`w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-start transition cursor-pointer ${
-                        isDarkMode ? 'hover:bg-slate-900/60' : 'hover:bg-indigo-100/40'
-                      }`}
-                      aria-expanded={isMaintFilterOpen}
-                    >
-                      <div className="flex items-center gap-2 flex-wrap min-w-0">
-                        <div className="flex items-center gap-1.5 text-xs font-bold shrink-0">
-                          <span className="text-amber-500 text-sm">🔧</span>
-                          <span className={isDarkMode ? 'text-slate-200 font-bold' : 'text-slate-800 font-bold'}>
-                            {lang === 'ar' ? 'نوع الصيانة والعمليات:' : 'Maintenance & Operations:'}
-                          </span>
-                        </div>
-                        {selectedVideo.applicableMaintenanceTypes && selectedVideo.applicableMaintenanceTypes.length > 0 && (
-                          <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
-                            selectedMaintenanceType !== 'all'
-                              ? 'bg-amber-500/20 text-amber-300 border-amber-500/40 font-bold'
-                              : (isDarkMode ? 'bg-slate-900 text-slate-400 border-slate-800' : 'bg-white text-slate-600 border-slate-200')
-                          }`}>
-                            {selectedVideo.applicableMaintenanceTypes.length} {lang === 'ar' ? 'خيارات' : 'options'}
-                            {selectedMaintenanceType !== 'all' && ' (مُفلتر)'}
-                          </span>
-                        )}
+                {/* Clean Clickable Metadata Filters (replaces bloated nested accordions) */}
+                {(selectedVideo.applicableMaintenanceTypes?.length > 0 ||
+                  selectedVideo.applicableVehicles?.length > 0) && (
+                  <div className={`pt-2.5 border-t space-y-2 text-xs ${
+                    isDarkMode ? 'border-slate-800/80' : 'border-slate-200/80'
+                  }`}>
+                    {selectedVideo.applicableMaintenanceTypes?.length > 0 && (
+                      <div className="flex items-baseline gap-2 flex-wrap">
+                        <span className={`font-semibold shrink-0 ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
+                          {lang === 'ar' ? 'نوع الصيانة:' : 'Maintenance:'}
+                        </span>
+                        {selectedVideo.applicableMaintenanceTypes.map((mType, i) => {
+                          const mObj = MAINTENANCE_TYPE_FILTERS.find(f => f.id === mType);
+                          if (!mObj) return null;
+                          return (
+                            <React.Fragment key={mType}>
+                              {i > 0 && <span aria-hidden="true" className={isDarkMode ? 'text-slate-700' : 'text-slate-300'}>·</span>}
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setSelectedMaintenanceType(mType);
+                                  setSelectedCategory('all');
+                                  setSelectedTag(null);
+                                  setViewMode('library');
+                                }}
+                                className={`hover:underline cursor-pointer ${
+                                  isDarkMode ? 'text-purple-300' : 'text-purple-700'
+                                }`}
+                              >
+                                {lang === 'ar' ? mObj.shortLabelAr : mObj.shortLabelEn}
+                              </button>
+                            </React.Fragment>
+                          );
+                        })}
                       </div>
+                    )}
 
-                      {/* Purple Gradient Arrow Button */}
-                      <div 
-                        className={`w-7 h-7 rounded-lg bg-gradient-to-br from-indigo-950 via-purple-900 to-slate-950 border border-purple-700/35 text-white shadow-sm shadow-purple-950/30 flex items-center justify-center shrink-0 transition-transform duration-250 ${
-                          isMaintFilterOpen ? 'rotate-180 scale-105' : 'hover:scale-105'
-                        }`}
-                      >
-                        <ChevronDown size={15} className="transition-transform duration-200" />
+                    {selectedVideo.applicableVehicles?.length > 0 && (
+                      <div className="flex items-baseline gap-2 flex-wrap">
+                        <span className={`font-semibold shrink-0 ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
+                          {lang === 'ar' ? 'فئات الأسطول:' : 'Fleet classes:'}
+                        </span>
+                        {selectedVideo.applicableVehicles.map((vType, i) => {
+                          const vObj = VEHICLE_TYPE_FILTERS.find(f => f.id === vType);
+                          if (!vObj) return null;
+                          return (
+                            <React.Fragment key={vType}>
+                              {i > 0 && <span aria-hidden="true" className={isDarkMode ? 'text-slate-700' : 'text-slate-300'}>·</span>}
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setSelectedVehicleType(vType);
+                                  setSelectedCategory('all');
+                                  setSelectedTag(null);
+                                  setViewMode('library');
+                                }}
+                                className={`hover:underline cursor-pointer ${
+                                  isDarkMode ? 'text-slate-200' : 'text-slate-700'
+                                }`}
+                              >
+                                {lang === 'ar' ? vObj.shortLabelAr : vObj.shortLabelEn}
+                              </button>
+                            </React.Fragment>
+                          );
+                        })}
                       </div>
-                    </button>
-
-                    <AnimatePresence>
-                      {isMaintFilterOpen && (
-                        <motion.div
-                          initial={{ opacity: 0, height: 0 }}
-                          animate={{ opacity: 1, height: 'auto' }}
-                          exit={{ opacity: 0, height: 0 }}
-                          transition={{ duration: 0.2 }}
-                          className="overflow-hidden"
-                        >
-                          <div className={`px-3.5 pb-3 pt-1 flex items-center gap-1.5 flex-wrap ${
-                            isDarkMode ? 'bg-slate-900/30' : 'bg-white/40'
-                          }`}>
-                            {selectedVideo.applicableMaintenanceTypes?.map(mType => {
-                              const mObj = MAINTENANCE_TYPE_FILTERS.find(f => f.id === mType);
-                              if (!mObj) return null;
-                              const isSelected = selectedMaintenanceType === mType;
-                              return (
-                                <button
-                                  key={mType}
-                                  onClick={() => setSelectedMaintenanceType(isSelected ? 'all' : mType)}
-                                  className={`text-[11px] font-semibold px-2.5 py-1 rounded-lg border transition flex items-center gap-1.5 cursor-pointer ${
-                                    isSelected
-                                      ? (isDarkMode ? 'bg-amber-600 text-white border-amber-500 font-bold shadow-xs' : 'bg-amber-600 text-white border-amber-600 font-bold shadow-xs')
-                                      : (isDarkMode ? 'bg-slate-900 text-amber-300 border-slate-800 hover:border-amber-500/50' : 'bg-white text-amber-900 border-amber-200 hover:border-amber-400')
-                                  }`}
-                                  title={lang === 'ar' ? `تصفية القائمة حسب ${mObj.labelAr}` : `Filter playlist by ${mObj.labelEn}`}
-                                >
-                                  <span>{mObj.emoji}</span>
-                                  <span>{lang === 'ar' ? mObj.shortLabelAr : mObj.shortLabelEn}</span>
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
+                    )}
                   </div>
-
-                  {/* Item 2: Fleet Classes Compatibility (Foldable) */}
-                  <div className="transition-colors">
-                    <button
-                      type="button"
-                      onClick={() => setIsFleetFilterOpen(!isFleetFilterOpen)}
-                      className={`w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-start transition cursor-pointer ${
-                        isDarkMode ? 'hover:bg-slate-900/60' : 'hover:bg-indigo-100/40'
-                      }`}
-                      aria-expanded={isFleetFilterOpen}
-                    >
-                      <div className="flex items-center gap-2 flex-wrap min-w-0">
-                        <div className="flex items-center gap-1.5 text-xs font-bold shrink-0">
-                          <Truck size={14} className={isDarkMode ? 'text-purple-400' : 'text-indigo-600'} />
-                          <span className={isDarkMode ? 'text-slate-200 font-bold' : 'text-slate-800 font-bold'}>
-                            {lang === 'ar' ? 'فئات الأسطول المتوافقة:' : 'Compatible Fleet Classes:'}
-                          </span>
-                        </div>
-                        {selectedVideo.applicableVehicles && selectedVideo.applicableVehicles.length > 0 && (
-                          <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
-                            selectedVehicleType !== 'all'
-                              ? 'bg-purple-500/20 text-purple-300 border-purple-500/40 font-bold'
-                              : (isDarkMode ? 'bg-slate-900 text-slate-400 border-slate-800' : 'bg-white text-slate-600 border-slate-200')
-                          }`}>
-                            {selectedVideo.applicableVehicles.length} {lang === 'ar' ? 'فئات' : 'classes'}
-                            {selectedVehicleType !== 'all' && ' (مُفلتر)'}
-                          </span>
-                        )}
-                      </div>
-
-                      {/* Purple Gradient Arrow Button */}
-                      <div 
-                        className={`w-7 h-7 rounded-lg bg-gradient-to-br from-indigo-950 via-purple-900 to-slate-950 border border-purple-700/35 text-white shadow-sm shadow-purple-950/30 flex items-center justify-center shrink-0 transition-transform duration-250 ${
-                          isFleetFilterOpen ? 'rotate-180 scale-105' : 'hover:scale-105'
-                        }`}
-                      >
-                        <ChevronDown size={15} className="transition-transform duration-200" />
-                      </div>
-                    </button>
-
-                    <AnimatePresence>
-                      {isFleetFilterOpen && (
-                        <motion.div
-                          initial={{ opacity: 0, height: 0 }}
-                          animate={{ opacity: 1, height: 'auto' }}
-                          exit={{ opacity: 0, height: 0 }}
-                          transition={{ duration: 0.2 }}
-                          className="overflow-hidden"
-                        >
-                          <div className={`px-3.5 pb-3 pt-1 flex items-center gap-1.5 flex-wrap ${
-                            isDarkMode ? 'bg-slate-900/30' : 'bg-white/40'
-                          }`}>
-                            {selectedVideo.applicableVehicles?.map(vType => {
-                              const vObj = VEHICLE_TYPE_FILTERS.find(f => f.id === vType);
-                              if (!vObj) return null;
-                              const isSelected = selectedVehicleType === vType;
-                              return (
-                                <button
-                                  key={vType}
-                                  onClick={() => setSelectedVehicleType(isSelected ? 'all' : vType)}
-                                  className={`text-[11px] font-semibold px-2.5 py-1 rounded-lg border transition flex items-center gap-1.5 cursor-pointer ${
-                                    isSelected
-                                      ? (isDarkMode ? 'bg-purple-600 text-white border-purple-500 font-bold' : 'bg-indigo-600 text-white border-indigo-600 font-bold')
-                                      : (isDarkMode ? 'bg-slate-900 text-purple-300 border-slate-800 hover:border-purple-500/50' : 'bg-white text-indigo-900 border-slate-200 hover:border-indigo-300')
-                                  }`}
-                                  title={lang === 'ar' ? `تصفية القائمة حسب ${vObj.labelAr}` : `Filter playlist by ${vObj.labelEn}`}
-                                >
-                                  <span>{vObj.emoji}</span>
-                                  <span>{lang === 'ar' ? vObj.shortLabelAr : vObj.shortLabelEn}</span>
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </div>
-
-                  {/* Item 3: Operational Tags (Foldable) */}
-                  {(selectedVideo.tagsAr?.length > 0 || selectedVideo.tagsEn?.length > 0) && (
-                    <div className="transition-colors">
-                      <button
-                        type="button"
-                        onClick={() => setIsTagsFilterOpen(!isTagsFilterOpen)}
-                        className={`w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-start transition cursor-pointer ${
-                          isDarkMode ? 'hover:bg-slate-900/60' : 'hover:bg-indigo-100/40'
-                        }`}
-                        aria-expanded={isTagsFilterOpen}
-                      >
-                        <div className="flex items-center gap-2 flex-wrap min-w-0">
-                          <div className="flex items-center gap-1.5 text-xs font-bold shrink-0">
-                            <Tag size={12} className={isDarkMode ? 'text-purple-400' : 'text-indigo-600'} />
-                            <span className={isDarkMode ? 'text-slate-200 font-bold' : 'text-slate-800 font-bold'}>
-                              {lang === 'ar' ? 'الوسوم التشغيلية:' : 'Operational Tags:'}
-                            </span>
-                          </div>
-                          <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
-                            selectedTag
-                              ? 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40 font-bold'
-                              : (isDarkMode ? 'bg-slate-900 text-slate-400 border-slate-800' : 'bg-white text-slate-600 border-slate-200')
-                          }`}>
-                            {(lang === 'ar' ? selectedVideo.tagsAr : selectedVideo.tagsEn)?.length || 0} {lang === 'ar' ? 'وسوم' : 'tags'}
-                            {selectedTag && ` (#${selectedTag})`}
-                          </span>
-                        </div>
-
-                        {/* Purple Gradient Arrow Button */}
-                        <div 
-                          className={`w-7 h-7 rounded-lg bg-gradient-to-br from-indigo-950 via-purple-900 to-slate-950 border border-purple-700/35 text-white shadow-sm shadow-purple-950/30 flex items-center justify-center shrink-0 transition-transform duration-250 ${
-                            isTagsFilterOpen ? 'rotate-180 scale-105' : 'hover:scale-105'
-                          }`}
-                        >
-                          <ChevronDown size={15} className="transition-transform duration-200" />
-                        </div>
-                      </button>
-
-                      <AnimatePresence>
-                        {isTagsFilterOpen && (
-                          <motion.div
-                            initial={{ opacity: 0, height: 0 }}
-                            animate={{ opacity: 1, height: 'auto' }}
-                            exit={{ opacity: 0, height: 0 }}
-                            transition={{ duration: 0.2 }}
-                            className="overflow-hidden"
-                          >
-                            <div className={`px-3.5 pb-3 pt-1 flex items-center gap-1.5 flex-wrap ${
-                              isDarkMode ? 'bg-slate-900/30' : 'bg-white/40'
-                            }`}>
-                              {(lang === 'ar' ? selectedVideo.tagsAr : selectedVideo.tagsEn)?.map((tag, idx) => {
-                                const isTagActive = selectedTag === tag;
-                                return (
-                                  <button
-                                    key={idx}
-                                    onClick={() => setSelectedTag(isTagActive ? null : tag)}
-                                    className={`text-[10.5px] px-2.5 py-1 rounded-md border transition cursor-pointer flex items-center gap-1 ${
-                                      isTagActive
-                                        ? (isDarkMode ? 'bg-indigo-600 text-white border-indigo-500 font-bold' : 'bg-indigo-700 text-white border-indigo-700 font-bold')
-                                        : (isDarkMode ? 'bg-slate-900/90 text-slate-300 border-slate-800 hover:text-white hover:border-slate-700' : 'bg-white text-slate-700 border-slate-200 hover:text-indigo-600 hover:border-indigo-200')
-                                    }`}
-                                  >
-                                    <span>#{tag}</span>
-                                  </button>
-                                );
-                              })}
-                            </div>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-                    </div>
-                  )}
-                </div>
+                )}
               </div>
 
               {/* Navigation Tabs for Deep Breakdown */}
@@ -4044,6 +4403,7 @@ export default function VideoTutorialsModal({
             </div>
 
           </div>
+      )}
 
           {/* Mobile Overlay Sidebar Drawer */}
           <AnimatePresence>
