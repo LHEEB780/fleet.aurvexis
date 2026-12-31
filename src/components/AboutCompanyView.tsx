@@ -7,7 +7,6 @@ import {
   Lock, Server, FileText, ChevronDown, Check, Star
 } from 'lucide-react';
 import enterpriseFleetDepot from '../assets/images/enterprise_fleet_depot_1782935136613.jpg';
-import officialLogoImg from '../assets/images/fleet_aurvexis_brand_logo_1787051487788.jpg';
 import { FleetAurvexisVectorEmblem } from './FleetAurvexisLogo';
 
 interface AboutCompanyViewProps {
@@ -380,21 +379,6 @@ Direct Sales: sales@fleetaurvexis.com | Toll-Free: +966 800 123 4567
               <p className="text-xs text-slate-300">تصميم هندسي متكامل بدقة متناهية يجمع بين انسيابية حركة الأساطيل، الدقة الميكانيكية، وشبكات الذكاء الاصطناعي السحابية.</p>
             </div>
           </div>
-
-          <button
-            type="button"
-            onClick={() => {
-              const a = document.createElement('a');
-              a.href = officialLogoImg;
-              a.download = 'FleetAurvexis-Official-Logo.jpg';
-              document.body.appendChild(a);
-              a.click();
-              document.body.removeChild(a);
-            }}
-            className="px-5 py-3 bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-black text-xs rounded-xl shadow-lg transition-all flex items-center gap-2 shrink-0 cursor-pointer"
-          >
-            <span>{isRtl ? 'تحميل الشعار بدقة فائقة' : 'Download High-Res Logo'}</span>
-          </button>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">

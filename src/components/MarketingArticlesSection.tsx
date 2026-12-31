@@ -697,17 +697,11 @@ export default function MarketingArticlesSection({
           })}
         </div>
 
-        {/* Filter State Feedback Banner */}
-        <div className="flex items-center justify-between flex-wrap gap-2 px-4 py-2.5 bg-white/80 backdrop-blur-sm rounded-2xl border border-purple-100/80 shadow-xs text-xs">
-          <div className="flex items-center gap-2 text-slate-700">
-            <SlidersHorizontal size={14} className="text-purple-600 shrink-0" />
-            {isAllCategory ? (
-              <span>
-                {language === 'ar'
-                  ? 'يُعرض حالياً 4 مقالات هندسية مميزة افتراضياً • اختر من أزرار الفلترة أعلاه (وقود، صيانة دورية، حوكمة) لإعادة تحميل القائمة، أو انقر على أي مقال لقراءته كاملاً.'
-                  : 'Displaying 4 featured engineering articles by default • Select filters above (Fuel, Maintenance, Governance) or click any article to read.'}
-              </span>
-            ) : (
+        {/* Filter State Feedback Banner (only shown when a specific filter is active) */}
+        {!isAllCategory && (
+          <div className="flex items-center justify-between flex-wrap gap-2 px-4 py-2.5 bg-white/80 backdrop-blur-sm rounded-2xl border border-purple-100/80 shadow-xs text-xs">
+            <div className="flex items-center gap-2 text-slate-700">
+              <SlidersHorizontal size={14} className="text-purple-600 shrink-0" />
               <div className="flex items-center gap-1.5 flex-wrap">
                 <span className="text-slate-500">{language === 'ar' ? 'التصنيف المختار:' : 'Active Filter:'}</span>
                 <span className="font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded-lg border border-purple-200/60">
@@ -717,10 +711,8 @@ export default function MarketingArticlesSection({
                   ({displayedArticles.length} {language === 'ar' ? 'مقالات مطابقة' : 'articles'})
                 </span>
               </div>
-            )}
-          </div>
+            </div>
 
-          {!isAllCategory && (
             <button
               type="button"
               onClick={() => {
@@ -730,10 +722,10 @@ export default function MarketingArticlesSection({
               className="px-3 py-1 bg-purple-50 hover:bg-purple-100 text-purple-700 rounded-lg font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <RotateCcw size={12} />
-              <span>{language === 'ar' ? 'إعادة ضبط (عرض الـ 4 مقالات المميزة)' : 'Reset to 4 Featured Articles'}</span>
+              <span>{language === 'ar' ? 'إعادة ضبط' : 'Reset'}</span>
             </button>
-          )}
-        </div>
+          </div>
+        )}
 
         {/* Articles Grid (4 Columns Layout, Displaying 4 Articles) */}
         <div key={activeCategory} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
