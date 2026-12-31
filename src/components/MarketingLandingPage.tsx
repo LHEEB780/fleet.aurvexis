@@ -47,6 +47,7 @@ import FleetManagersShowcaseModal from './FleetManagersShowcaseModal';
 import VideoTutorialsModal from './VideoTutorialsModal';
 import SuccessStoriesCarousel from './CustomerSuccessStories';
 import MarketingArticlesSection from './MarketingArticlesSection';
+import MarketingPricingSection, { PricingPlanId, BillingCycle } from './MarketingPricingSection';
 import MarketingFooter, { FooterColumnItem } from './MarketingFooter';
 import FleetAurvexisLogo, { FleetAurvexisVectorEmblem } from './FleetAurvexisLogo';
 import officialLogoImg from '../assets/images/fleet_aurvexis_brand_logo_1787051487788.jpg';
@@ -517,6 +518,21 @@ export default function MarketingLandingPage({
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
+  const [selectedPricingIntent, setSelectedPricingIntent] = useState<{
+    plan: PricingPlanId;
+    cycle: BillingCycle;
+    isQuote?: boolean;
+  } | null>(null);
+
+  const openPricingModal = (plan: PricingPlanId, cycle: BillingCycle, isQuote = false) => {
+    setSelectedPricingIntent({ plan, cycle, isQuote });
+    setSignupForm((prev) => ({
+      ...prev,
+      fleetSize: plan === 'basic' ? '1-10' : plan === 'pro' ? '11-50' : '200+',
+    }));
+    setSubmitSuccess(false);
+    setShowSignupModal(true);
+  };
 
   // Dynamic branding computations with robust sanitization
   const getCleanBrandName = (val?: string) => {
@@ -628,6 +644,9 @@ export default function MarketingLandingPage({
     const leadPayload = {
       id: newLeadId,
       ...signupForm,
+      selectedPlan: selectedPricingIntent?.plan || null,
+      billingCycle: selectedPricingIntent?.cycle || null,
+      requestType: selectedPricingIntent?.isQuote ? 'custom_quote' : 'free_trial',
       submittedAt: new Date().toISOString(),
       date: new Date().toISOString().split('T')[0],
       brand: effectiveBrandName,
@@ -732,35 +751,38 @@ export default function MarketingLandingPage({
           </div>
 
           {/* Nav Links (Desktop) */}
-          <nav className="hidden lg:flex items-center gap-2 font-sans">
+          <nav className="hidden lg:flex items-center gap-1.5 font-sans">
             <button 
               onClick={() => {
                 setSelectedShowcaseTab('about-company');
                 setIsShowcaseOpen(true);
               }}
-              className="text-xs font-bold text-purple-100 hover:text-white bg-white/10 hover:bg-white/20 border border-purple-300/30 transition-all cursor-pointer flex items-center gap-1.5 px-3 py-1.5 rounded-xl shadow-xs"
+              className="text-xs font-bold text-purple-100 hover:text-white bg-white/10 hover:bg-white/20 border border-purple-300/30 transition-all cursor-pointer flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl shadow-xs whitespace-nowrap shrink-0"
             >
-              <Sparkles size={13} className="text-amber-300 animate-pulse" />
+              <Sparkles size={13} className="text-amber-300" />
               <span>{language === 'ar' ? 'نبذة عن الشركة' : 'About Us'}</span>
             </button>
-            <a href="#features" className="text-xs font-semibold text-purple-200/90 hover:text-white hover:bg-white/10 px-3 py-1.5 rounded-xl transition-all">
-              {language === 'ar' ? 'الميزات الأساسية' : 'Platform Pillars'}
+            <a href="#features" className="text-xs font-semibold text-purple-200/90 hover:text-white hover:bg-white/10 px-2.5 py-1.5 rounded-xl transition-all whitespace-nowrap shrink-0">
+              {language === 'ar' ? 'الميزات' : 'Features'}
             </a>
-            <a href="#simulator" className="text-xs font-semibold text-purple-200/90 hover:text-white hover:bg-white/10 px-3 py-1.5 rounded-xl transition-all">
-              {language === 'ar' ? 'المحاكي المباشر' : 'Live Sandbox'}
+            <a href="#simulator" className="text-xs font-semibold text-purple-200/90 hover:text-white hover:bg-white/10 px-2.5 py-1.5 rounded-xl transition-all whitespace-nowrap shrink-0">
+              {language === 'ar' ? 'المحاكي' : 'Sandbox'}
             </a>
-            <a href="#clients" className="text-xs font-semibold text-purple-200/90 hover:text-white hover:bg-white/10 px-3 py-1.5 rounded-xl transition-all">
-              {language === 'ar' ? 'عملاؤنا' : 'Enterprise Partners'}
+            <a href="#clients" className="text-xs font-semibold text-purple-200/90 hover:text-white hover:bg-white/10 px-2.5 py-1.5 rounded-xl transition-all whitespace-nowrap shrink-0">
+              {language === 'ar' ? 'عملاؤنا' : 'Partners'}
             </a>
-            <a href="#roi" className="text-xs font-semibold text-purple-200/90 hover:text-white hover:bg-white/10 px-3 py-1.5 rounded-xl transition-all">
-              {language === 'ar' ? 'حاسبة الوفورات' : 'ROI Tool'}
+            <a href="#roi" className="text-xs font-semibold text-purple-200/90 hover:text-white hover:bg-white/10 px-2.5 py-1.5 rounded-xl transition-all whitespace-nowrap shrink-0">
+              {language === 'ar' ? 'حاسبة الوفورات' : 'ROI'}
+            </a>
+            <a href="#pricing" className="text-xs font-semibold text-purple-100 hover:text-white hover:bg-white/10 px-2.5 py-1.5 rounded-xl transition-all whitespace-nowrap shrink-0">
+              {language === 'ar' ? 'الأسعار' : 'Pricing'}
             </a>
             <a 
               href="#articles-section" 
-              className="text-xs font-bold text-purple-100 hover:text-white bg-purple-500/20 hover:bg-purple-500/30 border border-purple-300/30 px-3 py-1.5 rounded-xl transition-all flex items-center gap-1.5"
+              className="text-xs font-bold text-purple-100 hover:text-white bg-purple-500/20 hover:bg-purple-500/30 border border-purple-300/30 px-2.5 py-1.5 rounded-xl transition-all flex items-center gap-1.5 whitespace-nowrap shrink-0"
             >
-              <BookOpen size={12} className="text-purple-300" />
-              <span>{language === 'ar' ? 'المدونة والمقالات' : 'Blog & Insights'}</span>
+              <BookOpen size={12} className="text-purple-300 shrink-0" />
+              <span>{language === 'ar' ? 'المقالات' : 'Blog'}</span>
             </a>
           </nav>
 
@@ -1426,6 +1448,13 @@ export default function MarketingLandingPage({
         </div>
       </section>
 
+      {/* Plans, Pricing & Quick Billing FAQ Section */}
+      <MarketingPricingSection
+        language={language}
+        onStartTrial={(plan, cycle) => openPricingModal(plan, cycle, false)}
+        onRequestCustomQuote={() => openPricingModal('enterprise', 'yearly', true)}
+      />
+
       {/* Verified Reviews Section */}
       <section id="reviews-section" className="py-20 bg-white border-b border-slate-100 relative overflow-hidden">
         {/* Ambient Purple Backdrop */}
@@ -1589,6 +1618,7 @@ export default function MarketingLandingPage({
                 onClick={() => {
                   setShowSignupModal(false);
                   setSubmitSuccess(false);
+                  setSelectedPricingIntent(null);
                 }}
                 className="absolute top-5 right-5 text-slate-400 hover:text-slate-600 cursor-pointer"
               >
@@ -1599,11 +1629,45 @@ export default function MarketingLandingPage({
                 <div className="space-y-4">
                   <div className="space-y-1 text-center lg:text-right">
                     <h3 className="font-bold text-xl text-slate-900">
-                      {language === 'ar' ? 'ابدأ تجربتك المجانية لمدة 14 يوماً' : 'Start Your 14-Day Free Evaluation'}
+                      {selectedPricingIntent?.isQuote
+                        ? language === 'ar'
+                          ? 'اطلب عرض سعر مخصص للمؤسسات'
+                          : 'Request a Custom Enterprise Quote'
+                        : language === 'ar'
+                        ? 'ابدأ تجربتك المجانية لمدة 14 يوماً'
+                        : 'Start Your 14-Day Free Evaluation'}
                     </h3>
                     <p className="text-xs text-slate-500">
-                      {language === 'ar' 
-                        ? 'احصل على وصول فوري للوحة الإدارة ومحاكي البث الميداني بلا قيود.' 
+                      {selectedPricingIntent
+                        ? language === 'ar'
+                          ? `الباقة المختارة: ${
+                              selectedPricingIntent.plan === 'basic'
+                                ? 'الباقة الأساسية'
+                                : selectedPricingIntent.plan === 'pro'
+                                ? 'الباقة المتقدمة (Pro)'
+                                : 'المؤسسات والبلديات'
+                            }${
+                              selectedPricingIntent.isQuote
+                                ? ' · اتفاقية SLA/NDA مخصصة'
+                                : selectedPricingIntent.cycle === 'yearly'
+                                ? ' · دفع سنوي'
+                                : ' · دفع شهري'
+                            }`
+                          : `Selected plan: ${
+                              selectedPricingIntent.plan === 'basic'
+                                ? 'Basic'
+                                : selectedPricingIntent.plan === 'pro'
+                                ? 'Pro'
+                                : 'Enterprise & Municipalities'
+                            }${
+                              selectedPricingIntent.isQuote
+                                ? ' · Custom SLA/NDA'
+                                : selectedPricingIntent.cycle === 'yearly'
+                                ? ' · Annual billing'
+                                : ' · Monthly billing'
+                            }`
+                        : language === 'ar'
+                        ? 'احصل على وصول فوري للوحة الإدارة ومحاكي البث الميداني بلا قيود.'
                         : 'Instant access to active dashboards, fleet ledger tools, and reporting.'}
                     </p>
                   </div>
