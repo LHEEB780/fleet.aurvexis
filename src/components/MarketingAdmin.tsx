@@ -79,6 +79,9 @@ import { motion, AnimatePresence } from 'motion/react';
 import { useLanguage } from '../services/LanguageContext';
 import ContextualHelp from './ContextualHelp';
 import officialLogoImg from '../assets/images/fleet_aurvexis_brand_logo_1787051487788.jpg';
+import reviewAbdulrahmanImg from '../assets/images/review_abdulrahman_otaibi_1798749138877.jpg';
+import reviewSalehImg from '../assets/images/review_saleh_khalidi_1798749139011.jpg';
+import reviewFaisalImg from '../assets/images/review_faisal_sudairy_1798749138712.jpg';
 import { FleetAurvexisVectorEmblem } from './FleetAurvexisLogo';
 import { downloadArticleAsPDF } from '../utils/articlePdfGenerator';
 import VideoTutorialsModal, { 
@@ -190,7 +193,7 @@ const DEFAULT_REVIEWS = [
     contentAr: 'ساعدتنا بوابة صيانة المعدات في دمج الفنيين مع تقارير السائقين الصوتية بشكل فوري. مستوى التحكم في استهلاك قطع الغيار فاق توقعاتنا بكثير!',
     contentEn: 'This platform transformed our maintenance response. Integrating driver voice reports directly with the mechanics desk has cut down repair cycle-times extensively.',
     rating: 5,
-    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=faces'
+    avatar: reviewAbdulrahmanImg
   },
   {
     id: 'r-2',
@@ -201,7 +204,7 @@ const DEFAULT_REVIEWS = [
     contentAr: 'الذكاء الاصطناعي لفحص كود الأعطال يثير الإعجاب. نوفر الآن آلاف الريالات يومياً عبر استباق الأعطال وتصليح الحشوات قبل تضرر رأس المحرك.',
     contentEn: 'The AI diagnostics scanner is highly impressive. We prevent massive cylinder head damage by proactive component swaps triggered by sensor thresholds.',
     rating: 5,
-    avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&h=150&fit=crop&crop=faces'
+    avatar: reviewSalehImg
   },
   {
     id: 'r-3',
@@ -212,7 +215,7 @@ const DEFAULT_REVIEWS = [
     contentAr: 'نظام إدارة الإطارات ومراقبة مستويات الضغط يعطينا رؤية أمان حقيقية وموثوقة على شبكتنا الميدانية. نوصي به بشدة لأي قطاع بلدي أو نقلي.',
     contentEn: 'The tire integrity desk and tire inventory audit tools give us reliable safety views on active vehicles. Highly recommended for municipal environments.',
     rating: 5,
-    avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=faces'
+    avatar: reviewFaisalImg
   }
 ];
 
@@ -1969,7 +1972,29 @@ export function MarketingAdmin({
     // 3. Reviews
     const storedReviews = localStorage.getItem('saas_marketing_reviews_v1');
     if (storedReviews) {
-      try { setReviews(JSON.parse(storedReviews)); } catch(e) {}
+      try {
+        const parsed = JSON.parse(storedReviews);
+        if (Array.isArray(parsed)) {
+          const fallbackMap: Record<string, string> = {
+            'r-1': reviewAbdulrahmanImg,
+            'r-2': reviewSalehImg,
+            'r-3': reviewFaisalImg,
+          };
+          const migrated = parsed.map((rev: any, idx: number) => {
+            const avatar = String(rev?.avatar || '');
+            const isLegacyStock =
+              !avatar ||
+              avatar.includes('unsplash.com') ||
+              avatar.startsWith('/src/');
+            if (isLegacyStock) {
+              return { ...rev, avatar: fallbackMap[rev?.id] || [reviewAbdulrahmanImg, reviewSalehImg, reviewFaisalImg][idx % 3] };
+            }
+            return rev;
+          });
+          setReviews(migrated);
+          localStorage.setItem('saas_marketing_reviews_v1', JSON.stringify(migrated));
+        }
+      } catch(e) {}
     } else {
       setReviews(DEFAULT_REVIEWS);
       localStorage.setItem('saas_marketing_reviews_v1', JSON.stringify(DEFAULT_REVIEWS));

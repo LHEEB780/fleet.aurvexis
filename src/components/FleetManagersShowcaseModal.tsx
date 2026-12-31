@@ -15,6 +15,9 @@ import municipalCleanFleet from '../assets/images/municipal_clean_fleet_17829351
 import highwayLogisticsTruck from '../assets/images/highway_logistics_truck_1782935190395.jpg';
 import schoolBusFleet from '../assets/images/school_bus_fleet_1789852878362.jpg';
 import dashboardMarketingPreview from '../assets/images/dashboard_marketing_preview_1780862794942.png';
+import reviewAbdulrahmanImg from '../assets/images/review_abdulrahman_otaibi_1798749138877.jpg';
+import reviewSalehImg from '../assets/images/review_saleh_khalidi_1798749139011.jpg';
+import reviewFaisalImg from '../assets/images/review_faisal_sudairy_1798749138712.jpg';
 import AboutCompanyView from './AboutCompanyView';
 
 interface FleetManagersShowcaseModalProps {
@@ -1095,9 +1098,9 @@ export default function FleetManagersShowcaseModal({
                       </p>
                       <div className="flex gap-2.5 items-center border-t border-slate-100 pt-3">
                         <img 
-                          src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80&h=80&fit=crop&crop=faces" 
+                          src={reviewAbdulrahmanImg} 
                           alt="Eng. Abdelrahman" 
-                          className="w-8 h-8 rounded-full border border-slate-200"
+                          className="w-8 h-8 rounded-full border border-slate-200 object-cover"
                         />
                         <div>
                           <h5 className="text-[11px] font-black text-slate-900">م. عبدالرحمن الحربي</h5>
@@ -1113,9 +1116,9 @@ export default function FleetManagersShowcaseModal({
                       </p>
                       <div className="flex gap-2.5 items-center border-t border-slate-100 pt-3">
                         <img 
-                          src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=80&h=80&fit=crop&crop=faces" 
+                          src={reviewSalehImg} 
                           alt="Mr. Khalid" 
-                          className="w-8 h-8 rounded-full border border-slate-200"
+                          className="w-8 h-8 rounded-full border border-slate-200 object-cover"
                         />
                         <div>
                           <h5 className="text-[11px] font-black text-slate-900">أ. خالد العلياني</h5>
@@ -1133,7 +1136,7 @@ export default function FleetManagersShowcaseModal({
                         <img 
                           src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=80&h=80&fit=crop&crop=faces" 
                           alt="Eng. Imad" 
-                          className="w-8 h-8 rounded-full border border-slate-200"
+                          className="w-8 h-8 rounded-full border border-slate-200 object-cover"
                         />
                         <div>
                           <h5 className="text-[11px] font-black text-slate-900">م. ياسر القحطاني</h5>
@@ -1149,9 +1152,9 @@ export default function FleetManagersShowcaseModal({
                       </p>
                       <div className="flex gap-2.5 items-center border-t border-slate-100 pt-3">
                         <img 
-                          src="https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=80&h=80&fit=crop&crop=faces" 
+                          src={reviewFaisalImg} 
                           alt="Dr. Faisal" 
-                          className="w-8 h-8 rounded-full border border-slate-200"
+                          className="w-8 h-8 rounded-full border border-slate-200 object-cover"
                         />
                         <div>
                           <h5 className="text-[11px] font-black text-slate-900">د. فيصل السديري</h5>
