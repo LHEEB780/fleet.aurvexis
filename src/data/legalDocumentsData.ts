@@ -536,6 +536,49 @@ export const DEFAULT_LEGAL_DOCUMENTS: LegalDocument[] = [
         contentEn: 'For government entities and large enterprise clients requesting customized Service Level Agreements (Custom SLAs), bilateral Non-Disclosure Agreements (NDAs), or procurement reviews:\nCorporate Legal Inquiries: legal@fleetaurvexis.com\nOperating Hours: Sunday through Thursday, 08:00 AM – 05:00 PM (Riyadh Time).'
       }
     ]
+  },
+  {
+    id: 'ip-anti-cloning-policy',
+    slug: 'ip-anti-cloning-policy',
+    titleAr: 'حماية الملكية الفكرية ومنع الاستنساخ والهندسة العكسية',
+    titleEn: 'Intellectual Property & Anti-Cloning Notice',
+    summaryAr: 'حقوق ملكية المنصة والشيفرة البرمجية وحظر النسخ أو التقليد أو الهندسة العكسية.',
+    summaryEn: 'Proprietary software ownership and prohibition of cloning, scraping, or reverse engineering.',
+    category: 'notices',
+    version: '1.0.0',
+    status: 'published',
+    effectiveDate: '2026-12-31',
+    lastUpdated: '2026-12-31',
+    publishedAt: '2026-12-31T08:00:00Z',
+    publishedBy: 'الإدارة القانونية والملكية الفكرية',
+    order: 12,
+    showInFooter: true,
+    requiresAcceptance: true,
+    changeSummaryAr: 'إصدار سياسة حماية الملكية الفكرية ومنع الاستنساخ والهندسة العكسية.',
+    changeSummaryEn: 'Published intellectual property protection and anti-cloning notice.',
+    sections: [
+      {
+        id: 'sec-1',
+        titleAr: '١. ملكية النظام والعلامة التجارية',
+        titleEn: '1. System & Brand Ownership',
+        contentAr: 'جميع عناصر منصة FleetAurvexis بما فيها الشيفرة البرمجية، وتصاميم الواجهات، وقواعد البيانات، وهيكلة التقارير، والشعارات، والمحتوى التدريبي هي ملكية حصرية ومحمية بموجب أنظمة حماية حقوق المؤلف والملكية الفكرية المعمول بها محلياً ودولياً.',
+        contentEn: 'All components of the FleetAurvexis platform — including source code, UI/UX designs, database architecture, reporting structures, trademarks, and training assets — are exclusive proprietary property protected under applicable copyright and intellectual property laws.'
+      },
+      {
+        id: 'sec-2',
+        titleAr: '٢. حظر النسخ والاستنساخ والهندسة العكسية',
+        titleEn: '2. Prohibition of Cloning & Reverse Engineering',
+        contentAr: 'يُحظر بشكل قاطع على أي فرد أو شركة أو جهة متعاقدة: (أ) نسخ أو استنساخ كامل النظام أو أجزاء منه لإنشاء منتج منافس أو مشابه، (ب) إجراء أي هندسة عكسية أو فك تشفير أو استخراج للأكواد والبيانات، (ج) التقاط أو توزيع لقطات شاشة أو تقارير تحمل بيانات تشغيلية لأطراف غير مصرح لها.',
+        contentEn: 'No individual, company, or contractor may: (a) copy or clone the platform in whole or in part to build a competing or derivative product, (b) reverse engineer, decompile, or scrape code or data structures, or (c) capture or redistribute screenshots or reports to unauthorized third parties.'
+      },
+      {
+        id: 'sec-3',
+        titleAr: '٣. العلامات المائية الرقمية والمساءلة القانونية',
+        titleEn: '3. Digital Watermarking & Enforcement',
+        contentAr: 'تستخدم المنصة علامات مائية رقمية ديناميكية وسجلات تدقيق أمنية لتوثيق استخدام الحسابات وحماية البيانات من التسريب. ويُعد أي انتهاك لهذه السياسة مخالفة تعاقدية جسيمة تخوّل الشركة إيقاف الحساب فوراً واتخاذ الإجراءات القانونية والمطالبة بالتعويضات النظامية.',
+        contentEn: 'The platform deploys dynamic user-identity watermarks and security audit logs to safeguard proprietary content and detect unauthorized sharing. Any violation triggers immediate access suspension and legal remedies including injunctive relief and damages.'
+      }
+    ]
   }
 ];
 
@@ -655,6 +698,10 @@ export function getStoredLegalDocuments(): LegalDocument[] {
     if (saved) {
       const parsed = JSON.parse(saved);
       if (Array.isArray(parsed) && parsed.length > 0) {
+        const ipDoc = DEFAULT_LEGAL_DOCUMENTS.find(d => d.id === 'ip-anti-cloning-policy');
+        if (ipDoc && !parsed.some((d: LegalDocument) => d.id === 'ip-anti-cloning-policy')) {
+          return [...parsed, ipDoc];
+        }
         return parsed;
       }
     }

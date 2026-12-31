@@ -2,6 +2,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { User } from '../types';
 import { useLanguage } from '../services/LanguageContext';
 import ContextualHelp from './ContextualHelp';
+import SecurityProtectionPanel from './SecurityProtectionPanel';
 import { 
   ShieldCheck, 
   UserPlus, 
@@ -298,7 +299,7 @@ export default function SecurityAudit({ user }: { user?: User }) {
   const [newPermissionLabel, setNewPermissionLabel] = useState('');
 
   // Sub-tabs for security audit
-  const [activeSubTab, setActiveSubTab] = useState<'features' | 'matrix' | 'granular' | 'storage' | 'team' | 'logs' | 'preview'>('features');
+  const [activeSubTab, setActiveSubTab] = useState<'features' | 'matrix' | 'granular' | 'protection' | 'storage' | 'team' | 'logs' | 'preview'>('features');
   const [featuresSaveFeedback, setFeaturesSaveFeedback] = useState<string | null>(null);
 
   // LocalStorage Cleanup & Health Tool States
@@ -1150,7 +1151,8 @@ export default function SecurityAudit({ user }: { user?: User }) {
           { key: 'features', labelAr: 'التحكم بميزات المنصة (Feature Access)', icon: <Sliders size={13} />, isNew: true },
           { key: 'matrix', labelAr: 'مصفوفة الصلاحيات والسياسات (RBAC Matrix)', icon: <ShieldAlert size={13} /> },
           { key: 'granular', labelAr: 'العمليات الحرجة (Granular Permissions)', icon: <Key size={13} /> },
-          { key: 'storage', labelAr: 'تنظيف الذاكرة والتخزين (LocalStorage)', icon: <HardDrive size={13} />, isNew: true },
+          { key: 'protection', labelAr: 'حماية النظام ومنع النسخ (Anti-Copy)', icon: <Lock size={13} />, isNew: true },
+          { key: 'storage', labelAr: 'تنظيف الذاكرة والتخزين (LocalStorage)', icon: <HardDrive size={13} /> },
           { key: 'team', labelAr: 'طاقم العمل والدعوات (Team & Invites)', icon: <Users size={13} /> },
           { key: 'logs', labelAr: 'سجل الرصد والربط (Audit & Firebase Sync)', icon: <History size={13} /> },
           { key: 'preview', labelAr: 'محاكي الواجهات الحي (UX Simulator)', icon: <Eye size={13} /> }
@@ -2894,6 +2896,13 @@ export default function SecurityAudit({ user }: { user?: User }) {
       </div>
       )}
 
+
+      {/* Anti-Copy, Watermark & Leak Tracking Panel */}
+      {activeSubTab === 'protection' && (
+        <div className="bg-white dark:bg-[#0f1422] border border-slate-150 dark:border-slate-800 rounded-3xl p-5 md:p-6 shadow-xs animate-fade-in">
+          <SecurityProtectionPanel language={language} />
+        </div>
+      )}
 
       {/* Audit Logs & Firebase Connection Module */}
       {activeSubTab === 'logs' && (

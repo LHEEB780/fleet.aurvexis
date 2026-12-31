@@ -23,6 +23,22 @@ export default defineConfig(({mode}) => {
         'firebase/firestore',
       ],
     },
+    esbuild: mode === 'production' ? {
+      drop: ['console', 'debugger'],
+      legalComments: 'none',
+    } : undefined,
+    build: {
+      sourcemap: false,
+      minify: 'esbuild',
+      target: 'es2020',
+      rollupOptions: {
+        output: {
+          entryFileNames: 'assets/app-[hash].js',
+          chunkFileNames: 'assets/c-[hash].js',
+          assetFileNames: 'assets/a-[hash][extname]',
+        },
+      },
+    },
     server: {
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modifyâfile watching is disabled to prevent flickering during agent edits.

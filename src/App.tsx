@@ -14,6 +14,7 @@ import AIManager from './components/AIManager';
 import Reports from './components/Reports';
 import SaasBilling from './components/SaasBilling';
 import SecurityAudit from './components/SecurityAudit';
+import ContentProtectionGuard from './components/ContentProtectionGuard';
 import FirebaseSync from './components/FirebaseSync';
 import DriverHandover from './components/DriverHandover';
 import DriverPortal from './components/DriverPortal';
@@ -3433,6 +3434,13 @@ export default function App() {
           activeTabSection={activeTab}
           onSelectTabSection={setActiveTab}
         />
+        <ContentProtectionGuard
+          user={currentUser}
+          brandName={saasBrandName}
+          activePage={activeTab}
+          language={language}
+          isDarkMode={isDarkMode}
+        />
         {renderOfflineSyncBanner()}
         {renderMandatorySyncPrompt()}
       </RoleWorkspacePortal>
@@ -3451,6 +3459,13 @@ export default function App() {
         toggleDarkMode={toggleDarkMode}
       >
         {renderContent()}
+        <ContentProtectionGuard
+          user={currentUser}
+          brandName={saasBrandName}
+          activePage={activeTab}
+          language={language}
+          isDarkMode={isDarkMode}
+        />
         {renderOfflineSyncBanner()}
         {renderMandatorySyncPrompt()}
       </RoleWorkspacePortal>
@@ -3480,6 +3495,13 @@ export default function App() {
         }}
       >
         {renderContent()}
+        <ContentProtectionGuard
+          user={currentUser}
+          brandName={saasBrandName}
+          activePage={activeTab}
+          language={language}
+          isDarkMode={isDarkMode}
+        />
         {renderOfflineSyncBanner()}
         {renderMandatorySyncPrompt()}
       </AppLayout>

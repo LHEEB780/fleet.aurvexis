@@ -498,7 +498,10 @@ export default function MarketingFooter({
               {effectiveBrandName.toUpperCase()}
             </span>
             <span>
-              © {new Date().getFullYear()} {effectiveBrandName}. {isAr ? 'جميع الحقوق محفوظة.' : 'All rights reserved.'}
+              © {new Date().getFullYear()} {effectiveBrandName}.{' '}
+              {isAr
+                ? 'جميع الحقوق محفوظة — يُحظر النسخ أو الاستنساخ أو الهندسة العكسية.'
+                : 'All rights reserved — Unauthorized copying, cloning, or reverse engineering is prohibited.'}
             </span>
           </div>
 
